@@ -13,3 +13,10 @@ Context: GDD Section 20 lists open owner decisions (character names, theme, v1.1
 Decision: Keep all GDD Section 20 defaults: working names **Pip** and **Chef Bruno**, raccoon thief and baker theme, daily features (v1.1) after first submission, and any available 2 GB Android phone for low-end testing.
 Impact: GDD Section 20.
 Approved by: owner
+
+## 2026-12-16 — Phase 0 and Phase 1 Gates Signed Off
+Context: Phase 0 setup verification (`npm run check`, `npm run e2e` on `390x844` portrait viewport) and Phase 1 GDD/AGENTS review completed.
+Decision: Sign off Phase 0 Setup and Phase 1 Design gates and proceed to Phase 2 Architecture.
+Impact: `docs/PROGRESS.md`, Phase 2 Architecture kickoff.
+Approved by: owner
+

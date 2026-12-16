@@ -1,0 +1,246 @@
+import type { ObstacleType, PowerUpType } from './state';
+
+export type ObstacleHeight = 'low' | 'medium' | 'tall';
+
+export interface ObstacleSpec {
+  readonly height: ObstacleHeight;
+  readonly widthLanes: number;
+  readonly chaosCost: number;
+  readonly cooldownS: number;
+  readonly stunDurationS: number;
+  readonly speedMps: number;
+  readonly unlockRank: number;
+}
+
+export interface AiTierSpec {
+  readonly tier: 1 | 2 | 3 | 4 | 5;
+  readonly reactionS: number;
+  readonly lookaheadM: number;
+  readonly mistakeRate: number;
+  readonly jumpRate: number;
+  readonly patternMemory: boolean;
+}
+
+export interface PowerUpSpec {
+  readonly weight: number;
+  readonly durationS: number;
+}
+
+export const TUNING = {
+  SIM_DT: 1 / 60,
+  MAX_FRAME_STEPS: 5,
+  COUNTDOWN_DURATION_S: 1.0,
+
+  LOGICAL_WIDTH_PX: 540,
+  LOGICAL_HEIGHT_PX: 960,
+  PIXELS_PER_METER: 40,
+  RUNNER_SCREEN_Y: 640,
+  LANE_COUNT: 3,
+  LANE_WIDTH_PX: 180,
+  VISIBLE_AHEAD_M: 16,
+  VISIBLE_BEHIND_M: 8,
+  CHASER_VISIBLE_GAP_M: 8,
+  DANGER_VIGNETTE_GAP_M: 20,
+
+  RUNNER_BASE_SPEED_MPS: 8.0,
+  HEAT_SPEED_STEP_MPS: 0.4,
+  RUNNER_SPEED_CAP_MPS: 12.0,
+  ANTI_MARATHON_START_S: 480,
+  ANTI_MARATHON_INTERVAL_S: 10,
+  ANTI_MARATHON_STEP_MPS: 0.1,
+  ANTI_MARATHON_CAP_MPS: 14.0,
+  CHASER_SPEED_MPS: 7.5,
+
+  STARTING_GAP_M: 12,
+  ESCAPE_GAP_M: 30,
+  POST_BUST_GAP_M: 14,
+  BUST_HOLD_S: 0.8,
+  BUST_CHAOS_BONUS: 50,
+
+  DROP_ZONE_MIN_M: 4,
+  DROP_ZONE_MAX_M: 13,
+  DROP_ANIMATION_S: 0.3,
+
+  CHAOS_BASE_MAX: 100,
+  CHAOS_REGEN_PER_S: 20,
+  CHAOS_CAP_PER_LEVEL: 10,
+  CHAOS_CAP_MAX_LEVEL: 5,
+  CHAOS_REGEN_BONUS_PER_LEVEL: 0.1,
+  CHAOS_REGEN_MAX_LEVEL: 5,
+
+  STUMBLE_SPEED_FACTOR: 0.3,
+  STUMBLE_RAMP_BACK_S: 0.4,
+  STUMBLE_IMMUNITY_S: 0.6,
+
+  OIL_SPEED_FACTOR: 0.6,
+  OIL_DURATION_S: 0.8,
+  DOG_SPOOK_DISTANCE_M: 2,
+  DOG_NO_CONTROL_S: 0.3,
+  SCOOTER_TELEGRAPH_S: 0.6,
+  SCOOTER_CROSS_S: 1.2,
+  SCOOTER_BRAKE_FACTOR: 0.5,
+  SCOOTER_BRAKE_DURATION_S: 0.5,
+
+  AI_TICK_HZ: 10,
+  AI_SWITCH_DURATION_S: 0.25,
+  AI_SWITCH_COOLDOWN_S: 0.5,
+  AI_JUMP_AIRTIME_S: 0.6,
+  AI_JUMP_COOLDOWN_S: 1.2,
+  AI_MIN_REACTION_S: 0.2,
+  HEAT_PER_TIER: 3,
+
+  LOOT_STUMBLE_BASE: 3,
+  LOOT_BUST_BASE: 20,
+  LOOT_BUST_PER_HEAT: 5,
+  CRATE_DROP_CHANCE: 0.12,
+  CRATE_MIN_INTERVAL_S: 20,
+  CRATE_FULL_SLOT_COINS: 25,
+
+  SPRINT_CHASER_FACTOR: 1.4,
+  POWERUP_DURATION_BONUS_PER_LEVEL: 0.1,
+  POWERUP_MAX_LEVEL: 5,
+
+  SAFETY_NET_RESET_GAPS_M: [20, 16, 12] as const,
+  SAFETY_NET_SLOW_FACTOR: 0.6,
+  SAFETY_NET_SLOW_DURATION_S: 2.0,
+  SAFETY_NET_MAX_LEVEL: 3,
+
+  REVIVE_GAP_M: 10,
+  REVIVE_SLOW_FACTOR: 0.5,
+  REVIVE_SLOW_DURATION_S: 4.0,
+  REVIVE_KEY_PRICES: [1, 2, 4, 8] as const,
+
+  HIDDEN_ASSIST_SHORT_RUN_S: 60,
+  HIDDEN_ASSIST_STREAK: 2,
+  HIDDEN_ASSIST_CHAOS_BONUS: 0.25,
+  HIDDEN_ASSIST_DURATION_S: 90,
+
+  PERMANENT_MULTIPLIER_START: 1,
+  PERMANENT_MULTIPLIER_CAP: 30,
+  SCORE_BOOSTER_BONUS: 5,
+  BUST_SCORE_BONUS: 150,
+
+  MISSION_SET_SIZE: 3,
+  MISSION_SCALE_PER_SET: 0.25,
+  SHOP_SCORE_BOOSTER_COST: 120,
+  SHOP_SAFETY_NET_COST: 100,
+  UPGRADE_COST_BASE: 100,
+  UPGRADE_COST_GROWTH: 1.6,
+
+  TUTORIAL_ESCAPE_UNLOCK_S: 45,
+  TUTORIAL_GAP_CLAMP_M: 29,
+
+  INTERSTITIAL_MIN_RUN_S: 60,
+  INTERSTITIAL_COOLDOWN_S: 90,
+
+  BIOME_LENGTH_M: 1000,
+} as const;
+
+export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
+  barrier: {
+    height: 'low',
+    widthLanes: 1,
+    chaosCost: 20,
+    cooldownS: 0.6,
+    stunDurationS: 1.0,
+    speedMps: 0,
+    unlockRank: 1,
+  },
+  oil: {
+    height: 'low',
+    widthLanes: 1,
+    chaosCost: 15,
+    cooldownS: 0.4,
+    stunDurationS: 0.8,
+    speedMps: 0,
+    unlockRank: 2,
+  },
+  van: {
+    height: 'tall',
+    widthLanes: 2,
+    chaosCost: 50,
+    cooldownS: 3.0,
+    stunDurationS: 1.5,
+    speedMps: 4,
+    unlockRank: 3,
+  },
+  dog: {
+    height: 'medium',
+    widthLanes: 1,
+    chaosCost: 35,
+    cooldownS: 1.5,
+    stunDurationS: 0,
+    speedMps: 10,
+    unlockRank: 4,
+  },
+  scooter: {
+    height: 'tall',
+    widthLanes: 3,
+    chaosCost: 40,
+    cooldownS: 2.0,
+    stunDurationS: 1.5,
+    speedMps: 0,
+    unlockRank: 5,
+  },
+  barrel: {
+    height: 'medium',
+    widthLanes: 1,
+    chaosCost: 30,
+    cooldownS: 1.0,
+    stunDurationS: 1.2,
+    speedMps: 5,
+    unlockRank: 6,
+  },
+};
+
+export const AI_TIERS: readonly AiTierSpec[] = [
+  {
+    tier: 1,
+    reactionS: 0.55,
+    lookaheadM: 6,
+    mistakeRate: 0.2,
+    jumpRate: 0.5,
+    patternMemory: false,
+  },
+  {
+    tier: 2,
+    reactionS: 0.45,
+    lookaheadM: 8,
+    mistakeRate: 0.12,
+    jumpRate: 1.0,
+    patternMemory: false,
+  },
+  {
+    tier: 3,
+    reactionS: 0.35,
+    lookaheadM: 9,
+    mistakeRate: 0.08,
+    jumpRate: 1.0,
+    patternMemory: false,
+  },
+  {
+    tier: 4,
+    reactionS: 0.28,
+    lookaheadM: 10,
+    mistakeRate: 0.04,
+    jumpRate: 1.0,
+    patternMemory: false,
+  },
+  {
+    tier: 5,
+    reactionS: 0.22,
+    lookaheadM: 11,
+    mistakeRate: 0.02,
+    jumpRate: 1.0,
+    patternMemory: true,
+  },
+];
+
+export const POWER_UPS: Record<PowerUpType, PowerUpSpec> = {
+  double_score: { weight: 20, durationS: 15 },
+  chaos_surge: { weight: 30, durationS: 8 },
+  sprint: { weight: 30, durationS: 6 },
+  radar: { weight: 20, durationS: 8 },
+};
+
+export const RANK_BUST_THRESHOLDS: readonly number[] = [0, 5, 15, 35, 70, 120];

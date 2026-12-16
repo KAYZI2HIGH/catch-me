@@ -1,6 +1,13 @@
 import Phaser from 'phaser';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PALETTE } from './view/keys';
 import { Boot } from './view/scenes/Boot';
+import { Game } from './view/scenes/Game';
+import { GameOver } from './view/scenes/GameOver';
+import { Menu } from './view/scenes/Menu';
+import { Missions } from './view/scenes/Missions';
+import { Pause } from './view/scenes/Pause';
+import { Results } from './view/scenes/Results';
+import { Shop } from './view/scenes/Shop';
 
 export function startGame(parent: string): Phaser.Game {
   const config: Phaser.Types.Core.GameConfig = {
@@ -13,7 +20,7 @@ export function startGame(parent: string): Phaser.Game {
       width: LOGICAL_WIDTH,
       height: LOGICAL_HEIGHT,
     },
-    scene: [Boot],
+    scene: [Boot, Menu, Missions, Shop, Game, GameOver, Results, Pause],
   };
 
   const game = new Phaser.Game(config);
