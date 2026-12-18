@@ -102,8 +102,7 @@ export function step(
   rngState = placed.rngState;
 
   let runner = advanceRunnerTimers(state.runner, dt, clockS);
-  const cappedHeat = Math.min(state.heat, (state.aiTierCap - 1) * TUNING.HEAT_PER_TIER);
-  const tier = getAiTier(cappedHeat);
+  const tier = getAiTier(state.heat, state.aiTierCap);
 
   obstacles = updatePerception(obstacles, state.distanceM, tier.lookaheadM, clockS);
 

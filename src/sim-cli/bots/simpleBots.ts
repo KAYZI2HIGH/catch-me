@@ -1,6 +1,6 @@
 import type { Command, ObstacleType, SimState } from '../../core/state';
 import { OBSTACLES } from '../../core/tuning';
-import { BotRng, canPlace, NO_COMMANDS, place, runnerLane, TapClock, type Bot } from './types';
+import { BotRng, canPlace, NO_COMMANDS, place, TapClock, type Bot } from './types';
 
 /** Taps at most this often: a casual player's pace. */
 const CASUAL_TAP_S = 0.25;
@@ -37,7 +37,14 @@ export function createRandomBot(seed: number): Bot {
   };
 }
 
-/** GDD §16: the cheapest unlocked obstacle in the Runner's current lane, at the drop point. */
+/** A new player's first obstacles (rank 1 and 2), the one they reach for first leading. */
+const NOVICE_KIT: readonly ObstacleType[] = ['barrier', 'oil'];
+
+/**
+ * GDD §16 (revised 2026-12-18): drops a barrier, or oil when the barrier is not ready, at
+ * the fixed 13 m point in the lane the Runner is heading for (the lane he is switching
+ * into, else the lane his last decision aimed at, else his own).
+ */
 export function createNoviceBot(): Bot {
   const taps = new TapClock(CASUAL_TAP_S);
   return {
@@ -45,15 +52,13 @@ export function createNoviceBot(): Bot {
     act(state) {
       if (wantsPowerUp(state)) return USE_POWER_UP;
       if (!taps.ready(state.clockS)) return NO_COMMANDS;
-      let cheapest: ObstacleType | null = null;
-      for (const type of state.unlockedObstacles) {
-        if (cheapest === null || OBSTACLES[type].chaosCost < OBSTACLES[cheapest].chaosCost) {
-          cheapest = type;
-        }
-      }
-      if (cheapest === null || !canPlace(state, cheapest)) return NO_COMMANDS;
+      const type = NOVICE_KIT.find(
+        (t) => canPlace(state, t) && state.chaos >= OBSTACLES[t].chaosCost,
+      );
+      if (type === undefined) return NO_COMMANDS;
       taps.tap(state.clockS);
-      return [place(cheapest, runnerLane(state))];
+      const lane = state.runner.switchTargetLane ?? state.runner.intentLane;
+      return [place(type, lane)];
     },
   };
 }

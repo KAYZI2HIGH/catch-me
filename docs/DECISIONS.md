@@ -141,3 +141,14 @@ Result (2,000 runs per bot, seeds 1–2000, `docs/reports/sim-all-2000runs-seed1
 Open: escape chance by band does not match §16 because §7.4 tiers (6–8, 9–11, 12+) do not line up with the §16 bands (6–9, 10–14, 15+); NoviceBot cannot beat a dodging AI by targeting only his lane. Both raised with the owner.
 Impact: `src/core/tuning.ts`, `src/sim-cli/`. GDD tables §7.2, §7.6, §7.8, §7.9 to be updated once the owner approves these values.
 Approved by: pending owner review
+
+## 2026-12-18 — AI Tiers Aligned With §16 Bands; NoviceBot Revised; Tuning Pass 2
+Context: tuning pass 1 left TrapperBot escape chances out of range because the §7.4 tiers (6–8, 9–11, 12+) did not match the §16 bands, and NoviceBot could not beat a dodging AI. Owner chose the recommended options.
+Decision:
+1. AI tiers start at heat 0, 3, 6, 10 and 15 (`AI_TIER_MIN_HEAT`), matching the §16 bands. GDD §7.4 updated.
+2. NoviceBot uses barrier (oil when the barrier is not ready) in the lane the Runner is heading for. GDD §16 updated.
+3. Bots' placement check now uses the full cost (it still used the old any-chaos rule).
+4. Tuning pass 2: tier 1 / 2 reaction 0.60 / 0.52 s; tier 3 / 4 / 5 lookahead 11.2 / 11 / 11.2 m; tier 5 reaction 0.34 s. With pass 1 (stumble ×0.20, barrier 1.2 s, barrel 1.4 s, post-bust gap 15 m, tier 3 / 4 reaction 0.40 / 0.38 s) the GDD tables §7.2, §7.3, §7.4, §7.6, §7.8 and §7.9 now match `tuning.ts`. Tier 1's lookahead in the GDD now shows the 8 m set in Phase 3.
+Notes: AI decisions run at 10 Hz, so reaction acts in 0.1 s steps (0.33 vs 0.34 s flips heat 15+ escapes from 40% to 23%); fine tuning used lookahead. Tier 3 sees slightly further than tier 4 (11.2 vs 11 m); tier 4 is still sharper by reaction and mistake rate.
+Result: all GDD §16 targets met. 2,000 runs per bot, seeds 1–2000 (`docs/reports/sim-all-2000runs-seed1.md`), and confirmed on 1,000 fresh seeds from 50001 (`docs/reports/sim-all-1000runs-seed50001.md`). Heat 10–14 and 15+ escape chances sit near the top of their ranges (17.7% of 18%, 38.5% of 40% on the fresh seeds).
+Approved by: owner (tier alignment, NoviceBot, GDD table updates), 2026-12-18

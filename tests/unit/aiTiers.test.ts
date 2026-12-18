@@ -19,8 +19,11 @@ function runnerAt(lane: Lane, extra: Partial<RunnerState> = {}): RunnerState {
 }
 
 describe('AI tiers (GDD §7.4, §7.9)', () => {
-  it('maps heat to tiers 1-5 and never goes below 0.20 s reaction', () => {
-    expect([0, 2, 3, 6, 9, 12, 40].map((h) => getAiTier(h).tier)).toEqual([1, 1, 2, 3, 4, 5, 5]);
+  it('maps heat to tiers 1-5 on the §16 band edges and never goes below 0.20 s reaction', () => {
+    expect([0, 2, 3, 5, 6, 9, 10, 14, 15, 40].map((h) => getAiTier(h).tier)).toEqual([
+      1, 1, 2, 2, 3, 3, 4, 4, 5, 5,
+    ]);
+    expect(getAiTier(20, 2).tier).toBe(2);
     for (const tier of AI_TIERS) expect(tier.reactionS).toBeGreaterThanOrEqual(0.2);
     expect(AI_TIERS.map((t) => t.patternMemory)).toEqual([false, false, false, false, true]);
   });

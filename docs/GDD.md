@@ -96,7 +96,7 @@ Pip the raccoon snatched Chef Bruno's Golden Donut and bolted. Chef Bruno chases
 | Chaser speed (constant) | 7.5 m/s |
 | Starting gap | 12 m |
 | **Escape gap** | 30 m |
-| Gap after a bust (next thief head start) | 14 m |
+| Gap after a bust (next thief head start) | 15 m |
 | Bust when | `gap ≤ 0` |
 
 The gap changes at `(runner_speed − chaser_speed)` per second. With no help the gap always grows, so a player who does nothing loses: **NullBot's run ends at 36 s** ((30 − 12) / 0.5). Stumbles cost the Runner distance and close the gap.
@@ -107,7 +107,7 @@ The gap changes at `(runner_speed − chaser_speed)` per second. With no help th
 
 1. Gap ≤ 0: simulation holds for 0.8 s (animation only): Chaser grabs the thief, a loot bag pops.
 2. Heat +1. Obstacles on the road are cleared. Chaos meter +50 (capped).
-3. Next thief enters with a 14 m gap. Held power-up is kept.
+3. Next thief enters with a 15 m gap. Held power-up is kept.
 4. Heat drives speed and AI tier (7.4).
 
 ### 7.4 Heat
@@ -116,11 +116,11 @@ The gap changes at `(runner_speed − chaser_speed)` per second. With no help th
 |---|---|---|
 | 0–2 | 8.0–8.8 m/s | 1 |
 | 3–5 | 9.2–10.0 | 2 |
-| 6–8 | 10.4–11.2 | 3 |
-| 9–11 | 11.6–12.0 | 4 |
-| 12+ | 12.0 | 5 |
+| 6–9 | 10.4–11.6 | 3 |
+| 10–14 | 12.0 | 4 |
+| 15+ | 12.0 | 5 |
 
-Formulas: `speed = min(8 + 0.4 × heat, 12)`, `tier = min(5, 1 + floor(heat / 3))`.
+Formulas: `speed = min(8 + 0.4 × heat, 12)`. Tiers start at heat 0, 3, 6, 10 and 15 (aligned with the balance bands in section 16).
 
 ### 7.5 Placing obstacles
 
@@ -131,8 +131,8 @@ Formulas: `speed = min(8 + 0.4 × heat, 12)`, `tier = min(5, 1 + floor(heat / 3)
 
 ### 7.6 Stumbles
 
-- A **stumble** sets the Runner's speed to `×0.30` for the stun duration, then ramps back over 0.4 s.
-- Standard stumble: 1.0 s stun. Loss ≈ `0.7 × speed × 1.2`: about 6.7 m at heat 0, about 10 m at heat 10+.
+- A **stumble** sets the Runner's speed to `×0.20` for the stun duration, then ramps back over 0.4 s.
+- Standard stumble (barrier): 1.2 s stun. Loss ≈ `0.8 × speed × 1.2 + 0.4 × speed × 0.4`: about 9 m at heat 0, about 13 m at heat 10+.
 - After a stumble ends the Runner has **0.6 s immunity** to new stumbles (no chain-stun lock).
 - Obstacles that caused a stumble disappear (barrier breaks, oil dries).
 
@@ -144,12 +144,12 @@ Six obstacles. Table in 7.8. They are unlocked by **Rank** (9.3), not by stage.
 
 | # | Name | Height | Width | Chaos | Cooldown | Behaviour | Runner's counters | Rank |
 |---|---|---|---|---|---|---|---|---|
-| 1 | Barrier | Low | 1 lane | 20 | 0.6 s | Static. Stumble 1.0 s | Jump or switch lane | 1 |
+| 1 | Barrier | Low | 1 lane | 20 | 0.6 s | Static. Stumble 1.2 s | Jump or switch lane | 1 |
 | 2 | Oil slick | Low | 1 lane | 15 | 0.4 s | Static. Slip: speed ×0.6 for 0.8 s and **lane changes locked** for the duration. A slip counts as a stumble (drops coins, counts for missions) and the oil dries. More oil during a slip has no effect, and a slip ends with the 0.6 s post-stumble immunity | Jump or switch lane | 2 |
 | 3 | Delivery van | Tall | 2 lanes | 50 | 3.0 s | Covers the tapped lane plus the neighbouring lane closest to the Runner's lane at placement (tapped lane = Runner's centre lane: seeded RNG picks the side). Drives forward at 4 m/s. Stumble 1.5 s | Switch lane only (cannot jump) | 3 |
 | 4 | Stray dog | Medium | 1 lane | 35 | 1.5 s | Lands at the drop point in the tapped lane, then moves sideways toward the Runner's lane at 10 m/s, staying at that spot on the road. Within 2 m it spooks him: **forced lane shift** to the nearest free lane away from the dog, 0.3 s no control. No stumble | None once spooked | 4 |
 | 5 | Scooter | Tall | Crosses all 3 lanes | 40 | 2.0 s | Telegraph: horn plus arrow 0.6 s before entering from the screen edge nearest the tapped lane (center lane: seeded RNG picks the side). Crosses at the drop point (fixed on the road) in 1.2 s. Stumble 1.5 s | Brake (speed ×0.5 for 0.5 s) or timing | 5 |
-| 6 | Rolling barrel | Medium | 1 lane | 30 | 1.0 s | Rolls toward the Runner at 5 m/s along its lane. Stumble 1.2 s | Switch lane | 6 |
+| 6 | Rolling barrel | Medium | 1 lane | 30 | 1.0 s | Rolls toward the Runner at 5 m/s along its lane. Stumble 1.4 s | Switch lane | 6 |
 
 **Intended trap patterns** (the moments the design must support):
 - **Pincer:** two barriers block two lanes, the Runner commits to the third, a third obstacle lands after his lane-change cooldown starts.
@@ -183,11 +183,11 @@ The AI must be **fair, rule-based and exploitable**. Decisions run at **10 Hz** 
 
 | Tier | Reaction | Lookahead | Mistake rate | Notes |
 |---|---|---|---|---|
-| 1 | 0.55 s | 6 m | 20% | Jumps 50% of the time when able |
-| 2 | 0.45 s | 8 m | 12% | |
-| 3 | 0.35 s | 9 m | 8% | |
-| 4 | 0.28 s | 10 m | 4% | |
-| 5 | 0.22 s | 11 m | 2% | Pattern memory |
+| 1 | 0.60 s | 8 m | 20% | Jumps 50% of the time when able |
+| 2 | 0.52 s | 8 m | 12% | |
+| 3 | 0.40 s | 11.2 m | 8% | |
+| 4 | 0.38 s | 11 m | 4% | |
+| 5 | 0.34 s | 11.2 m | 2% | Pattern memory |
 
 Reaction below 0.20 s is forbidden.
 
@@ -518,7 +518,7 @@ The headless harness (`npm run sim`) runs **≥ 2,000 runs per bot** with fixed 
 **Bots**
 - **NullBot:** never places. Run must end at 36 s ± 1 s.
 - **RandomBot:** random affordable obstacle at a random valid point whenever possible.
-- **NoviceBot:** places the cheapest unlocked obstacle in the Runner's current lane at the fixed 13 m deployment point.
+- **NoviceBot:** uses a new player's obstacles only (barrier, or oil when the barrier is not ready) and drops them at the fixed 13 m deployment point in the lane the Runner is heading for (the lane he is switching into or aiming at).
 - **TrapperBot:** scripted skilled-human proxy. Blocks two lanes, waits for the commitment, then closes the third. Uses oil and dog to disable dodges.
 
 **Run-length and heat targets**

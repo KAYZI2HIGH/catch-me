@@ -94,7 +94,8 @@ export const TUNING = {
   AI_JUMP_AIRTIME_S: 0.6,
   AI_JUMP_COOLDOWN_S: 1.2,
   AI_MIN_REACTION_S: 0.2,
-  HEAT_PER_TIER: 3,
+  /** Heat at which tiers 1–5 start (GDD §7.4, aligned with the §16 bands 2026-12-18). */
+  AI_TIER_MIN_HEAT: [0, 3, 6, 10, 15] as const,
   /** Tier 5 remembers this many tapped lanes (GDD §7.9 rule 6). */
   AI_PATTERN_MEMORY_SIZE: 3,
   /** Tier 5 scores a remembered lane this many seconds less safe, per memory entry. */
@@ -213,7 +214,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
 export const AI_TIERS: readonly AiTierSpec[] = [
   {
     tier: 1,
-    reactionS: 0.55,
+    reactionS: 0.6,
     lookaheadM: 8,
     mistakeRate: 0.2,
     jumpRate: 0.5,
@@ -221,7 +222,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   },
   {
     tier: 2,
-    reactionS: 0.45,
+    reactionS: 0.52,
     lookaheadM: 8,
     mistakeRate: 0.12,
     jumpRate: 1.0,
@@ -230,7 +231,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   {
     tier: 3,
     reactionS: 0.4,
-    lookaheadM: 9,
+    lookaheadM: 11.2,
     mistakeRate: 0.08,
     jumpRate: 1.0,
     patternMemory: false,
@@ -238,7 +239,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   {
     tier: 4,
     reactionS: 0.38,
-    lookaheadM: 10,
+    lookaheadM: 11,
     mistakeRate: 0.04,
     jumpRate: 1.0,
     patternMemory: false,
@@ -246,7 +247,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   {
     tier: 5,
     reactionS: 0.34,
-    lookaheadM: 11,
+    lookaheadM: 11.2,
     mistakeRate: 0.02,
     jumpRate: 1.0,
     patternMemory: true,

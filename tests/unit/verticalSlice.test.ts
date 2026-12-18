@@ -108,7 +108,7 @@ describe('Phase 3 vertical slice core mechanics', () => {
     expect(postStun.state.runner.immunityRemainingS).toBeGreaterThan(0);
   });
 
-  it('triggers 0.8 s bust hold when gap <= 0, increments heat, clears road, and resets gap to 14 m', () => {
+  it('triggers 0.8 s bust hold when gap <= 0, increments heat, clears road, and resets gap to the post-bust gap', () => {
     let state = createInitialState(7);
     state = {
       ...state,

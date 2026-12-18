@@ -1,5 +1,6 @@
 import { nextRandom } from '../../core/rng';
 import type { Command, Lane, ObstacleType, SimState } from '../../core/state';
+import { OBSTACLES } from '../../core/tuning';
 
 /** A scripted player. `act` runs every sim step and returns that step's commands. */
 export interface Bot {
@@ -30,11 +31,11 @@ export class BotRng {
   }
 }
 
-/** Same rules as the core placement check: unlocked, off cooldown, any chaos left. */
+/** Same rules as the core placement check: unlocked, off cooldown, full cost in chaos. */
 export function canPlace(state: SimState, type: ObstacleType): boolean {
   return (
     state.status === 'running' &&
-    state.chaos > 0 &&
+    state.chaos >= OBSTACLES[type].chaosCost &&
     state.cooldowns[type] <= 0 &&
     state.unlockedObstacles.includes(type)
   );

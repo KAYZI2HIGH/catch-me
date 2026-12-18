@@ -4,7 +4,7 @@ import { bustPoints } from './scoring';
 import type { SimEvent, SimState } from './state';
 import { TUNING } from './tuning';
 
-/** GDD §7.3: hold 0.8 s, then heat +1, road cleared, chaos +50, next thief at a 14 m gap. */
+/** GDD §7.3: hold 0.8 s, then heat +1, road cleared, chaos +50, next thief at the post-bust gap. */
 export function stepBustHold(
   state: SimState,
   dt: number,
