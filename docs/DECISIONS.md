@@ -106,3 +106,14 @@ Decision:
 6. The short-run streak for the hidden assist is updated when the player leaves Game Over (after any revive). Power-up duration upgrades and Safety Net arrive with the Phase 5 meta work.
 Impact: `src/core/powerups.ts`, `src/core/contacts.ts`, `src/core/assist.ts`, `src/core/loot.ts`, `src/core/scoring.ts`, `src/core/sim.ts`, `src/view/scenes/Game.ts`, `src/view/scenes/GameOver.ts`.
 Approved by: pending owner review
+
+## 2026-12-18 — Balance Harness and Bot Definitions (GDD §16)
+Context: Phase 4 step 6. GDD §16 describes the four bots in one line each; these are the agent's concrete readings, for owner review.
+Decision:
+1. `npm run sim` bundles `src/sim-cli/run.ts` with Vite's SSR build (no new dependency) and runs it in Node. Default: all bots, 2,000 runs each, seeds from 1. Reports go to `docs/reports/sim-<bot>-<runs>runs-seed<seed>.md/.json`; per-run rows only with `--per-run` (every run is reproducible from its seed).
+2. Runs use all obstacles, multiplier 1, no tutorial, AI tier cap 5, no revive or Safety Net, and end at the first escape (30 min safety cap).
+3. Bots tap at most every 0.25 s (RandomBot, NoviceBot) or 0.15 s (TrapperBot), a human pace. All but NullBot activate a held power-up as soon as they get one.
+4. NoviceBot uses the cheapest unlocked obstacle only (oil), in the Runner's lane, whenever it is off cooldown.
+5. TrapperBot alternates two patterns (65% pincer, 35% herding) and waits until it can afford the whole pattern. Pincer: barrier in his lane, oil in one neighbour, wait up to 2 s for him to commit to the open lane, then close it with a barrel (else barrier, else van). Herding: dog on one side, then a barrier on the other, so the spook pushes him into it.
+Impact: `scripts/sim.mjs`, `src/sim-cli/`, `tests/unit/simHarness.test.ts`. Baseline: `docs/reports/sim-all-2000runs-seed1.md`.
+Approved by: pending owner review
