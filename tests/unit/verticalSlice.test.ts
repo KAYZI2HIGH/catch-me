@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getReviveKeyCost } from '../../src/core/revive';
 import { step } from '../../src/core/sim';
 import { createInitialState } from '../../src/core/state';
-import { TUNING } from '../../src/core/tuning';
+import { OBSTACLES, TUNING } from '../../src/core/tuning';
 
 function advanceTicks(
   startState: ReturnType<typeof createInitialState>,
@@ -30,15 +30,23 @@ describe('Phase 3 vertical slice core mechanics', () => {
     expect(state.clockS).toBeLessThanOrEqual(37);
   });
 
-  it('allows placement with partial chaos and deploys at the fixed distance', () => {
+  it('rejects placement below the full cost (DECISIONS 2026-12-18)', () => {
+    let { state } = advanceTicks(createInitialState(41), 65);
+    state = { ...state, chaos: 5 };
+    const result = step(state, [{ kind: 'place', type: 'barrier', lane: 1 }], TUNING.SIM_DT);
+    expect(result.events).toContainEqual({ kind: 'placeRejected', reason: 'chaos' });
+    expect(result.state.obstacles).toHaveLength(0);
+  });
+
+  it('charges the full cost and deploys at the fixed distance', () => {
     let { state } = advanceTicks(createInitialState(42), 65);
     expect(state.status).toBe('running');
-    state = { ...state, chaos: 5 };
+    state = { ...state, chaos: 20 };
     const placementDistanceM = state.distanceM;
 
     const placed = step(state, [{ kind: 'place', type: 'barrier', lane: 1 }], TUNING.SIM_DT);
     state = placed.state;
-    expect(state.chaos).toBe(0);
+    expect(state.chaos).toBeCloseTo(TUNING.CHAOS_REGEN_PER_S * TUNING.SIM_DT);
     expect(state.obstacles).toHaveLength(1);
     expect(state.obstacles[0]?.landed).toBe(false);
     expect(state.obstacles[0]?.distanceM).toBeCloseTo(
@@ -65,7 +73,7 @@ describe('Phase 3 vertical slice core mechanics', () => {
     let { state } = advanceTicks(createInitialState(44), 65);
     state = {
       ...state,
-      chaos: 5,
+      chaos: 20,
       runner: {
         ...state.runner,
         switchCooldownS: 5,
@@ -75,7 +83,7 @@ describe('Phase 3 vertical slice core mechanics', () => {
 
     const placed = step(state, [{ kind: 'place', type: 'barrier', lane: 1 }], TUNING.SIM_DT);
     state = placed.state;
-    expect(state.chaos).toBe(0);
+    expect(state.chaos).toBeLessThan(1);
     const events = [...placed.events];
     for (let i = 0; i < 180 && state.stumblesByType.barrier === 0; i++) {
       const result = step(state, [], TUNING.SIM_DT);
@@ -92,7 +100,10 @@ describe('Phase 3 vertical slice core mechanics', () => {
     expect(slowed.runner.speedMps).toBeLessThan(8);
     expect(slowed.gapM).toBeLessThan(state.gapM);
 
-    const postStun = advanceTicks(state, 62);
+    const postStun = advanceTicks(
+      state,
+      Math.ceil(OBSTACLES.barrier.stunDurationS / TUNING.SIM_DT) + 2,
+    );
     expect(postStun.state.runner.stunRemainingS).toBe(0);
     expect(postStun.state.runner.immunityRemainingS).toBeGreaterThan(0);
   });

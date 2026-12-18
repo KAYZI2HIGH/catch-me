@@ -1,6 +1,7 @@
 import { BOT_NAMES, isBotName } from './bots';
 import type { BotName } from './bots/types';
 import { runOne, type RunRecord } from './harness';
+import { applyOverrides } from './overrides';
 import { fullReport } from './report';
 import { summarise, type BotStats } from './stats';
 
@@ -8,6 +9,8 @@ export interface SimRequest {
   bot: string;
   runs: number;
   seed: number;
+  /** Dev-only tuning experiments, `PATH=number` (see overrides.ts). */
+  overrides?: readonly string[];
 }
 
 export interface SimOutput {
@@ -25,6 +28,9 @@ export function runSim(request: SimRequest, onProgress?: (line: string) => void)
     throw new Error(`Unknown bot "${request.bot}". Use one of: ${BOT_NAMES.join(', ')}, all`);
   }
 
+  const applied = applyOverrides(request.overrides ?? []);
+  for (const line of applied) onProgress?.(`override ${line}`);
+
   const stats: BotStats[] = [];
   const records: Record<string, RunRecord[]> = {};
   for (const bot of bots) {
@@ -39,6 +45,10 @@ export function runSim(request: SimRequest, onProgress?: (line: string) => void)
     );
   }
 
-  const header = `Runs per bot: ${request.runs}. Seeds start at ${request.seed}. All obstacles unlocked, multiplier 1, no tutorial, no revive.`;
+  const header =
+    `Runs per bot: ${request.runs}. Seeds start at ${request.seed}. All obstacles unlocked, multiplier 1, no tutorial, no revive.` +
+    (applied.length > 0
+      ? `\n\nTuning overrides (experiment, not in tuning.ts): ${applied.join('; ')}.`
+      : '');
   return { stats, markdown: fullReport(stats, header), records };
 }

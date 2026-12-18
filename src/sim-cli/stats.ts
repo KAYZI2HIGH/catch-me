@@ -41,6 +41,8 @@ export interface BotStats {
   meanCrates: number;
   medianScore: number;
   bands: BandStats[];
+  /** Same as `bands` but one row per heat level, for tuning diagnosis. */
+  perHeat: BandStats[];
   checks: Check[];
 }
 
@@ -58,11 +60,11 @@ export function summarise(
     records.reduce((sum, r) => sum + pick(r), 0) / Math.max(1, records.length);
 
   const allAttempts = records.flatMap((r) => r.attempts);
-  const bands: BandStats[] = TRAPPER_BANDS.map((band) => {
-    const inBand = allAttempts.filter((a) => a.heat >= band.minHeat && a.heat <= band.maxHeat);
+  const bandOf = (label: string, minHeat: number, maxHeat: number): BandStats => {
+    const inBand = allAttempts.filter((a) => a.heat >= minHeat && a.heat <= maxHeat);
     const busted = inBand.filter((a) => !a.escaped);
     return {
-      label: band.label,
+      label,
       attempts: inBand.length,
       busts: busted.length,
       medianBustS: quantile(
@@ -71,7 +73,11 @@ export function summarise(
       ),
       escapeChance: inBand.length === 0 ? NaN : (inBand.length - busted.length) / inBand.length,
     };
-  });
+  };
+  const bands = TRAPPER_BANDS.map((band) => bandOf(band.label, band.minHeat, band.maxHeat));
+  const topHeat = Math.max(0, ...allAttempts.map((a) => a.heat));
+  const perHeat: BandStats[] = [];
+  for (let h = 0; h <= topHeat; h++) perHeat.push(bandOf(String(h), h, h));
 
   const stats: BotStats = {
     bot,
@@ -94,6 +100,7 @@ export function summarise(
       0.5,
     ),
     bands,
+    perHeat,
     checks: [],
   };
   stats.checks = buildChecks(stats, runS);

@@ -7,7 +7,7 @@ const SKILLED_TAP_S = 0.15;
 /** Give up on a pincer if he has not committed to the open lane by then. */
 const COMMIT_TIMEOUT_S = 2.0;
 /** Close with the first of these that is ready: tall or medium, so he cannot jump it. */
-const CLOSERS: readonly ObstacleType[] = ['barrel', 'barrier', 'van'];
+const CLOSERS: readonly ObstacleType[] = ['barrier', 'barrel', 'van'];
 /** Share of traps that use the dog instead of the pincer. */
 const HERD_SHARE = 0.35;
 
@@ -30,8 +30,8 @@ function chaosFor(types: readonly ObstacleType[]): number {
 
 /**
  * GDD §16 TrapperBot: a scripted skilled-human proxy.
- * - Pincer: block two lanes (barrier and oil, the oil also kills a jump-out), wait until he
- *   commits to the third, then close it.
+ * - Pincer: block two lanes (a barrel he cannot jump in his lane, oil beside it), wait until
+ *   he commits to the third, then close it.
  * - Herding: a barrier beside him and a dog on his other side; the spook pushes him into it.
  * It waits until it can afford a whole pattern so it never wastes a half-built trap.
  */
@@ -60,9 +60,9 @@ export function createTrapperBot(seed: number): Bot {
       plan = { kind: 'herd', queue: [place('dog', dogLane), place('barrier', target)] };
     } else {
       const ready =
-        canPlace(state, 'barrier') &&
+        canPlace(state, 'barrel') &&
         canPlace(state, 'oil') &&
-        state.chaos >= chaosFor(['barrier', 'oil', 'barrel']);
+        state.chaos >= chaosFor(['barrel', 'oil', 'barrier']);
       if (!ready) return;
       // Leave a neighbour open so he must switch; his own lane is always blocked.
       const [a, b] = others(lane);
@@ -71,7 +71,8 @@ export function createTrapperBot(seed: number): Bot {
       plan = {
         kind: 'pincer',
         open,
-        queue: [place('barrier', lane), place('oil', blocked)],
+        // A barrel in his lane cannot be jumped, so he has to commit sideways.
+        queue: [place('barrel', lane), place('oil', blocked)],
         startedAtS: state.clockS,
       };
     }

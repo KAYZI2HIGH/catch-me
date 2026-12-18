@@ -28,3 +28,12 @@ describe('Balance harness (GDD §16)', () => {
     expect(quantile([1, 2, 3, 4], 0.5)).toBe(2.5);
   });
 });
+
+describe('Tuning overrides (dev-only)', () => {
+  it('rejects unknown paths and non-numbers without touching tuning', async () => {
+    const { applyOverrides } = await import('../../src/sim-cli/overrides');
+    expect(() => applyOverrides(['TUNING.NOPE=1'])).toThrow(/Unknown tuning path/);
+    expect(() => applyOverrides(['TUNING.POST_BUST_GAP_M=abc'])).toThrow(/Bad override/);
+    expect(() => applyOverrides(['AI_TIERS.0.patternMemory=1'])).toThrow(/not a number/);
+  });
+});

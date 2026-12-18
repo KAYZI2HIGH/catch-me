@@ -37,7 +37,8 @@ export interface PlacementResult {
 }
 
 /**
- * GDD §7.5: placement needs the obstacle unlocked, off cooldown and chaos above zero;
+ * GDD §7.5: placement needs the obstacle unlocked, off cooldown and its full chaos cost
+ * (DECISIONS 2026-12-18);
  * it consumes up to the listed cost and deploys a fixed 13 m ahead. Mutates `cooldowns`
  * and `obstacles`, which are fresh per-step copies owned by the caller.
  */
@@ -60,12 +61,12 @@ export function applyPlacements(
       continue;
     }
     const spec = OBSTACLES[cmd.type];
-    if (state.chaos <= 0 || chaos <= 0) {
+    if (chaos < spec.chaosCost) {
       events.push({ kind: 'placeRejected', reason: 'chaos' });
       continue;
     }
 
-    chaos = Math.max(0, chaos - spec.chaosCost);
+    chaos -= spec.chaosCost;
     cooldowns[cmd.type] = spec.cooldownS;
     rngState = nextRandom(rngState).nextState;
 

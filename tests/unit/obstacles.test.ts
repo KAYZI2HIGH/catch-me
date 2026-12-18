@@ -69,6 +69,24 @@ describe('Oil slick', () => {
   });
 });
 
+describe('Oil chain protection (DECISIONS 2026-12-18)', () => {
+  it('a slip ends with the post-stumble immunity', () => {
+    const { state } = runSteps(runningState([ambush('oil')]), 20);
+    expect(state.runner.slipRemainingS).toBeGreaterThan(0);
+    const after = runSteps(state, Math.ceil(TUNING.OIL_DURATION_S / DT)).state;
+    expect(after.runner.slipRemainingS).toBe(0);
+    expect(after.runner.immunityRemainingS).toBeGreaterThan(0);
+  });
+
+  it('more oil during a slip does not extend it', () => {
+    const slipping = { ...createInitialState(1).runner, slipRemainingS: 0.5 };
+    const oilSlick = makeObstacle({ type: 'oil', lane: 1, distanceM: 0.1 });
+    expect(findCollision([oilSlick], slipping, 0, 0.13, DT, 1, 8)).toBeNull();
+    const barrierHit = makeObstacle({ type: 'barrier', lane: 1, distanceM: 0.1 });
+    expect(findCollision([barrierHit], slipping, 0, 0.13, DT, 1, 8)).not.toBeNull();
+  });
+});
+
 describe('Jump rules', () => {
   const airborne = { ...createInitialState(1).runner, jumpRemainingS: 0.3 };
   it.each([

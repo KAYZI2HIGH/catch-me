@@ -117,3 +117,27 @@ Decision:
 5. TrapperBot alternates two patterns (65% pincer, 35% herding) and waits until it can afford the whole pattern. Pincer: barrier in his lane, oil in one neighbour, wait up to 2 s for him to commit to the open lane, then close it with a barrel (else barrier, else van). Herding: dog on one side, then a barrier on the other, so the spook pushes him into it.
 Impact: `scripts/sim.mjs`, `src/sim-cli/`, `tests/unit/simHarness.test.ts`. Baseline: `docs/reports/sim-all-2000runs-seed1.md`.
 Approved by: pending owner review
+
+## 2026-12-18 — Full-Cost Placement and Slip Protection (GDD §7.5, §7.8)
+Context: Phase 4 step 6 baseline sim: RandomBot (median heat 12) beat TrapperBot (heat 4) because any chaos above zero bought any obstacle, and NoviceBot chained oil slips (200 per run) because oil recharges faster than a slip ends.
+Decision:
+1. A placement needs the obstacle's full listed cost; with less chaos the tap is rejected (`placeRejected: chaos`).
+2. A slip ends with the 0.6 s post-stumble immunity, and oil hit while already slipping has no effect.
+Impact: GDD §7.5 and §7.8 updated; `src/core/placement.ts`, `src/core/runner.ts`, `src/core/collision.ts`.
+Approved by: owner, 2026-12-18
+
+## 2026-12-18 — Phase 4 Tuning Pass 1 (GDD §16)
+Context: step 7. Baseline after the full-cost and slip rules: RandomBot met its targets; TrapperBot reached median heat 4 (target 10–16). At heat 10+ the gap grows 4.5 m/s, and the GDD §7.6 stumble (×0.30 for 1.0 s, 0.4 s ramp, 0.6 s immunity) gains only about 1 m net per 2 s stumble cycle even with perfect play.
+Decision (tuning within the §16 levers: reaction, stun durations, ramp, gaps):
+| Value | GDD / before | Now |
+|---|---|---|
+| Stumble speed factor (§7.6) | ×0.30 | ×0.20 |
+| Barrier stun (§7.8) | 1.0 s | 1.2 s |
+| Barrel stun (§7.8) | 1.2 s | 1.4 s |
+| Gap after a bust (§7.2) | 14 m | 15 m |
+| Tier 3 / 4 / 5 reaction (§7.9) | 0.35 / 0.28 / 0.22 s | 0.40 / 0.38 / 0.34 s |
+Harness: TrapperBot's pincer now blocks his lane with a barrel (he cannot jump it) and closes with a barrier; with a jumpable barrier the tier 2 AI jumped out of most pincers. `npm run sim -- --set PATH=value` runs tuning experiments without editing `tuning.ts`.
+Result (2,000 runs per bot, seeds 1–2000, `docs/reports/sim-all-2000runs-seed1.md`): NullBot 2/2, RandomBot 2/2 (median 66 s, heat 1), TrapperBot 9/12 (median 182 s, heat 12; bust times met in every band), NoviceBot 0/2 (median 51 s, heat 0).
+Open: escape chance by band does not match §16 because §7.4 tiers (6–8, 9–11, 12+) do not line up with the §16 bands (6–9, 10–14, 15+); NoviceBot cannot beat a dodging AI by targeting only his lane. Both raised with the owner.
+Impact: `src/core/tuning.ts`, `src/sim-cli/`. GDD tables §7.2, §7.6, §7.8, §7.9 to be updated once the owner approves these values.
+Approved by: pending owner review

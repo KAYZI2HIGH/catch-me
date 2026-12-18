@@ -1,4 +1,4 @@
-import type { BotStats, Check } from './stats';
+import type { BandStats, BotStats, Check } from './stats';
 
 const num = (v: number, digits = 1): string => (Number.isFinite(v) ? v.toFixed(digits) : 'n/a');
 
@@ -7,6 +7,11 @@ function checkValue(check: Check): string {
     return Number.isFinite(check.value) ? `${(check.value * 100).toFixed(1)}%` : 'n/a';
   }
   return num(check.value);
+}
+
+function bandRow(b: BandStats): string {
+  const escape = Number.isFinite(b.escapeChance) ? `${(b.escapeChance * 100).toFixed(1)}%` : 'n/a';
+  return `| ${b.label} | ${b.attempts} | ${b.busts} | ${num(b.medianBustS)} | ${escape} |`;
 }
 
 export function botSection(stats: BotStats): string {
@@ -32,12 +37,15 @@ export function botSection(stats: BotStats): string {
     '',
     '| Heat band | Attempts | Busts | Median time per bust (s) | Escape chance |',
     '|---|---|---|---|---|',
-    ...stats.bands.map(
-      (b) =>
-        `| ${b.label} | ${b.attempts} | ${b.busts} | ${num(b.medianBustS)} | ${
-          Number.isFinite(b.escapeChance) ? `${(b.escapeChance * 100).toFixed(1)}%` : 'n/a'
-        } |`,
-    ),
+    ...stats.bands.map(bandRow),
+    '',
+    '<details><summary>Per heat level</summary>',
+    '',
+    '| Heat | Attempts | Busts | Median time per bust (s) | Escape chance |',
+    '|---|---|---|---|---|',
+    ...stats.perHeat.map(bandRow),
+    '',
+    '</details>',
     '',
   ];
   return lines.join('\n');

@@ -55,7 +55,7 @@ export const TUNING = {
 
   STARTING_GAP_M: 12,
   ESCAPE_GAP_M: 30,
-  POST_BUST_GAP_M: 14,
+  POST_BUST_GAP_M: 15,
   BUST_HOLD_S: 0.8,
   BUST_CHAOS_BONUS: 50,
 
@@ -69,7 +69,7 @@ export const TUNING = {
   CHAOS_REGEN_BONUS_PER_LEVEL: 0.1,
   CHAOS_REGEN_MAX_LEVEL: 5,
 
-  STUMBLE_SPEED_FACTOR: 0.3,
+  STUMBLE_SPEED_FACTOR: 0.2,
   STUMBLE_RAMP_BACK_S: 0.4,
   STUMBLE_IMMUNITY_S: 0.6,
   TRAP_STUMBLE_WINDOW_S: 1.0,
@@ -154,7 +154,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     widthLanes: 1,
     chaosCost: 20,
     cooldownS: 0.6,
-    stunDurationS: 1.0,
+    stunDurationS: 1.2,
     speedMps: 0,
     unlockRank: 1,
   },
@@ -204,7 +204,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     widthLanes: 1,
     chaosCost: 30,
     cooldownS: 1.0,
-    stunDurationS: 1.2,
+    stunDurationS: 1.4,
     speedMps: 5,
     unlockRank: 6,
   },
@@ -229,7 +229,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   },
   {
     tier: 3,
-    reactionS: 0.35,
+    reactionS: 0.4,
     lookaheadM: 9,
     mistakeRate: 0.08,
     jumpRate: 1.0,
@@ -237,7 +237,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   },
   {
     tier: 4,
-    reactionS: 0.28,
+    reactionS: 0.38,
     lookaheadM: 10,
     mistakeRate: 0.04,
     jumpRate: 1.0,
@@ -245,7 +245,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   },
   {
     tier: 5,
-    reactionS: 0.22,
+    reactionS: 0.34,
     lookaheadM: 11,
     mistakeRate: 0.02,
     jumpRate: 1.0,

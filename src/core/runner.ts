@@ -21,6 +21,12 @@ export function advanceRunnerTimers(runner: RunnerState, dt: number, clockS: num
     }
   }
 
+  // A slip ends with the same short immunity as a stumble, so oil cannot chain-lock him.
+  const slipRemainingS = Math.max(0, runner.slipRemainingS - dt);
+  if (runner.slipRemainingS > 0 && slipRemainingS === 0) {
+    immunityRemainingS = TUNING.STUMBLE_IMMUNITY_S;
+  }
+
   let lane = runner.lane;
   let switchTargetLane = runner.switchTargetLane;
   let switchRemainingS = runner.switchRemainingS;
@@ -44,7 +50,7 @@ export function advanceRunnerTimers(runner: RunnerState, dt: number, clockS: num
     stunRemainingS,
     rampRemainingS,
     immunityRemainingS,
-    slipRemainingS: Math.max(0, runner.slipRemainingS - dt),
+    slipRemainingS,
     spookRemainingS: Math.max(0, runner.spookRemainingS - dt),
     brakeRemainingS: Math.max(0, runner.brakeRemainingS - dt),
     jumpRemainingS: Math.max(0, runner.jumpRemainingS - dt),

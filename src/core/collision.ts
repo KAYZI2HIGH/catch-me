@@ -68,6 +68,8 @@ export function findCollision(
   for (const obs of obstacles) {
     if (!blocksLane(obs, runner.lane)) continue;
     if (airborne && OBSTACLES[obs.type].height === 'low') continue;
+    // Already slipping: more oil does not extend the slip.
+    if (obs.type === 'oil' && runner.slipRemainingS > 0) continue;
     if (!sweptOverlap(obs, prevRunnerM, nextRunnerM, dt)) continue;
 
     const recentSwitch = clockS - runner.lastLaneChangeAtS <= TUNING.TRAP_STUMBLE_WINDOW_S;
