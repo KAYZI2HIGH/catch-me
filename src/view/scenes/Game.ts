@@ -3,9 +3,11 @@ import { step, toRunSummary } from '../../core/sim';
 import { createInitialState, type Command, type SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
 import { ObjectPool } from '../objects/ObjectPool';
-import { DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
+import { ThiefView } from '../objects/ThiefView';
+import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
 import { createPlacementCommand } from '../placement';
 import type { AppServices, ScenePayload } from '../services';
+import { laneCenterX } from '../thiefPose';
 import { GameHud } from '../ui/GameHud';
 
 export class Game extends Phaser.Scene {
@@ -17,10 +19,10 @@ export class Game extends Phaser.Scene {
   private pendingCommands: Command[] = [];
   private accumulatorS = 0;
   private gameHud: GameHud | null = null;
-  private runnerBox: Phaser.GameObjects.Rectangle | null = null;
-  private runnerStumbling = false;
-  private barrierPool: ObjectPool<Phaser.GameObjects.Rectangle> | null = null;
-  private readonly resetBarrierView = (barrier: Phaser.GameObjects.Rectangle): void => {
+  private road: Phaser.GameObjects.TileSprite | null = null;
+  private thief: ThiefView | null = null;
+  private barrierPool: ObjectPool<Phaser.GameObjects.Image> | null = null;
+  private readonly resetBarrierView = (barrier: Phaser.GameObjects.Image): void => {
     barrier.setVisible(false).setAlpha(1).setScale(1);
   };
   private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
@@ -50,8 +52,8 @@ export class Game extends Phaser.Scene {
     this.accumulatorS = 0;
     this.barrierPool = null;
     this.gameHud = null;
-    this.runnerBox = null;
-    this.runnerStumbling = false;
+    this.road = null;
+    this.thief = null;
   }
 
   create(): void {
@@ -73,14 +75,10 @@ export class Game extends Phaser.Scene {
     this.resumeSimState = null;
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
-    this.add.rectangle(width / 2, height / 2, width, height, PALETTE.ROAD).setDepth(DEPTHS.ROAD);
-
-    this.add
-      .rectangle(TUNING.LANE_WIDTH_PX, height / 2, 4, height, PALETTE.LANE_MARK)
-      .setDepth(DEPTHS.ROAD + 1);
-    this.add
-      .rectangle(TUNING.LANE_WIDTH_PX * 2, height / 2, 4, height, PALETTE.LANE_MARK)
-      .setDepth(DEPTHS.ROAD + 1);
+    // Downtown road tile (batch A); repeats every 960 px. Other biomes arrive in batch E.
+    this.road = this.add
+      .tileSprite(width / 2, height / 2, width, height, ASSET_KEYS.BG_DOWNTOWN)
+      .setDepth(DEPTHS.ROAD);
 
     const deploymentPointY =
       TUNING.RUNNER_SCREEN_Y - TUNING.OBSTACLE_DEPLOY_DISTANCE_M * TUNING.PIXELS_PER_METER;
@@ -92,17 +90,11 @@ export class Game extends Phaser.Scene {
     this.barrierPool = new ObjectPool(
       Game.BARRIER_POOL_SIZE,
       () =>
-        this.add
-          .rectangle(0, 0, 120, 44, PALETTE.VAN_YELLOW)
-          .setStrokeStyle(3, PALETTE.UI_PANEL)
-          .setDepth(DEPTHS.OBSTACLES),
+        this.add.image(0, 0, ASSET_KEYS.OBS_BARRIER).setOrigin(0.5, 0.5).setDepth(DEPTHS.OBSTACLES),
       this.resetBarrierView,
     );
 
-    this.runnerBox = this.add
-      .rectangle(width / 2, TUNING.RUNNER_SCREEN_Y, 48, 48, PALETTE.RUNNER_TEAL)
-      .setStrokeStyle(4, PALETTE.UI_PANEL)
-      .setDepth(DEPTHS.THIEF);
+    this.thief = new ThiefView(this);
 
     this.gameHud = new GameHud(this, () => {
       this.scene.pause();
@@ -117,7 +109,8 @@ export class Game extends Phaser.Scene {
       this.simState = null;
       this.pendingCommands = [];
       this.gameHud = null;
-      this.runnerBox = null;
+      this.road = null;
+      this.thief = null;
       this.barrierPool = null;
     });
   }
@@ -172,14 +165,11 @@ export class Game extends Phaser.Scene {
 
   private renderSnapshot(state: SimState): void {
     this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state));
-    if (this.runnerBox) {
-      const laneCenterX = TUNING.LANE_WIDTH_PX * state.runner.lane + TUNING.LANE_WIDTH_PX / 2;
-      const isStumbling = state.runner.stunRemainingS > 0;
-      if (this.runnerStumbling !== isStumbling) {
-        this.runnerBox.setFillStyle(isStumbling ? PALETTE.CHASER_RED : PALETTE.RUNNER_TEAL);
-        this.runnerStumbling = isStumbling;
-      }
-      this.runnerBox.setX(laneCenterX);
+    this.thief?.update(state.runner);
+    if (this.road) {
+      // The world scrolls downward as the Runner advances; modulo keeps the offset small.
+      const tileH = this.road.height;
+      this.road.tilePositionY = -((state.distanceM * TUNING.PIXELS_PER_METER) % tileH);
     }
 
     const pool = this.barrierPool;
@@ -195,7 +185,7 @@ export class Game extends Phaser.Scene {
       if (!barrier) {
         throw new Error('Barrier render pool exhausted');
       }
-      const laneCenterX = TUNING.LANE_WIDTH_PX * obstacle.lane + TUNING.LANE_WIDTH_PX / 2;
+      const laneX = laneCenterX(obstacle.lane);
       const distanceAheadM = obstacle.distanceM - state.distanceM;
       const dropProgress = obstacle.landed
         ? 1
@@ -203,7 +193,7 @@ export class Game extends Phaser.Scene {
       const scale = Math.max(0.15, Math.min(1, dropProgress));
 
       barrier
-        .setPosition(laneCenterX, TUNING.RUNNER_SCREEN_Y - distanceAheadM * TUNING.PIXELS_PER_METER)
+        .setPosition(laneX, TUNING.RUNNER_SCREEN_Y - distanceAheadM * TUNING.PIXELS_PER_METER)
         .setScale(scale)
         .setAlpha(obstacle.landed ? 1 : 0.55 + 0.45 * scale)
         .setVisible(true);

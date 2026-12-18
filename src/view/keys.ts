@@ -12,8 +12,15 @@ export const SCENE_KEYS = {
   PAUSE: 'Pause',
 } as const;
 
+/** Manifest keys (docs/ASSETS.md). Design handoff names map onto these in assets/design-handoff-map.json. */
 export const ASSET_KEYS = {
   THIEF_RUN_01: 'thief_run_01',
+  THIEF_RUN_02: 'thief_run_02',
+  THIEF_RUN_03: 'thief_run_03',
+  THIEF_RUN_04: 'thief_run_04',
+  THIEF_JUMP: 'thief_jump',
+  THIEF_SWITCH: 'thief_switch',
+  THIEF_STUMBLE: 'thief_stumble',
   CHASER_RUN_01: 'chaser_run_01',
   DOG_RUN_01: 'dog_run_01',
   OBS_BARRIER: 'obs_barrier',
@@ -22,10 +29,14 @@ export const ASSET_KEYS = {
   OBS_DOG: 'obs_dog',
   OBS_SCOOTER: 'obs_scooter',
   OBS_BARREL: 'obs_barrel',
-  BG_DOWNTOWN: 'bg_downtown',
-  BG_HARBOR: 'bg_harbor',
-  BG_HIGHWAY: 'bg_highway',
+  BG_DOWNTOWN: 'bg_downtown_road',
+  BG_HARBOR: 'bg_harbor_road',
+  BG_HIGHWAY: 'bg_highway_road',
   UI_BTN_PLAY: 'ui_btn_play',
+} as const;
+
+export const ANIM_KEYS = {
+  THIEF_RUN: 'thief_run',
 } as const;
 
 /** Draw order from the design tokens: road, marker, oil, obstacle, thief, chaser, effects, vignette, HUD, overlay. Loot keeps its own layer above the marker. */

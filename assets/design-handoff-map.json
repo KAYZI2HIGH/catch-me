@@ -1,0 +1,617 @@
+{
+  "_source": "Claude Design canvas a2f093bf-53b1-4d51-9378-7f4d1121e775, version 1797609564-22d8, handoff boards 21 and 22",
+  "_rule": "Manifest keys (docs/ASSETS.md, src/view/keys.ts) win; design names map onto them. null = no manifest key, not integrated.",
+  "map": {
+    "thief_run_01": {
+      "manifestKey": "thief_run_01",
+      "frame": "128x144",
+      "anchor": "0.5,0.5",
+      "note": "run frame 1 of 4"
+    },
+    "thief_run_02": {
+      "manifestKey": "thief_run_02",
+      "frame": "128x144",
+      "anchor": "0.5,0.5",
+      "note": "run frame 2 of 4"
+    },
+    "thief_run_03": {
+      "manifestKey": "thief_run_03",
+      "frame": "128x144",
+      "anchor": "0.5,0.5",
+      "note": "run frame 3 of 4"
+    },
+    "thief_run_04": {
+      "manifestKey": "thief_run_04",
+      "frame": "128x144",
+      "anchor": "0.5,0.5",
+      "note": "run frame 4 of 4"
+    },
+    "thief_jump": {
+      "manifestKey": "thief_jump",
+      "frame": "128x144",
+      "anchor": "0.5,0.5"
+    },
+    "thief_lane_lean": {
+      "manifestKey": "thief_switch",
+      "frame": "128x144",
+      "anchor": "0.5,0.5",
+      "note": "flip X for leftward switches"
+    },
+    "thief_stumble": {
+      "manifestKey": "thief_stumble",
+      "frame": "128x144",
+      "anchor": "0.5,0.5"
+    },
+    "thief_slip": {
+      "manifestKey": "thief_slip",
+      "frame": "160x160",
+      "anchor": "0.5,0.5",
+      "note": "720 degree spin (DECISIONS 2026-12-18 #7)"
+    },
+    "thief_spooked": {
+      "manifestKey": "thief_spooked",
+      "frame": "128x144",
+      "anchor": "0.5,0.5"
+    },
+    "thief_busted": {
+      "manifestKey": "thief_busted",
+      "frame": "220x220",
+      "anchor": "0.5,0.5",
+      "note": "pairs with chaser_grab"
+    },
+    "thief_head_back": {
+      "manifestKey": null,
+      "frame": "112x80",
+      "anchor": "0.5,0.5",
+      "note": "not integrated (DECISIONS 2026-12-18 #9)"
+    },
+    "thief_skin_cone": {
+      "manifestKey": "thief_variant_hat",
+      "frame": "128x160",
+      "anchor": "0.5,0.5",
+      "note": "cosmetic variant 1 of 3"
+    },
+    "thief_skin_owl": {
+      "manifestKey": "thief_variant_hat",
+      "frame": "128x160",
+      "anchor": "0.5,0.5",
+      "note": "cosmetic variant 2 of 3"
+    },
+    "thief_skin_crown": {
+      "manifestKey": "thief_variant_hat",
+      "frame": "128x160",
+      "anchor": "0.5,0.5",
+      "note": "cosmetic variant 3 of 3"
+    },
+    "chaser_run_01": {
+      "manifestKey": "chaser_run_01",
+      "frame": "112x160",
+      "anchor": "0.5,0.5",
+      "note": "run frame 1 of 4"
+    },
+    "chaser_run_02": {
+      "manifestKey": "chaser_run_01",
+      "frame": "112x160",
+      "anchor": "0.5,0.5",
+      "note": "run frame 2 of 4"
+    },
+    "chaser_run_03": {
+      "manifestKey": "chaser_run_01",
+      "frame": "112x160",
+      "anchor": "0.5,0.5",
+      "note": "run frame 3 of 4"
+    },
+    "chaser_run_04": {
+      "manifestKey": "chaser_run_01",
+      "frame": "112x160",
+      "anchor": "0.5,0.5",
+      "note": "run frame 4 of 4"
+    },
+    "chaser_grab": {
+      "manifestKey": "chaser_grab",
+      "frame": "112x160",
+      "anchor": "0.5,0.5"
+    },
+    "chaser_satisfied": {
+      "manifestKey": "chaser_satisfied",
+      "frame": "112x160",
+      "anchor": "0.5,0.5"
+    },
+    "dog_run_01": {
+      "manifestKey": "dog_run_01",
+      "frame": "80x112",
+      "anchor": "0.5,0.5",
+      "note": "run frame 1 of 2"
+    },
+    "dog_run_02": {
+      "manifestKey": "dog_run_01",
+      "frame": "80x112",
+      "anchor": "0.5,0.5",
+      "note": "run frame 2 of 2"
+    },
+    "dog_bark": {
+      "manifestKey": "dog_bark",
+      "frame": "96x112",
+      "anchor": "0.5,0.5",
+      "note": "cosmetic tell at 3 m; core spook stays 2 m"
+    },
+    "obs_barrier": {
+      "manifestKey": "obs_barrier",
+      "frame": "168x64",
+      "anchor": "0.5,0.5"
+    },
+    "obs_barrier_broken": {
+      "manifestKey": "obs_barrier_break",
+      "frame": "196x88",
+      "anchor": "0.5,0.5"
+    },
+    "obs_oil": {
+      "manifestKey": "obs_oil",
+      "frame": "156x116",
+      "anchor": "0.5,0.5"
+    },
+    "obs_oil_broken": {
+      "manifestKey": "obs_oil_dry",
+      "frame": "184x140",
+      "anchor": "0.5,0.5"
+    },
+    "obs_van": {
+      "manifestKey": "obs_van",
+      "frame": "344x232",
+      "anchor": "0.5,0.5"
+    },
+    "obs_van_broken": {
+      "manifestKey": null,
+      "frame": "372x256",
+      "anchor": "0.5,0.5",
+      "note": "not integrated (owner decision 2026-12-18)"
+    },
+    "obs_scooter": {
+      "manifestKey": "obs_scooter",
+      "frame": "92x144",
+      "anchor": "0.5,0.5",
+      "note": "portrait frame; check orientation at batch C"
+    },
+    "obs_scooter_broken": {
+      "manifestKey": null,
+      "frame": "120x168",
+      "anchor": "0.5,0.5",
+      "note": "not integrated (owner decision 2026-12-18)"
+    },
+    "obs_barrel": {
+      "manifestKey": "obs_barrel",
+      "frame": "84x84",
+      "anchor": "0.5,0.5"
+    },
+    "obs_barrel_broken": {
+      "manifestKey": null,
+      "frame": "112x108",
+      "anchor": "0.5,0.5",
+      "note": "not integrated (owner decision 2026-12-18)"
+    },
+    "obs_shadow": {
+      "manifestKey": "fx_drop_shadow",
+      "frame": "152x64",
+      "anchor": "0.5,0.5"
+    },
+    "obs_scooter_arrow": {
+      "manifestKey": "obs_scooter_warn",
+      "frame": "136x80",
+      "anchor": "0.5,0.5",
+      "note": "arrow part of the telegraph"
+    },
+    "obs_scooter_horn": {
+      "manifestKey": "obs_scooter_warn",
+      "frame": "72x56",
+      "anchor": "0.5,0.5",
+      "note": "horn part of the telegraph"
+    },
+    "obs_barrel_hint": {
+      "manifestKey": null,
+      "frame": "52x140",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch C"
+    },
+    "env_downtown": {
+      "manifestKey": "bg_downtown_road",
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "props baked into the tile"
+    },
+    "env_harbor": {
+      "manifestKey": "bg_harbor_road",
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "props baked into the tile"
+    },
+    "env_highway": {
+      "manifestKey": "bg_highway_road",
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "props baked into the tile"
+    },
+    "env_downtown_to_harbor": {
+      "manifestKey": null,
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "no manifest row; decide at batch E"
+    },
+    "env_harbor_to_highway": {
+      "manifestKey": null,
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "no manifest row; decide at batch E"
+    },
+    "env_highway_to_downtown": {
+      "manifestKey": null,
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "no manifest row; decide at batch E"
+    },
+    "ui_btn_primary": {
+      "manifestKey": "ui_btn_play",
+      "frame": "96x96",
+      "anchor": "0.5,0.5",
+      "note": "9-slice 32"
+    },
+    "ui_btn_secondary": {
+      "manifestKey": null,
+      "frame": "96x96",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_btn_teal": {
+      "manifestKey": null,
+      "frame": "96x96",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_btn_danger": {
+      "manifestKey": null,
+      "frame": "96x96",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_btn_pressed": {
+      "manifestKey": null,
+      "frame": "96x96",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_btn_disabled": {
+      "manifestKey": null,
+      "frame": "96x96",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_panel": {
+      "manifestKey": null,
+      "frame": "96x96",
+      "anchor": "0,0",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_kerb_tape": {
+      "manifestKey": null,
+      "frame": "56x14",
+      "anchor": "0,0",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_bar_track": {
+      "manifestKey": "ui_chaos_bar",
+      "frame": "96x34",
+      "anchor": "0,0.5",
+      "note": "9-slice 16"
+    },
+    "ui_bar_fill": {
+      "manifestKey": "ui_chaos_bar",
+      "frame": "64x22",
+      "anchor": "0,0.5",
+      "note": "tinted per use"
+    },
+    "ui_tray_slot": {
+      "manifestKey": null,
+      "frame": "80x80",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_tray_slot_selected": {
+      "manifestKey": null,
+      "frame": "80x80",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_tray_slot_locked": {
+      "manifestKey": null,
+      "frame": "80x80",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_tray_slot_poor": {
+      "manifestKey": null,
+      "frame": "80x80",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_cost_pill": {
+      "manifestKey": null,
+      "frame": "42x26",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_gap_meter": {
+      "manifestKey": "ui_gap_bar",
+      "frame": "40x424",
+      "anchor": "0,0",
+      "note": "0 m at screen y 536, 12.4 px per metre"
+    },
+    "ui_gap_pointer": {
+      "manifestKey": "ui_gap_bar",
+      "frame": "26x36",
+      "anchor": "0,0.5",
+      "note": "pointer part of the gap bar"
+    },
+    "ui_power_slot": {
+      "manifestKey": null,
+      "frame": "100x100",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "ui_tutorial_hand": {
+      "manifestKey": null,
+      "frame": "96x120",
+      "anchor": "0.47,0.3",
+      "note": "no manifest row; decide at batch D"
+    },
+    "logo_catch_me": {
+      "manifestKey": null,
+      "frame": "460x280",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D or H"
+    },
+    "icon_tray_barrier": {
+      "manifestKey": "ui_tray_barrier",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "icon inside an 80x80 slot"
+    },
+    "icon_tray_oil": {
+      "manifestKey": "ui_tray_oil",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "icon inside an 80x80 slot"
+    },
+    "icon_tray_van": {
+      "manifestKey": "ui_tray_van",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "icon inside an 80x80 slot"
+    },
+    "icon_tray_dog": {
+      "manifestKey": "ui_tray_dog",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "icon inside an 80x80 slot"
+    },
+    "icon_tray_scooter": {
+      "manifestKey": "ui_tray_scooter",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "icon inside an 80x80 slot"
+    },
+    "icon_tray_barrel": {
+      "manifestKey": "ui_tray_barrel",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "icon inside an 80x80 slot"
+    },
+    "icon_power_double_score": {
+      "manifestKey": "ui_pw_double",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_power_chaos_surge": {
+      "manifestKey": "ui_pw_chaos",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_power_sprint": {
+      "manifestKey": "ui_pw_sprint",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_power_radar": {
+      "manifestKey": "ui_pw_radar",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_coin": {
+      "manifestKey": "ui_icon_coin",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_key": {
+      "manifestKey": "ui_icon_key",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_heat_flame": {
+      "manifestKey": "ui_icon_heat",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "on, off (outline at 40%)"
+    },
+    "icon_mission": {
+      "manifestKey": "ui_mission_icons",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "one design icon for four manifest badges"
+    },
+    "icon_pause": {
+      "manifestKey": "ui_btn_pause",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "80x80 touch"
+    },
+    "icon_play": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_sound_on": {
+      "manifestKey": "ui_btn_sound_on",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "80x80 touch"
+    },
+    "icon_sound_off": {
+      "manifestKey": "ui_btn_sound_off",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "80x80 touch"
+    },
+    "icon_lock": {
+      "manifestKey": "ui_icon_lock",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_safety_net": {
+      "manifestKey": "ui_icon_safetynet",
+      "frame": "64x64",
+      "anchor": "0.5,0.5"
+    },
+    "icon_score_booster": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_multiplier": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_back": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_close": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_arrow": {
+      "manifestKey": "fx_radar_arrow",
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "points up, rotate in code; tentative match"
+    },
+    "icon_ad": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_check": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_chaos_regen": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_chaos_cap": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_chaser_head": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_thief_head": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "icon_settings": {
+      "manifestKey": null,
+      "frame": "64x64",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch D"
+    },
+    "fx_dust": {
+      "manifestKey": "fx_dust_puff",
+      "frame": "96x64",
+      "anchor": "0.5,0.5"
+    },
+    "fx_hit_stars": {
+      "manifestKey": "fx_hit_star",
+      "frame": "128x120",
+      "anchor": "0.5,0.5"
+    },
+    "fx_coin_burst": {
+      "manifestKey": "fx_coin_burst",
+      "frame": "160x160",
+      "anchor": "0.5,0.5"
+    },
+    "fx_vignette": {
+      "manifestKey": "fx_danger_vignette",
+      "frame": "540x960",
+      "anchor": "0,0",
+      "note": "three stepped bands"
+    },
+    "fx_drop_zone": {
+      "manifestKey": null,
+      "frame": "540x360",
+      "anchor": "0,0",
+      "note": "not used: fixed 13 m marker (DECISIONS 2026-12-18 #1)"
+    },
+    "fx_bust_banner": {
+      "manifestKey": null,
+      "frame": "490x260",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch F"
+    },
+    "fx_sparkle": {
+      "manifestKey": null,
+      "frame": "48x48",
+      "anchor": "0.5,0.5",
+      "note": "no manifest row; decide at batch F"
+    },
+    "prop_golden_donut": {
+      "manifestKey": null,
+      "frame": "136x136",
+      "anchor": "0.5,0.5",
+      "note": "no GDD use"
+    },
+    "mkt_app_icon": {
+      "manifestKey": "store_icon",
+      "frame": "1024x1024",
+      "anchor": null
+    },
+    "mkt_cover_16x9": {
+      "manifestKey": "store_cover",
+      "frame": "1920x1080",
+      "anchor": null
+    },
+    "mkt_cover_9x16": {
+      "manifestKey": null,
+      "frame": "1080x1920",
+      "anchor": null,
+      "note": "no manifest row; decide at batch H"
+    }
+  }
+}

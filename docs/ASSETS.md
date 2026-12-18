@@ -3,6 +3,8 @@
 **Status:** Owner-approved for Phase 2 (`AGENTS.md` §10.1, §12.1).
 All visual items are currently represented by flat-coloured placeholder geometry at final size until their respective production batch (`A`–`H`) begins (`AGENTS.md` §10.1 #2).
 
+**Design import (2026-12-18):** frame sizes and anchors follow the Claude Design handoff (owner decision 10, `docs/DECISIONS.md`). Manifest keys stay; design names map onto them in `assets/design-handoff-map.json`, which also lists design assets with no manifest row and why they are not integrated. Batch A items are `received` (integrated, awaiting owner visual approval); none is `final`.
+
 ## Legend
 - **Method:** `agent-svg` | `ai-image` | `sfx-procedural` | `ai-music` | `cc0` | `owner`
 - **Status:** `placeholder` | `requested` | `received` | `final`
@@ -13,19 +15,19 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `thief_run_01` | Pip (raccoon thief) 4–6 frame run rig (separable parts) | 64 × 64 | (0.5, 0.7) | 1.0 m × 1.0 m (1 lane) | §13, §13.0.1 | A | agent-svg | placeholder | Pending Batch A |
-| `thief_switch` | Pip lane-switch lean pose (mirrored L/R) | 64 × 64 | (0.5, 0.7) | 1.0 m × 1.0 m | §13, §13.0.1 | A | agent-svg | placeholder | Pending Batch A |
-| `thief_jump` | Pip airborne jump pose + ground shadow | 64 × 72 | (0.5, 0.7) | Low-obstacle bypass | §13, §13.0.1 | A | agent-svg | placeholder | Pending Batch A |
-| `thief_stumble` | Pip forward-pitch stumble & recovery pose | 68 × 68 | (0.5, 0.7) | 1.0 m × 1.0 m | §13, §13.0.1 | A | agent-svg | placeholder | Pending Batch A |
-| `thief_slip` | Pip oil-slip arms-spread balance pose | 68 × 68 | (0.5, 0.7) | 1.0 m × 1.0 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `thief_spooked` | Pip dog-spook head-snap & forced shift pose | 68 × 68 | (0.5, 0.7) | 1.0 m × 1.0 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `thief_busted` | Pip comic collar-grabbed pose | 72 × 72 | (0.5, 0.7) | n/a (bust hold) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `thief_variant_hat` | Cosmetic thief hat/scarf variant overlays (×3) | 64 × 64 | (0.5, 0.7) | n/a (cosmetic) | §7.9, §13 | C | agent-svg | placeholder | Pending Batch C |
-| `chaser_run_01` | Chef Bruno 4–6 frame pursuit run rig | 76 × 76 | (0.5, 0.7) | 1.2 m × 1.2 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `chaser_grab` | Chef Bruno collar-grab contact pose | 84 × 76 | (0.5, 0.7) | n/a (bust hold) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `chaser_satisfied` | Chef Bruno brief satisfied/proud pose | 76 × 76 | (0.5, 0.7) | n/a (bust transition) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `dog_run_01` | Stray dog energetic run cycle (4–6 frames) | 56 × 56 | (0.5, 0.6) | 1.0 m × 1.0 m (2 m spook) | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `dog_bark` | Stray dog bark/spook lunge pose | 60 × 60 | (0.5, 0.6) | 2.0 m spook radius | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `thief_run_01` | Pip (raccoon thief) run cycle, 4 frames `thief_run_01`–`04` | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m (1 lane) | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
+| `thief_switch` | Pip lane-switch lean pose (flip X for left) | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
+| `thief_jump` | Pip airborne jump pose + ground shadow | 128 × 144 | (0.5, 0.5) | Low-obstacle bypass | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
+| `thief_stumble` | Pip forward-pitch stumble & recovery pose | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
+| `thief_slip` | Pip oil-slip arms-spread balance pose | 160 × 160 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `thief_spooked` | Pip dog-spook head-snap & forced shift pose | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `thief_busted` | Pip comic collar-grabbed pose | 220 × 220 | (0.5, 0.5) | n/a (bust hold) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `thief_variant_hat` | Cosmetic thief hat/scarf variant overlays (×3) | 128 × 160 | (0.5, 0.5) | n/a (cosmetic) | §7.9, §13 | C | agent-svg | placeholder | Pending Batch C |
+| `chaser_run_01` | Chef Bruno 4–6 frame pursuit run rig | 112 × 160 | (0.5, 0.5) | 1.2 m × 1.2 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `chaser_grab` | Chef Bruno collar-grab contact pose | 112 × 160 | (0.5, 0.5) | n/a (bust hold) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `chaser_satisfied` | Chef Bruno brief satisfied/proud pose | 112 × 160 | (0.5, 0.5) | n/a (bust transition) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `dog_run_01` | Stray dog energetic run cycle (4–6 frames) | 80 × 112 | (0.5, 0.5) | 1.0 m × 1.0 m (2 m spook) | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `dog_bark` | Stray dog bark/spook lunge pose | 96 × 112 | (0.5, 0.5) | 2.0 m spook radius | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
 
 ---
 
@@ -33,14 +35,14 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `obs_barrier` | Street sawhorse barrier (low, 1 lane) | 120 × 44 | (0.5, 0.5) | 1 lane × 1.0 m | §7.8, §13 | A | agent-svg | placeholder | Pending Batch A |
-| `obs_barrier_break` | Barrier break-apart shards | 120 × 60 | (0.5, 0.5) | n/a (FX) | §7.6, §13 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_oil` | Puddle oil slick (low, 1 lane) | 110 × 64 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_oil_dry` | Oil dry-up shrink/puff frame | 110 × 64 | (0.5, 0.5) | n/a (FX) | §13 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_van` | Yellow delivery van (tall, 2 lanes, wheel anim) | 290 × 120 | (0.5, 0.5) | 2 lanes × 2.8 m | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_scooter` | Delivery scooter + rider (tall, crosses 3 lanes) | 88 × 52 | (0.5, 0.5) | 1.4 m × 1.1 m moving | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_scooter_warn` | Scooter lane-edge telegraph arrow & horn badge | 56 × 56 | (0.5, 0.5) | n/a (telegraph) | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_barrel` | Rolling wooden barrel (medium, 1 lane) | 72 × 72 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_barrier` | Street sawhorse barrier (low, 1 lane) | 168 × 64 | (0.5, 0.5) | 1 lane × 1.0 m | §7.8, §13 | A | owner | received | `LICENSES.md` 2026-12-18 |
+| `obs_barrier_break` | Barrier break-apart shards | 196 × 88 | (0.5, 0.5) | n/a (FX) | §7.6, §13 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_oil` | Puddle oil slick (low, 1 lane) | 156 × 116 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_oil_dry` | Oil dry-up shrink/puff frame | 184 × 140 | (0.5, 0.5) | n/a (FX) | §13 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_van` | Yellow delivery van (tall, 2 lanes, wheel anim) | 344 × 232 | (0.5, 0.5) | 2 lanes × 2.8 m | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_scooter` | Delivery scooter + rider (tall, crosses 3 lanes) | 92 × 144 | (0.5, 0.5) | 1.4 m × 1.1 m moving | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_scooter_warn` | Scooter lane-edge telegraph arrow & horn badge | 136 × 80 | (0.5, 0.5) | n/a (telegraph) | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_barrel` | Rolling wooden barrel (medium, 1 lane) | 84 × 84 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
 
 ---
 
@@ -48,12 +50,12 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `bg_downtown_road` | Tileable 3-lane Downtown road strip + curbs | 540 × 480 | (0, 0) | n/a (background) | §13, §13.3 | A | agent-svg | placeholder | Pending Batch A |
-| `bg_downtown_props` | Downtown sidewalk props (hydrants, café tables, bins) | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13 | C | agent-svg | placeholder | Pending Batch C |
-| `bg_harbor_road` | Tileable 3-lane Harbor boardwalk/pier strip | 540 × 480 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
-| `bg_harbor_props` | Harbor side props (crates, bollards, life buoys) | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
-| `bg_highway_road` | Tileable 3-lane Highway asphalt strip | 540 × 480 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
-| `bg_highway_props` | Highway side props (cones, guardrails, signs) | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
+| `bg_downtown_road` | Tileable 3-lane Downtown road strip + curbs | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | A | owner | received | `LICENSES.md` 2026-12-18 |
+| `bg_downtown_props` | Downtown sidewalk props (hydrants, café tables, bins) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13 | C | agent-svg | placeholder | Pending Batch C |
+| `bg_harbor_road` | Tileable 3-lane Harbor boardwalk/pier strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
+| `bg_harbor_props` | Harbor side props (crates, bollards, life buoys) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
+| `bg_highway_road` | Tileable 3-lane Highway asphalt strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
+| `bg_highway_props` | Highway side props (cones, guardrails, signs) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
 
 ---
 
@@ -61,29 +63,29 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `ui_tray_barrier` | Bottom tray icon: Barrier | 76 × 76 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_oil` | Bottom tray icon: Oil slick | 76 × 76 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_van` | Bottom tray icon: Delivery van | 76 × 76 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_dog` | Bottom tray icon: Stray dog | 76 × 76 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_scooter` | Bottom tray icon: Scooter | 76 × 76 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_barrel` | Bottom tray icon: Rolling barrel | 76 × 76 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_double` | Power-up icon: Double Score | 72 × 72 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_chaos` | Power-up icon: Chaos Surge | 72 × 72 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_sprint` | Power-up icon: Sprint | 72 × 72 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_radar` | Power-up icon: Radar | 72 × 72 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_play` | Primary Play button frame | 280 × 72 | (0.5, 0.5) | 280 × 72 | §10.1, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_pause` | Top-left Pause icon button | 48 × 48 | (0.5, 0.5) | 64 × 64 | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_sound_on` | Sound enabled icon | 44 × 44 | (0.5, 0.5) | 56 × 56 | §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_sound_off` | Sound muted icon | 44 × 44 | (0.5, 0.5) | 56 × 56 | §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_coin` | Loot coin icon (HUD + road) | 32 × 32 | (0.5, 0.5) | 0.8 m auto-collect | §7.10, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_barrier` | Bottom tray icon: Barrier | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_oil` | Bottom tray icon: Oil slick | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_van` | Bottom tray icon: Delivery van | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_dog` | Bottom tray icon: Stray dog | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_scooter` | Bottom tray icon: Scooter | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_barrel` | Bottom tray icon: Rolling barrel | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_pw_double` | Power-up icon: Double Score | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_pw_chaos` | Power-up icon: Chaos Surge | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_pw_sprint` | Power-up icon: Sprint | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_pw_radar` | Power-up icon: Radar | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_btn_play` | Primary Play button frame | 96 × 96 | (0.5, 0.5) | 280 × 72 | §10.1, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_btn_pause` | Top-left Pause icon button | 64 × 64 | (0.5, 0.5) | 64 × 64 | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_btn_sound_on` | Sound enabled icon | 64 × 64 | (0.5, 0.5) | 56 × 56 | §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_btn_sound_off` | Sound muted icon | 64 × 64 | (0.5, 0.5) | 56 × 56 | §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_icon_coin` | Loot coin icon (HUD + road) | 64 × 64 | (0.5, 0.5) | 0.8 m auto-collect | §7.10, §13 | D | agent-svg | placeholder | Pending Batch D |
 | `ui_icon_crate` | Power-up crate on road | 44 × 44 | (0.5, 0.5) | 1.0 m auto-collect | §7.10, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_key` | Revive key icon | 32 × 32 | (0.5, 0.5) | n/a (UI) | §9.1, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_heat` | Heat meter flame pip | 28 × 32 | (0.5, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_lock` | Locked obstacle padlock | 32 × 32 | (0.5, 0.5) | n/a (UI) | §9.3, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_safetynet` | Safety Net shield/net icon | 48 × 48 | (0.5, 0.5) | n/a (UI) | §7.12, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_mission_icons` | Mission category badges (bust, distance, trap, coin) | 40 × 40 | (0.5, 0.5) | n/a (UI) | §9.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_gap_bar` | Vertical 0–30 m gap bar + Chaser/Runner pips | 36 × 420 | (0.5, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_chaos_bar` | Bottom Chaos meter frame + fill | 500 × 24 | (0.5, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_icon_key` | Revive key icon | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.1, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_icon_heat` | Heat meter flame pip | 64 × 64 | (0.5, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_icon_lock` | Locked obstacle padlock | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.3, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_icon_safetynet` | Safety Net shield/net icon | 64 × 64 | (0.5, 0.5) | n/a (UI) | §7.12, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_mission_icons` | Mission category badges (bust, distance, trap, coin) | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_gap_bar` | Vertical 0–30 m gap bar + Chaser/Runner pips | 40 × 424 | (0, 0) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_chaos_bar` | Bottom Chaos meter frame + fill | 96 × 34 | (0, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
 
 ---
 
@@ -91,13 +93,13 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `fx_dust_puff` | Landing/switch dust puff particle (pooled) | 32 × 32 | (0.5, 0.5) | n/a (FX) | §10.3, §13 | F | agent-svg | placeholder | Pending Batch F |
-| `fx_hit_star` | Comic stumble hit star particle | 28 × 28 | (0.5, 0.5) | n/a (FX) | §10.3, §13 | F | agent-svg | placeholder | Pending Batch F |
-| `fx_coin_burst` | Coin pop/collect burst sprite | 24 × 24 | (0.5, 0.5) | n/a (FX) | §10.3, §13 | F | agent-svg | placeholder | Pending Batch F |
-| `fx_drop_shadow` | Ground drop target shadow marker (0.30 s drop) | 96 × 48 | (0.5, 0.5) | n/a (FX) | §7.5, §13 | F | agent-svg | placeholder | Pending Batch F |
-| `fx_drop_zone` | Valid 4–13 m drop zone border/tint strip | 524 × 360 | (0.5, 0.5) | n/a (FX) | §7.5, §13 | F | agent-svg | placeholder | Pending Batch F |
+| `fx_dust_puff` | Landing/switch dust puff particle (pooled) | 96 × 64 | (0.5, 0.5) | n/a (FX) | §10.3, §13 | F | agent-svg | placeholder | Pending Batch F |
+| `fx_hit_star` | Comic stumble hit star particle | 128 × 120 | (0.5, 0.5) | n/a (FX) | §10.3, §13 | F | agent-svg | placeholder | Pending Batch F |
+| `fx_coin_burst` | Coin pop/collect burst sprite | 160 × 160 | (0.5, 0.5) | n/a (FX) | §10.3, §13 | F | agent-svg | placeholder | Pending Batch F |
+| `fx_drop_shadow` | Ground drop target shadow marker (0.30 s drop) | 152 × 64 | (0.5, 0.5) | n/a (FX) | §7.5, §13 | F | agent-svg | placeholder | Pending Batch F |
+| `fx_drop_zone` | Drop-zone highlight — not used; the fixed 13 m marker is drawn in code (DECISIONS 2026-12-18) | 524 × 360 | (0.5, 0.5) | n/a (FX) | §7.5, §13 | F | agent-svg | placeholder | Pending Batch F |
 | `fx_danger_vignette` | Red edge escape-danger overlay (`gap >= 20 m`) | 540 × 960 | (0, 0) | n/a (FX) | §7.1, §10.3 | F | agent-svg | placeholder | Pending Batch F |
-| `fx_radar_arrow` | Radar intended-lane arrow indicator | 48 × 48 | (0.5, 0.5) | n/a (FX) | §7.11 | F | agent-svg | placeholder | Pending Batch F |
+| `fx_radar_arrow` | Radar intended-lane arrow indicator | 64 × 64 | (0.5, 0.5) | n/a (FX) | §7.11 | F | agent-svg | placeholder | Pending Batch F |
 
 ---
 
@@ -116,7 +118,7 @@ All procedural SFX exported as OGG/MP3 under 50 KB each (`AGENTS.md` §10, GDD �
 | `drop_dog` | Stray dog paw drop | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
 | `drop_scooter` | Scooter drop cue | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
 | `drop_barrel` | Rolling barrel wood thud | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `dog_bark` | Stray dog bark telegraph | OGG < 50 KB | n/a | n/a | §13.0.1, §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `dog_bark` | Stray dog bark telegraph | 96 × 112 | (0.5, 0.5) | n/a | §13.0.1, §14 | B | sfx-procedural | placeholder | Pending Batch B |
 | `scooter_horn` | Scooter horn telegraph | OGG < 50 KB | n/a | n/a | §7.8, §14 | B | sfx-procedural | placeholder | Pending Batch B |
 | `van_horn` | Delivery van horn | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
 | `stumble` | Runner stumble comic impact | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
@@ -148,7 +150,7 @@ All procedural SFX exported as OGG/MP3 under 50 KB each (`AGENTS.md` §10, GDD �
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `store_icon` | Store app icon featuring Pip & Golden Donut | 512 × 512 | n/a | n/a | §13.3, §19 | H | ai-image | placeholder | Pending Batch H |
-| `store_cover` | Promotional landscape cover art | 1280 × 720 | n/a | n/a | §13.3, §19 | H | ai-image | placeholder | Pending Batch H |
+| `store_icon` | Store app icon featuring Pip & Golden Donut | 1024 × 1024 | n/a | n/a | §13.3, §19 | H | ai-image | placeholder | Pending Batch H |
+| `store_cover` | Promotional landscape cover art | 1920 × 1080 | n/a | n/a | §13.3, §19 | H | ai-image | placeholder | Pending Batch H |
 | `store_screenshots` | Portrait in-game screenshots (×4) | 540 × 960 | n/a | n/a | §13.1, §13.3 | H | owner | placeholder | Pending Batch H |
 | `store_clip` | Gameplay capture clip (15–30 s) | 540 × 960 | n/a | n/a | §13.3 | H | owner | placeholder | Pending Batch H |

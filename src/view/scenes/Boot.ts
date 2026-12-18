@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { SVG_ASSETS, svgUrl } from '../assets';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_FILES, FONT_STACK } from '../ui/theme';
 import { createAppServices, type ScenePayload } from '../services';
@@ -12,6 +13,9 @@ export class Boot extends Phaser.Scene {
     // Bundled woff2 subsets (public/fonts); a failed font falls back to the system stack.
     for (const font of FONT_FILES) {
       this.load.font(font.key, font.url, 'woff2', { weight: font.weight });
+    }
+    for (const asset of SVG_ASSETS) {
+      this.load.svg(asset.key, svgUrl(asset.key), { width: asset.width, height: asset.height });
     }
   }
 
