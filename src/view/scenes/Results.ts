@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { RunSummary } from '../../core/state';
 import { PALETTE, SCENE_KEYS } from '../keys';
+import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
 
@@ -31,9 +32,8 @@ export class Results extends Phaser.Scene {
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
     this.add
       .text(width / 2, 130, 'RESULTS', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: FONT_STACK.DISPLAY,
         fontSize: '44px',
-        fontStyle: 'bold',
         color: PALETTE.LANE_MARK_HEX,
       })
       .setOrigin(0.5);
@@ -46,7 +46,7 @@ export class Results extends Phaser.Scene {
           ? `Final Score: ${summary.score}\nDistance: ${Math.floor(summary.distanceM)} m\nBusts: ${summary.busts}\nCoins Earned: ${summary.coins}`
           : 'No run data',
         {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
+          fontFamily: FONT_STACK.BODY,
           fontSize: '24px',
           color: PALETTE.UI_TEXT_HEX,
           align: 'center',
@@ -58,7 +58,7 @@ export class Results extends Phaser.Scene {
       this.scene.start(SCENE_KEYS.GAME, { services });
     });
 
-    createTextButton(this, width / 2, 620, 280, 64, 'MENU', PALETTE.UI_CARD, () => {
+    createTextButton(this, width / 2, 620, 280, 64, 'MENU', PALETTE.ROAD, () => {
       this.scene.start(SCENE_KEYS.MENU, { services });
     });
 

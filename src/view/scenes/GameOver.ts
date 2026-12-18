@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { RunSummary, SimState } from '../../core/state';
 import { PALETTE, SCENE_KEYS } from '../keys';
+import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
 
@@ -40,9 +41,8 @@ export class GameOver extends Phaser.Scene {
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
     this.add
       .text(width / 2, 130, 'THIEF ESCAPED!', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: FONT_STACK.DISPLAY,
         fontSize: '40px',
-        fontStyle: 'bold',
         color: PALETTE.WARNING_HEX,
       })
       .setOrigin(0.5);
@@ -55,7 +55,7 @@ export class GameOver extends Phaser.Scene {
           ? `Score: ${summary.score}\nDistance: ${Math.floor(summary.distanceM)} m\nBusts: ${summary.busts}   Coins: ${summary.coins}`
           : 'Run finished',
         {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
+          fontFamily: FONT_STACK.BODY,
           fontSize: '22px',
           color: PALETTE.UI_TEXT_HEX,
           align: 'center',
@@ -110,7 +110,7 @@ export class GameOver extends Phaser.Scene {
       });
     });
 
-    createTextButton(this, width / 2, y + 90, 280, 60, 'RUN AGAIN', PALETTE.UI_CARD, () => {
+    createTextButton(this, width / 2, y + 90, 280, 60, 'RUN AGAIN', PALETTE.ROAD, () => {
       if (this.adShowing) return;
       this.finalizeRun(services);
       this.scene.start(SCENE_KEYS.GAME, { services });

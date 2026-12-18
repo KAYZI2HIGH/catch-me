@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { DEPTHS, PALETTE } from '../keys';
+import { TYPE, textStyle } from './theme';
 
 export interface TextButton {
   rect: Phaser.GameObjects.Rectangle;
@@ -24,12 +25,7 @@ export function createTextButton(
     .setInteractive({ useHandCursor: true });
 
   const label = scene.add
-    .text(x, y, text, {
-      fontFamily: 'system-ui, -apple-system, sans-serif',
-      fontSize: '22px',
-      fontStyle: 'bold',
-      color: PALETTE.UI_TEXT_HEX,
-    })
+    .text(x, y, text, textStyle(TYPE.BUTTON))
     .setOrigin(0.5)
     .setDepth(DEPTHS.HUD + 1);
 

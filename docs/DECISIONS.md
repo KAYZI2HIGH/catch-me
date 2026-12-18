@@ -38,3 +38,27 @@ Decision: Increase Tier 1 lookahead to 8 m so the runner can complete a lane swi
 Impact: `src/core/tuning.ts`, GDD §7.9 starting-value tuning.
 Approved by: agent (tuning only)
 
+
+## 2026-12-18 — Phase 3 Gate Signed Off, Phase 4 Authorized
+Context: The Phase 3 vertical slice (barrier only, Tier 1–2 AI, gap, heat ramp, bust, escape, scoring, box art, stub ads) was committed as `62d35c6` with `npm run check` and the mobile e2e smoke test green. The owner played it.
+Decision: Sign off the Phase 3 Vertical Slice gate and proceed to Phase 4 AI and Balance, starting with asset batch A (style test).
+Impact: `docs/PROGRESS.md`, `docs/asset-requests/batch-A.md`, Phase 4 kickoff.
+Approved by: owner
+
+## 2026-12-18 — Design Handoff Import Decisions
+Context: Visual design was produced separately in Claude Design from the GDD's numbers. `docs/DESIGN-IMPORT.md` reconciles GDD, as-built code and the design handoff and listed 11 open decisions.
+Decision:
+1. Keep the fixed 13 m drop marker at y 120; the design's 4–13 m drop band is not used.
+2. Tray y 790–870 with 80 px slots, selected slot rises 10 px; placement tap-blocks follow (GDD §10.2).
+3. First tutorial prompt is "Tap the road to drop." (GDD §10.4; the old line broke the 6-word limit).
+4. Add go green `#6CC551` and chaos purple `#9B6BDF` to the palette (GDD §13). Retire the code-only `UI_CARD` `#262844`; the design uses road `#3A3F5C` for inner cards.
+5. Bundle Titan One and Figtree (600, 700) locally as woff2 subsets of the used characters, OFL texts shipped and logged in `LICENSES.md`; nothing loaded from the web. Titan One's subset is renamed "Catch Me Display" for its Reserved Font Name.
+6. Biomes stay at 1,000 m each.
+7. Thief run cycle: 8 fps at base speed, scaling with Runner speed to 12 fps at max; slip shown as a 720° spin (GDD §13.0.1).
+8. Dog bark plays at 3 m as a cosmetic tell; the core spook stays at 2 m (Phase 4).
+9. `thief_head_back` is not integrated.
+10. Keep manifest keys; map design names in `assets/design-handoff-map.json`; adopt design frame sizes and anchors in `docs/ASSETS.md`.
+11. Integrate the batch A subset only. Broken states for van, scooter and barrel are not integrated.
+All ⚠️ rows in `DESIGN-IMPORT.md` are accepted as mechanical work: HUD geometry, hold-slot tap zone, chaser arrow moved into the tray band (its own tap zone removed), depth sub-layers, chaos bar. Heat meter: 5 pips fill orange, from heat 6 they recolour gold from the left, with a small heat number.
+Impact: GDD §10.2, §10.4, §13, §13.0.1; `src/view/keys.ts`, `src/view/ui/*`, `src/view/placement.ts`, `public/fonts/`, `LICENSES.md`, `docs/ASSETS.md`.
+Approved by: owner

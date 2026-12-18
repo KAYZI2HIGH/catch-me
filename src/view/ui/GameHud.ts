@@ -1,20 +1,27 @@
 import Phaser from 'phaser';
 import type { SimState } from '../../core/state';
-import { OBSTACLES, TUNING } from '../../core/tuning';
+import { TUNING } from '../../core/tuning';
 import { DEPTHS, PALETTE } from '../keys';
-import { createTextButton } from './button';
+import { gapMeterY, heatPips, HUD_LAYOUT, type HeatPip } from './hudLayout';
+import { ObstacleTray } from './ObstacleTray';
+import { TYPE, textStyle } from './theme';
 
-const GAP_BAR_TOP_Y = 140;
-const GAP_BAR_BOTTOM_Y = 560;
-const GAP_BAR_HEIGHT = GAP_BAR_BOTTOM_Y - GAP_BAR_TOP_Y;
-const GAP_BAR_X = 24;
-const CHAOS_BAR_WIDTH = 480;
+const PIP_COLORS: Record<Exclude<HeatPip, 'off'>, number> = {
+  orange: PALETTE.CHASER_RED,
+  gold: PALETTE.VAN_YELLOW,
+};
 
+/** Placeholder HUD at final positions (design handoff board 23). Art arrives in batch D. */
 export class GameHud {
-  private readonly scene: Phaser.Scene;
   private readonly scoreText: Phaser.GameObjects.Text;
+  private readonly multiplierChip: Phaser.GameObjects.Rectangle;
+  private readonly multiplierText: Phaser.GameObjects.Text;
+  private readonly coinsChip: Phaser.GameObjects.Rectangle;
+  private readonly coinsIcon: Phaser.GameObjects.Arc;
   private readonly coinsText: Phaser.GameObjects.Text;
-  private readonly heatText: Phaser.GameObjects.Text;
+  private readonly heatPipArcs: Phaser.GameObjects.Arc[] = [];
+  private readonly heatPipStates: HeatPip[] = [];
+  private readonly heatNumber: Phaser.GameObjects.Text;
   private readonly countdownText: Phaser.GameObjects.Text;
   private readonly tutorialText: Phaser.GameObjects.Text;
   private readonly stumbleText: Phaser.GameObjects.Text;
@@ -23,234 +30,269 @@ export class GameHud {
   private readonly gapRunnerPip: Phaser.GameObjects.Rectangle;
   private readonly chaserArrow: Phaser.GameObjects.Triangle;
   private readonly dangerVignette: Phaser.GameObjects.Rectangle;
-  private readonly barrierBtnRect: Phaser.GameObjects.Rectangle;
-  private readonly barrierBtnLabel: Phaser.GameObjects.Text;
-  private readonly barrierBaseX = 90;
+  private readonly tray: ObstacleTray;
+  // Last drawn values: text and layout are only rebuilt when these change.
+  private shownScore = -1;
+  private shownMultiplier = -1;
+  private shownCoins = -1;
+  private shownHeat = -1;
+  private shownChaos = -1;
+  private shownTutorial = '';
 
   constructor(scene: Phaser.Scene, onPause: () => void) {
-    this.scene = scene;
-    const width = scene.scale.width;
+    const { width, height } = scene.scale;
+    const L = HUD_LAYOUT;
 
-    createTextButton(scene, 56, 40, 88, 44, 'II', PALETTE.UI_CARD, onPause);
+    // Pause: 64 px visible tile inside an 80 px touch area.
+    const pauseCx = L.PAUSE.x + L.PAUSE.w / 2;
+    const pauseCy = L.PAUSE.y + L.PAUSE.h / 2;
+    scene.add
+      .rectangle(pauseCx, pauseCy, L.PAUSE.tile, L.PAUSE.tile, PALETTE.ROAD)
+      .setStrokeStyle(6, PALETTE.UI_PANEL)
+      .setDepth(DEPTHS.HUD);
+    scene.add
+      .text(pauseCx, pauseCy, 'II', textStyle(TYPE.LABEL))
+      .setOrigin(0.5)
+      .setDepth(DEPTHS.HUD + 1);
+    scene.add
+      .zone(pauseCx, pauseCy, L.PAUSE.w, L.PAUSE.h)
+      .setInteractive({ useHandCursor: true })
+      .setDepth(DEPTHS.HUD + 2)
+      .on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onPause);
 
     this.scoreText = scene.add
-      .text(width / 2, 40, '0  x1', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '30px',
-        fontStyle: 'bold',
-        color: PALETTE.UI_TEXT_HEX,
-      })
+      .text(width / 2, L.SCORE.cy, '0', textStyle(TYPE.SCORE))
       .setOrigin(0.5)
       .setDepth(DEPTHS.HUD);
+    this.multiplierChip = scene.add
+      .rectangle(0, L.SCORE.cy, 52, 32, PALETTE.RUNNER_TEAL)
+      .setStrokeStyle(4, PALETTE.UI_PANEL)
+      .setDepth(DEPTHS.HUD);
+    this.multiplierText = scene.add
+      .text(0, L.SCORE.cy, 'x1', textStyle(TYPE.LABEL, PALETTE.UI_PANEL_HEX))
+      .setOrigin(0.5)
+      .setDepth(DEPTHS.HUD + 1);
 
-    this.coinsText = scene.add
-      .text(width - 20, 40, '0', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: PALETTE.LANE_MARK_HEX,
-      })
+    const coinsRight = L.COINS.x + L.COINS.w;
+    const coinsCy = L.COINS.y + L.COINS.h / 2;
+    this.coinsChip = scene.add
+      .rectangle(coinsRight, coinsCy, L.COINS.w, L.COINS.h, PALETTE.UI_PANEL, 0.72)
       .setOrigin(1, 0.5)
+      .setStrokeStyle(4, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD);
-
-    this.heatText = scene.add
-      .text(width / 2, 86, 'HEAT 0', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: PALETTE.CHASER_RED === 0xe4572e ? '#E4572E' : PALETTE.UI_TEXT_HEX,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD);
-
-    // Vertical Gap bar (0-30 m, left edge y 140-560).
-    scene.add
-      .rectangle(GAP_BAR_X, GAP_BAR_TOP_Y + GAP_BAR_HEIGHT / 2, 16, GAP_BAR_HEIGHT, PALETTE.UI_PANEL)
-      .setStrokeStyle(2, PALETTE.UI_TEXT)
-      .setDepth(DEPTHS.HUD);
-    // Red zone top third (20-30 m), yellow middle (10-20 m), green bottom (0-10 m).
-    scene.add
-      .rectangle(GAP_BAR_X, GAP_BAR_TOP_Y + GAP_BAR_HEIGHT / 6, 12, GAP_BAR_HEIGHT / 3, PALETTE.WARNING, 0.7)
+    this.coinsIcon = scene.add
+      .circle(0, coinsCy, 12, PALETTE.VAN_YELLOW)
+      .setStrokeStyle(3, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD + 1);
-    scene.add
-      .rectangle(GAP_BAR_X, GAP_BAR_TOP_Y + GAP_BAR_HEIGHT / 2, 12, GAP_BAR_HEIGHT / 3, PALETTE.LANE_MARK, 0.7)
-      .setDepth(DEPTHS.HUD + 1);
-    scene.add
-      .rectangle(
-        GAP_BAR_X,
-        GAP_BAR_BOTTOM_Y - GAP_BAR_HEIGHT / 6,
-        12,
-        GAP_BAR_HEIGHT / 3,
-        PALETTE.RUNNER_TEAL,
-        0.7,
-      )
+    this.coinsText = scene.add
+      .text(coinsRight - 12, coinsCy, '0', textStyle(TYPE.LABEL))
+      .setOrigin(1, 0.5)
       .setDepth(DEPTHS.HUD + 1);
 
+    const pipStep = L.HEAT.w / L.HEAT.pips;
+    for (let i = 0; i < L.HEAT.pips; i += 1) {
+      this.heatPipArcs.push(
+        scene.add
+          .circle(L.HEAT.x + pipStep * (i + 0.5), L.HEAT.cy, L.HEAT.pipD / 2, PALETTE.CHASER_RED)
+          .setDepth(DEPTHS.HUD),
+      );
+    }
+    this.heatNumber = scene.add
+      .text(L.HEAT.x + L.HEAT.w + 8, L.HEAT.cy, '0', textStyle(TYPE.COST))
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTHS.HUD);
+
+    // Gap meter: green 0-10 m, yellow 10-20 m, red 20-30 m; chaser at the 0 m end.
+    const G = L.GAP_METER;
+    const meterCx = G.x + G.w / 2;
     scene.add
-      .rectangle(GAP_BAR_X, GAP_BAR_BOTTOM_Y, 22, 14, PALETTE.CHASER_RED)
-      .setStrokeStyle(2, PALETTE.UI_PANEL)
+      .rectangle(meterCx, G.y + G.h / 2, G.w, G.h, PALETTE.UI_PANEL)
+      .setStrokeStyle(4, PALETTE.UI_PANEL)
+      .setDepth(DEPTHS.HUD);
+    const zones: readonly [number, number, number][] = [
+      [0, 10, PALETTE.GO],
+      [10, 20, PALETTE.LANE_MARK],
+      [20, 30, PALETTE.WARNING],
+    ];
+    for (const [fromM, toM, color] of zones) {
+      const top = gapMeterY(toM, TUNING.ESCAPE_GAP_M);
+      const bottom = gapMeterY(fromM, TUNING.ESCAPE_GAP_M);
+      scene.add
+        .rectangle(meterCx, (top + bottom) / 2, G.w - 10, bottom - top, color)
+        .setDepth(DEPTHS.HUD + 1);
+    }
+    scene.add
+      .rectangle(meterCx, G.zeroY + 10, G.w, 16, PALETTE.CHASER_RED)
+      .setStrokeStyle(3, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD + 2);
-
     this.gapRunnerPip = scene.add
-      .rectangle(GAP_BAR_X, GAP_BAR_BOTTOM_Y - 120, 22, 14, PALETTE.RUNNER_TEAL)
-      .setStrokeStyle(2, PALETTE.UI_PANEL)
+      .rectangle(meterCx, G.zeroY, G.w + 6, 14, PALETTE.RUNNER_TEAL)
+      .setStrokeStyle(3, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD + 2);
 
+    // Hold slot: empty until power-ups exist.
+    scene.add
+      .circle(L.HOLD_SLOT.cx, L.HOLD_SLOT.cy, L.HOLD_SLOT.circleD / 2, PALETTE.UI_PANEL, 0.72)
+      .setStrokeStyle(6, PALETTE.UI_TEXT, 0.4)
+      .setDepth(DEPTHS.HUD);
+
+    // Tray backdrop starts just above a raised slot.
+    const trayTop = L.TRAY.y - L.TRAY.selectedRise - 8;
+    scene.add
+      .rectangle(width / 2, (trayTop + height) / 2, width, height - trayTop, PALETTE.UI_PANEL, 0.94)
+      .setDepth(DEPTHS.HUD - 1);
+    this.tray = new ObstacleTray(scene);
+
+    const C = L.CHAOS_BAR;
+    scene.add
+      .rectangle(C.x, C.y + C.h / 2, C.w, C.h, PALETTE.ROAD)
+      .setOrigin(0, 0.5)
+      .setStrokeStyle(4, PALETTE.UI_PANEL)
+      .setDepth(DEPTHS.HUD);
+    this.chaosFill = scene.add
+      .rectangle(C.x + 4, C.y + C.h / 2, C.w - 8, C.h - 8, PALETTE.CHAOS)
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTHS.HUD + 1);
+    this.chaosLabel = scene.add
+      .text(width / 2, C.y + C.h / 2, '', textStyle(TYPE.SMALL))
+      .setOrigin(0.5)
+      .setDepth(DEPTHS.HUD + 2);
+
+    const A = L.CHASER_ARROW;
     this.chaserArrow = scene.add
-      .triangle(width / 2, 760, 0, 24, 16, 0, 32, 24, PALETTE.CHASER_RED)
-      .setStrokeStyle(2, PALETTE.UI_TEXT)
+      .triangle(
+        width / 2,
+        A.y + A.size / 2,
+        0,
+        A.size,
+        A.size / 2,
+        0,
+        A.size,
+        A.size,
+        PALETTE.CHASER_RED,
+      )
+      .setStrokeStyle(4, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD);
 
     this.dangerVignette = scene.add
-      .rectangle(width / 2, scene.scale.height / 2, width, scene.scale.height, PALETTE.WARNING, 0)
+      .rectangle(width / 2, height / 2, width, height, PALETTE.WARNING, 0)
       .setStrokeStyle(18, PALETTE.WARNING, 0.7)
-      .setDepth(DEPTHS.FX)
+      .setDepth(DEPTHS.VIGNETTE)
       .setVisible(false);
 
-    // Bottom tray background & Barrier button (88x76 touch target).
-    scene.add
-      .rectangle(width / 2, 868, width, 184, PALETTE.UI_PANEL, 0.94)
-      .setDepth(DEPTHS.HUD - 1);
-
-    this.barrierBtnRect = scene.add
-      .rectangle(this.barrierBaseX, 825, 96, 76, PALETTE.VAN_YELLOW)
-      .setStrokeStyle(4, PALETTE.UI_TEXT)
-      .setDepth(DEPTHS.HUD);
-
-    this.barrierBtnLabel = scene.add
-      .text(this.barrierBaseX, 825, `BARRIER\n${OBSTACLES.barrier.chaosCost}`, {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '15px',
-        fontStyle: 'bold',
-        color: PALETTE.UI_PANEL_HEX,
-        align: 'center',
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD + 1);
-
-    // Chaos meter (bottom y = 895).
-    scene.add
-      .rectangle(width / 2, 895, CHAOS_BAR_WIDTH, 24, PALETTE.UI_CARD)
-      .setStrokeStyle(2, PALETTE.UI_TEXT)
-      .setDepth(DEPTHS.HUD);
-
-    this.chaosFill = scene.add
-      .rectangle(width / 2 - CHAOS_BAR_WIDTH / 2, 895, CHAOS_BAR_WIDTH, 20, PALETTE.RUNNER_TEAL)
-      .setOrigin(0, 0.5)
-      .setDepth(DEPTHS.HUD + 1);
-
-    this.chaosLabel = scene.add
-      .text(width / 2, 895, 'CHAOS 100/100', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '14px',
-        fontStyle: 'bold',
-        color: PALETTE.UI_TEXT_HEX,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD + 2);
-
     this.countdownText = scene.add
-      .text(width / 2, 320, '', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '56px',
-        fontStyle: 'bold',
-        color: PALETTE.LANE_MARK_HEX,
-        stroke: PALETTE.UI_PANEL_HEX,
-        strokeThickness: 6,
-      })
+      .text(width / 2, 320, '', textStyle(TYPE.BANNER, PALETTE.LANE_MARK_HEX))
       .setOrigin(0.5)
       .setDepth(DEPTHS.HUD + 5);
-
+    // Below the 13 m drop marker at y 120 so the marker stays readable.
     this.tutorialText = scene.add
-      .text(width / 2, 130, '', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '22px',
-        fontStyle: 'bold',
-        color: PALETTE.UI_TEXT_HEX,
-        backgroundColor: PALETTE.UI_PANEL_HEX,
-        padding: { x: 12, y: 8 },
-      })
+      .text(
+        width / 2,
+        176,
+        '',
+        textStyle(TYPE.BODY, PALETTE.UI_TEXT_HEX, {
+          backgroundColor: PALETTE.UI_PANEL_HEX,
+          padding: { x: 12, y: 8 },
+        }),
+      )
       .setOrigin(0.5)
       .setDepth(DEPTHS.HUD + 4)
       .setVisible(false);
-
     this.stumbleText = scene.add
-      .text(width / 2, TUNING.RUNNER_SCREEN_Y - 60, 'STUMBLE!', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '28px',
-        fontStyle: 'bold',
-        color: PALETTE.WARNING_HEX,
-        stroke: PALETTE.UI_PANEL_HEX,
-        strokeThickness: 5,
-      })
+      .text(
+        width / 2,
+        TUNING.RUNNER_SCREEN_Y - 90,
+        'STUMBLE!',
+        textStyle(TYPE.TITLE, PALETTE.WARNING_HEX),
+      )
       .setOrigin(0.5)
       .setDepth(DEPTHS.HUD + 5)
       .setVisible(false);
   }
 
   update(state: SimState, timeMs: number, tutorialPrompt: string): void {
-    this.scoreText.setText(`${state.score}  x${state.multiplier}`);
-    this.coinsText.setText(`${state.coins}c`);
-    this.heatText.setText(`HEAT ${state.heat}  (${state.busts} busts)`);
+    if (state.score !== this.shownScore || state.multiplier !== this.shownMultiplier) {
+      this.shownScore = state.score;
+      this.shownMultiplier = state.multiplier;
+      this.scoreText.setText(`${state.score}`);
+      this.multiplierText.setText(`x${state.multiplier}`);
+      const chipW = Math.max(52, this.multiplierText.width + 20);
+      // Score and chip are centred together as one group on x 270.
+      const groupW = this.scoreText.width + 10 + chipW;
+      const left = this.scoreText.scene.scale.width / 2 - groupW / 2;
+      this.scoreText.setX(left + this.scoreText.width / 2);
+      this.multiplierChip.setSize(chipW, 32).setX(left + groupW - chipW / 2);
+      this.multiplierChip.setDisplaySize(chipW, 32);
+      this.multiplierText.setX(this.multiplierChip.x);
+    }
+
+    if (state.coins !== this.shownCoins) {
+      this.shownCoins = state.coins;
+      this.coinsText.setText(`${state.coins}`);
+      const chipW = Math.max(HUD_LAYOUT.COINS.w, this.coinsText.width + 52);
+      this.coinsChip.setDisplaySize(chipW, HUD_LAYOUT.COINS.h);
+      this.coinsIcon.setX(this.coinsChip.x - chipW + 20);
+    }
+
+    if (state.heat !== this.shownHeat) {
+      this.shownHeat = state.heat;
+      heatPips(state.heat, this.heatPipStates);
+      this.heatPipArcs.forEach((arc, i) => {
+        const pip = this.heatPipStates[i] ?? 'off';
+        if (pip === 'off') {
+          arc.setFillStyle(PALETTE.UI_PANEL, 0).setStrokeStyle(4, PALETTE.UI_TEXT, 0.4);
+        } else {
+          arc.setFillStyle(PIP_COLORS[pip], 1).setStrokeStyle(4, PALETTE.UI_PANEL, 1);
+        }
+      });
+      this.heatNumber.setText(`${state.heat}`);
+    }
 
     if (state.status === 'countdown') {
-      this.countdownText.setVisible(true);
-      this.countdownText.setText(Math.ceil(state.countdownRemainingS).toString());
+      this.countdownText.setVisible(true).setText(Math.ceil(state.countdownRemainingS).toString());
     } else if (state.status === 'bust_hold') {
-      this.countdownText.setVisible(true);
-      this.countdownText.setText('BUST!');
+      this.countdownText.setVisible(true).setText('BUST!');
     } else {
       this.countdownText.setVisible(false);
     }
 
-    const gapRatio = Phaser.Math.Clamp(state.gapM / TUNING.ESCAPE_GAP_M, 0, 1);
-    this.gapRunnerPip.setY(GAP_BAR_BOTTOM_Y - gapRatio * GAP_BAR_HEIGHT);
+    this.gapRunnerPip.setY(gapMeterY(state.gapM, TUNING.ESCAPE_GAP_M));
 
     const chaserVisible = state.gapM <= TUNING.CHASER_VISIBLE_GAP_M;
     this.chaserArrow.setVisible(!chaserVisible);
     if (!chaserVisible) {
-      const laneX = TUNING.LANE_WIDTH_PX * state.runner.lane + TUNING.LANE_WIDTH_PX / 2;
-      this.chaserArrow.setX(laneX);
+      this.chaserArrow.setX(TUNING.LANE_WIDTH_PX * state.runner.lane + TUNING.LANE_WIDTH_PX / 2);
     }
 
     const inDanger = state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M;
     this.dangerVignette.setVisible(inDanger);
     if (inDanger) {
-      const pulse = 0.25 + 0.2 * Math.sin(timeMs * 0.012);
-      this.dangerVignette.setAlpha(pulse);
+      this.dangerVignette.setAlpha(0.25 + 0.2 * Math.sin(timeMs * 0.012));
     }
 
-    const chaosRatio = Phaser.Math.Clamp(state.chaos / state.chaosMax, 0, 1);
-    this.chaosFill.setDisplaySize(Math.max(2, CHAOS_BAR_WIDTH * chaosRatio), 20);
-    this.chaosLabel.setText(`CHAOS ${Math.floor(state.chaos)}/${state.chaosMax}`);
+    const chaos = Math.floor(state.chaos);
+    if (chaos !== this.shownChaos) {
+      this.shownChaos = chaos;
+      const ratio = Phaser.Math.Clamp(state.chaos / state.chaosMax, 0, 1);
+      const fullW = HUD_LAYOUT.CHAOS_BAR.w - 8;
+      this.chaosFill.setDisplaySize(Math.max(2, fullW * ratio), HUD_LAYOUT.CHAOS_BAR.h - 8);
+      this.chaosLabel.setText(`${chaos} / ${state.chaosMax}`);
+    }
 
-    const canPlace = state.chaos > 0 && state.cooldowns.barrier <= 0;
-    this.barrierBtnRect.setAlpha(canPlace ? 1 : 0.45);
-    this.barrierBtnLabel.setAlpha(canPlace ? 1 : 0.6);
+    this.tray.update(state);
 
     const isStumbling = state.runner.stunRemainingS > 0;
     if (this.stumbleText.visible !== isStumbling) {
       this.stumbleText.setVisible(isStumbling);
     }
 
-    if (tutorialPrompt.length > 0) {
-      this.tutorialText.setText(tutorialPrompt);
-      this.tutorialText.setVisible(true);
-    } else {
-      this.tutorialText.setVisible(false);
+    if (tutorialPrompt !== this.shownTutorial) {
+      this.shownTutorial = tutorialPrompt;
+      this.tutorialText.setText(tutorialPrompt).setVisible(tutorialPrompt.length > 0);
     }
   }
 
   shakeReject(): void {
-    this.scene.tweens.killTweensOf([this.barrierBtnRect, this.barrierBtnLabel]);
-    this.barrierBtnRect.setX(this.barrierBaseX);
-    this.barrierBtnLabel.setX(this.barrierBaseX);
-    this.scene.tweens.add({
-      targets: [this.barrierBtnRect, this.barrierBtnLabel],
-      x: this.barrierBaseX + 8,
-      duration: 45,
-      yoyo: true,
-      repeat: 2,
-    });
+    this.tray.shakeReject();
   }
 }

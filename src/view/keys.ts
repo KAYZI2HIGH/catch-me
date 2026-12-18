@@ -28,14 +28,18 @@ export const ASSET_KEYS = {
   UI_BTN_PLAY: 'ui_btn_play',
 } as const;
 
+/** Draw order from the design tokens: road, marker, oil, obstacle, thief, chaser, effects, vignette, HUD, overlay. Loot keeps its own layer above the marker. */
 export const DEPTHS = {
   BACKGROUND: 0,
   ROAD: 10,
   DROP_ZONE: 20,
   LOOT: 30,
+  OIL: 35,
   OBSTACLES: 40,
-  CHARACTERS: 50,
+  THIEF: 50,
+  CHASER: 55,
   FX: 60,
+  VIGNETTE: 80,
   HUD: 100,
   OVERLAY: 200,
 } as const;
@@ -57,11 +61,14 @@ export const PALETTE = {
   RUNNER_TEAL: 0x2ec4b6,
   UI_PANEL: 0x1b1b2f,
   UI_PANEL_HEX: '#1B1B2F',
-  UI_CARD: 0x262844,
   UI_TEXT: 0xfff8e7,
   UI_TEXT_HEX: '#FFF8E7',
   WARNING: 0xff3b3b,
   WARNING_HEX: '#FF3B3B',
+  GO: 0x6cc551,
+  GO_HEX: '#6CC551',
+  CHAOS: 0x9b6bdf,
+  CHAOS_HEX: '#9B6BDF',
 } as const;
 
 export const VIEW_EVENTS = {

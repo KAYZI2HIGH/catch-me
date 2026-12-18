@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { PALETTE, SCENE_KEYS } from '../keys';
+import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
 
@@ -29,9 +30,8 @@ export class Menu extends Phaser.Scene {
 
     this.add
       .text(width / 2, 160, 'CATCH ME', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: FONT_STACK.DISPLAY,
         fontSize: '52px',
-        fontStyle: 'bold',
         color: PALETTE.LANE_MARK_HEX,
       })
       .setOrigin(0.5);
@@ -42,7 +42,7 @@ export class Menu extends Phaser.Scene {
         240,
         `Coins: ${save.coins}   Keys: ${save.keys}   x${save.multiplier}\nBest Score: ${save.bestScore}`,
         {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
+          fontFamily: FONT_STACK.BODY,
           fontSize: '20px',
           color: PALETTE.UI_TEXT_HEX,
           align: 'center',
@@ -54,11 +54,11 @@ export class Menu extends Phaser.Scene {
       this.scene.start(SCENE_KEYS.GAME, { services });
     });
 
-    createTextButton(this, width / 2, 520, 280, 64, 'MISSIONS', PALETTE.UI_CARD, () => {
+    createTextButton(this, width / 2, 520, 280, 64, 'MISSIONS', PALETTE.ROAD, () => {
       this.scene.start(SCENE_KEYS.MISSIONS, { services });
     });
 
-    createTextButton(this, width / 2, 608, 280, 64, 'SHOP', PALETTE.UI_CARD, () => {
+    createTextButton(this, width / 2, 608, 280, 64, 'SHOP', PALETTE.ROAD, () => {
       this.scene.start(SCENE_KEYS.SHOP, { services });
     });
 

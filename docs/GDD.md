@@ -317,14 +317,15 @@ Boot → Menu → (Missions, Shop/Upgrades, Settings) → Game → Game Over (re
 
 | Element | Position |
 |---|---|
-| Pause button | Top left |
+| Pause button | Top left: 64 px tile in an 80 px touch area at (8, 8) |
 | Score (large) plus multiplier chip `×M` | Top center, y 40 |
 | Coins | Top right |
-| Heat meter (flame pips) | Top center, y 90 |
-| Gap meter (vertical bar 0–30 m, green/yellow/red zones, Chaser icon bottom, Runner icon top) | Left edge, y 140–560 |
-| Hold slot (88 px circle) | Right edge, y 700 |
-| Obstacle tray (up to 6 buttons, min 80 px touch targets) | Bottom, y 800–870 |
-| Chaos meter | Bottom, y 880 |
+| Heat meter (flame pips) | Top center, y 72–112: 5 pips fill orange for heat 1–5; from heat 6 they recolour gold from the left (all gold at 10+), with a small heat number beside them |
+| Gap meter (vertical bar 0–30 m, green/yellow/red zones, Chaser icon bottom, Runner icon top) | Left edge, x 17–47, y 143–557; 0 m at y 536, 30 m at y 164 |
+| Hold slot (88 px circle) | Right edge, centre (484, 700), 100 × 100 touch area |
+| Obstacle tray (up to 6 buttons, 80 × 80 touch targets) | Bottom, y 790–870, slots at x 10 + 88 × index; the selected slot rises 10 px |
+| Chaos meter | Bottom, y 878–908, x 10–530 |
+| Chaser arrow (gap > 8 m) | Bottom edge, y 914–958, under the Runner's lane |
 
 Everything reachable by one thumb.
 
@@ -340,7 +341,7 @@ Everything reachable by one thumb.
 ### 10.4 First-run tutorial
 
 - Run 1 has only the Barrier. Escape is disabled until 45 s (gap clamped to 29 m).
-- Prompts (≤ 6 words each): "Tap the road to drop a barrier." → "Block his lane!" → "Chef Bruno is closing in!" → after the first bust: "Bust! Keep it going."
+- Prompts (≤ 6 words each): "Tap the road to drop." → "Block his lane!" → "Chef Bruno is closing in!" → after the first bust: "Bust! Keep it going."
 - No tutorial text after the first bust.
 
 ### 10.5 Game Over screen
@@ -389,7 +390,7 @@ All ads go through `PlatformAdapter`. Nothing in `core/` or `view/` knows which 
 ## 13. Art direction
 
 - **Style:** flat vector, 2–3 tones per object, thick dark outline, no gradients. Consistency over detail.
-- **Palette:** Road `#3A3F5C`, lane marks `#F4D35E`, van yellow `#FFC93C`, Chaser red `#E4572E`, Runner teal `#2EC4B6`, UI panel `#1B1B2F`, UI text `#FFF8E7`, warning `#FF3B3B`.
+- **Palette:** Road `#3A3F5C`, lane marks `#F4D35E`, van yellow `#FFC93C`, Chaser red `#E4572E`, Runner teal `#2EC4B6`, UI panel `#1B1B2F`, UI text `#FFF8E7`, warning `#FF3B3B`, go green `#6CC551` (safe gap, done, sound on), chaos purple `#9B6BDF` (chaos meter, costs, oil sheen).
 - **Camera:** top-down with a slight 3/4 hint on characters. Same angle for every asset.
 - **Animation:** character artwork is built from separable body parts wherever practical (head, torso, arms, legs, tail/accessories). Use short, readable loops and pose changes rather than complex frame-by-frame animation. Run cycles are 4–6 frames maximum. Cosmetic animation must never determine gameplay outcomes; simulation state and timers remain authoritative.
 - **Authoring:** SVG written by the agent is the default, rasterised to atlases at build time. Max atlas 2048 × 2048. AI-generated images are accepted only through the batch process in 13.3, using the style block in 13.2, and are logged in `LICENSES.md`.
@@ -413,18 +414,18 @@ The following are the required animation states and starting presentation target
 
 | Character / state | Required visual behaviour | Starting duration / loop | Implementation notes |
 |---|---|---|---|
-| Thief — run | Clear alternating footfalls, compact body bounce, slight arm swing and tail follow-through | 4–6 frame loop; roughly 0.45–0.65 s per cycle | Seamless loop; readable at normal gameplay scale. Cosmetic variants reuse the same rig and timing. |
+| Thief — run | Clear alternating footfalls, compact body bounce, slight arm swing and tail follow-through | 4-frame loop at 8 fps at base speed (0.5 s per cycle), scaling linearly with Runner speed to 12 fps at 12 m/s and capped there | Seamless loop; readable at normal gameplay scale. Cosmetic variants reuse the same rig and timing. |
 | Thief — lane switch | Lean and shift toward the destination lane; feet and tail trail the movement | Match the 0.25 s lane-switch action | Directional left/right versions may share one rig with mirrored transforms. Do not change the simulation's lane-switch duration. |
 | Thief — jump | Brief anticipation, take-off, raised airborne pose, then landing/compression back into the run | Match 0.6 s airtime | Use a simple arc and shadow separation; no extra jump height or collision logic from the visual tween. |
 | Thief — stumble | Sudden forward pitch, arms out, feet scramble, then recover into the run | Match the obstacle's stun duration; standard stumble is 1.0 s | The recovery must communicate loss of control without looking like a full fall. Respect the 0.4 s speed recovery and 0.6 s post-stumble immunity in the simulation. |
-| Thief — slip | Feet slide forward, torso tilts back, arms spread for balance, then regain footing | Match the oil slip's 0.8 s effect | Make the locked-lane-change state visually obvious. Return smoothly to run. |
+| Thief — slip | Feet slide forward, arms spread, a 720° spin, then regain footing | Match the oil slip's 0.8 s effect | Make the locked-lane-change state visually obvious. Return smoothly to run. |
 | Thief — spooked | Sharp head/ear reaction followed by a forced lean and lane shift away from the dog | Match the 0.3 s forced lane shift | Must read as a reaction to the dog, not a player-commanded switch. |
 | Thief — busted | Short comic grab/collar reaction, loot bag pop and a clear held contact pose | 0.8 s total; preserve the 60 ms contact hit-stop | No injury or violence. The next thief enters only when the simulation's bust hold completes. |
 | Chaser — run | Determined pursuit run with readable arm/leg motion | 4–6 frame loop; roughly 0.5–0.7 s per cycle | Only shown when the Chaser is within the visibility threshold. |
 | Chaser — grab | Reach, grab the thief's collar, contact hold, then release as loot pops | 0.8 s total | Coordinate with the thief's busted pose and loot event; never trigger the bust in the simulation from the animation. |
 | Chaser — satisfied | Brief proud/relieved pose after the grab before returning to pursuit | Fit within the bust transition | Keep it brief so it does not delay the next thief. |
 | Dog — run | Low, energetic run with body bob and tail movement | 4–6 frame loop; roughly 0.4–0.6 s per cycle | Must remain legible at gameplay scale and match its movement direction. |
-| Dog — spook/bark | Head lift and bark pose, then forward lunge/pressure toward the Runner | Telegraph before and during the existing dog approach; no added gameplay delay | Bark sound is a separate event. The visual must communicate the threat before the forced lane shift. |
+| Dog — spook/bark | Head lift and bark pose, then forward lunge/pressure toward the Runner | Telegraph before and during the existing dog approach; no added gameplay delay | Bark sound is a separate event. The bark pose plays when the dog is within 3 m of the thief, as a cosmetic tell; the simulation's spook stays at 2 m (§7.8). The visual must communicate the threat before the forced lane shift. |
 
 **Obstacle and world animation**
 

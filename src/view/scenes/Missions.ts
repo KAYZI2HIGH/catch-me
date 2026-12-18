@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { PALETTE, SCENE_KEYS } from '../keys';
+import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
 
@@ -27,9 +28,8 @@ export class Missions extends Phaser.Scene {
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
     this.add
       .text(width / 2, 110, 'MISSIONS', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
+        fontFamily: FONT_STACK.DISPLAY,
         fontSize: '38px',
-        fontStyle: 'bold',
         color: PALETTE.LANE_MARK_HEX,
       })
       .setOrigin(0.5);
@@ -40,7 +40,7 @@ export class Missions extends Phaser.Scene {
         240,
         `Mission Set #${save.missionSetIndex + 1}\nPermanent Multiplier: x${save.multiplier}\n\n(Mission tracking arrives in Phase 5)`,
         {
-          fontFamily: 'system-ui, -apple-system, sans-serif',
+          fontFamily: FONT_STACK.BODY,
           fontSize: '20px',
           color: PALETTE.UI_TEXT_HEX,
           align: 'center',

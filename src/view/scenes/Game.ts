@@ -33,7 +33,7 @@ export class Game extends Phaser.Scene {
       return;
     }
 
-    const command = createPlacementCommand(pointer.x, pointer.y, this.simState.runner.lane);
+    const command = createPlacementCommand(pointer.x, pointer.y);
     if (command) {
       this.pendingCommands.push(command);
     }
@@ -102,7 +102,7 @@ export class Game extends Phaser.Scene {
     this.runnerBox = this.add
       .rectangle(width / 2, TUNING.RUNNER_SCREEN_Y, 48, 48, PALETTE.RUNNER_TEAL)
       .setStrokeStyle(4, PALETTE.UI_PANEL)
-      .setDepth(DEPTHS.CHARACTERS);
+      .setDepth(DEPTHS.THIEF);
 
     this.gameHud = new GameHud(this, () => {
       this.scene.pause();
@@ -224,7 +224,7 @@ export class Game extends Phaser.Scene {
       return 'Chef Bruno is closing in!';
     }
     if (state.clockS <= 5) {
-      return 'Tap the road to drop a barrier.';
+      return 'Tap the road to drop.';
     }
     if (state.clockS <= 15) {
       return 'Block his lane!';
