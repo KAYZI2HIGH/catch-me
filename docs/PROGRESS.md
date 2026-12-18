@@ -2,7 +2,7 @@
 
 ## Current Phase
 - **Phase 4: AI and Balance** (started 2026-12-18). Phase 3 gate signed off by the owner.
-- Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Batch A awaits owner visual approval.
+- Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Owner approved batch A art in game (2026-12-18).
 
 ## Done
 - Design import task B: batch A art (Pip run x4, lean, jump, stumble; barrier; Downtown tile) extracted from the design canvas into `assets/svg/`, loaded as SVG textures in Boot (`src/view/assets.ts`), rendered by `ThiefView` (speed-scaled 8-12 fps run, lean flipped for left, 1.15 jump peak) with pose logic in `src/view/thiefPose.ts`; road is a scrolling TileSprite; barriers use the art. Name map in `assets/design-handoff-map.json`; manifest sizes and anchors follow the handoff; `docs/STYLE.md` drafted; review captures in `docs/reports/batch-A/`.
@@ -25,15 +25,22 @@
 - Bundle size: 1.52 MiB (under the 6 MiB goal).
 - Tier 1 integration test now verifies a center-lane barrier is dodged at heat 0.
 
-## Next
-0. Owner: approve batch A art and `docs/STYLE.md`; confirm Claude Design commercial-use terms (`docs/asset-requests/batch-A.md`); decide the lane-2 thief / hold-slot overlap.
-1. Owner playtest the fixed 13 m placement and partial-chaos behavior on a phone; confirm whether the Phase 3 loop is fun and runs at the target frame rate.
-2. Address playtest feedback before proceeding to Phase 4.
-3. Implement and run the headless bot harness before making balance claims against GDD §16.
+## Next — Phase 4 plan (awaiting owner approval, AGENTS.md §12.2)
+0. Owner: approve the plan below and the SFX file format; approve `docs/STYLE.md`; confirm Claude Design commercial-use terms.
+1. Announce batch B (SFX): `docs/asset-requests/batch-B.md`. Agent-made, nothing for the owner to produce.
+2. Split `src/core/sim.ts` (396 lines) into one file per obstacle under `src/core/obstacles/` before adding more; determinism hash must not change.
+3. Core: oil, van, dog, scooter, barrel (GDD §7.8), each with unit tests.
+4. Core: AI tiers 3–5, scooter brake, slip/spook lockouts, tier 5 pattern memory (§7.9).
+5. Core: crates, hold slot and the four power-ups (§7.10–7.11), hidden assist (§7.13); determinism test covers loot, crate and power-up rolls.
+6. Headless harness `npm run sim` with NullBot, RandomBot, NoviceBot, TrapperBot (§16); reports in `docs/reports/`.
+7. Tune `tuning.ts` to the §16 targets, each change logged in `DECISIONS.md`.
+8. View: tray selection for all six obstacles (placeholder boxes until batch C), power-up slot, radar arrow, dog bark tell at 3 m.
+9. Batch B: procedural SFX generator, `src/view/audio.ts` mapping sim events to sounds, mute/pause/ad silence (§14, AGENTS §9.1).
+10. Phase 4 gate evidence: sim reports against §16, `npm run check`, e2e.
 
 ## Known Issues
 - Fixed: Vitest failed every file with `Cannot read properties of undefined (reading 'config')` whenever it started from a lower-case drive path (`c:\...`, as VS Code opens the folder), because the runner loaded twice. `npm test` now goes through `scripts/vitest.mjs`, which normalises the drive letter. Run tests via `npm test`, not bare `npx vitest`.
-- Thief in lane 2 overlaps the hold slot (thief frame y 568–712, slot y 650–750); raised with the owner.
+- Thief in lane 2 overlaps the hold slot (thief frame y 568–712, slot y 650–750); owner reviewed it in game and accepted it (2026-12-18).
 - Batch A loads 9 individual SVG textures; texture atlases wait for an approved atlas packer (AGENTS.md §2.10, §8).
 - Key revive, double-coins ad, and saving run results (best score, lifetime busts) are Phase 5 meta and not wired yet.
 

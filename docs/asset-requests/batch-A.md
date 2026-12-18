@@ -1,6 +1,6 @@
 # Asset Batch A — Style Test
 
-**Status:** received 2026-12-18, integrated, awaiting owner visual approval.
+**Status:** approved by the owner in game on 2026-12-18; manifest status `final`. `docs/STYLE.md` approval and the commercial-use confirmation are still open.
 
 Batch A (GDD §13.3) is Pip's run, lane-switch, jump and stumble animations; the barrier; and the Downtown road strip. It locks the look and produces `docs/STYLE.md`.
 
@@ -30,7 +30,7 @@ You supplied the art through your Claude Design canvas (`a2f093bf-53b1-4d51-9378
 
 ## Done when
 
-- [ ] Owner approves the batch A art in game.
+- [x] Owner approves the batch A art in game (2026-12-18).
 - [ ] Owner approves `docs/STYLE.md`.
 - [ ] Commercial-use terms confirmed and recorded in `LICENSES.md`.
-- [ ] Manifest status moved from `received` to `final`.
+- [x] Manifest status moved from `received` to `final`.

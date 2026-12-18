@@ -62,3 +62,9 @@ Decision:
 All ⚠️ rows in `DESIGN-IMPORT.md` are accepted as mechanical work: HUD geometry, hold-slot tap zone, chaser arrow moved into the tray band (its own tap zone removed), depth sub-layers, chaos bar. Heat meter: 5 pips fill orange, from heat 6 they recolour gold from the left, with a small heat number.
 Impact: GDD §10.2, §10.4, §13, §13.0.1; `src/view/keys.ts`, `src/view/ui/*`, `src/view/placement.ts`, `public/fonts/`, `LICENSES.md`, `docs/ASSETS.md`.
 Approved by: owner
+
+## 2026-12-18 — Batch A Art Approved; Hold-Slot Overlap Accepted
+Context: Batch A (Pip run, lean, jump, stumble; barrier; Downtown road) was integrated from the design handoff and shown in game with a contact sheet and captures. In lane 2 the thief's frame overlaps the hold slot.
+Decision: Batch A art approved; manifest status `final`. The hold slot stays at centre (484, 700); the lane-2 overlap is accepted as seen in game.
+Impact: `docs/ASSETS.md`, `docs/asset-requests/batch-A.md`. Open: `docs/STYLE.md` approval and confirmation of the design tool's commercial-use terms.
+Approved by: owner
