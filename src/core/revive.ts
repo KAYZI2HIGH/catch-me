@@ -1,0 +1,41 @@
+import { getRunnerSpeed } from './heat';
+import { computeEffectiveRunnerSpeed } from './runner';
+import type { RunnerState, SimState } from './state';
+import { TUNING } from './tuning';
+
+/**
+ * GDD §7.12: gap 10 m, Runner ×0.5 for 4 s, chaos refilled, road cleared, heat unchanged.
+ * Returns the same state object when the revive is not allowed.
+ */
+export function applyRevive(state: SimState, source: 'ad' | 'key'): SimState {
+  if (state.status !== 'escaped') {
+    return state;
+  }
+  if (source === 'ad' && state.adReviveUsed) {
+    return state;
+  }
+  const nextRunner: RunnerState = {
+    ...state.runner,
+    stunRemainingS: 0,
+    rampRemainingS: 0,
+    immunityRemainingS: TUNING.STUMBLE_IMMUNITY_S,
+    jumpRemainingS: 0,
+    switchTargetLane: null,
+    switchRemainingS: 0,
+    reviveSlowRemainingS: TUNING.REVIVE_SLOW_DURATION_S,
+  };
+  const baseSpeed = getRunnerSpeed(state.heat, Math.max(0, state.clockS));
+  nextRunner.speedMps = computeEffectiveRunnerSpeed(baseSpeed, nextRunner);
+
+  return {
+    ...state,
+    status: 'running',
+    gapM: TUNING.REVIVE_GAP_M,
+    chaos: state.chaosMax,
+    obstacles: [],
+    adReviveUsed: source === 'ad' ? true : state.adReviveUsed,
+    keyRevivesUsed: source === 'key' ? state.keyRevivesUsed + 1 : state.keyRevivesUsed,
+    usedSafetyNetOrRevive: true,
+    runner: nextRunner,
+  };
+}

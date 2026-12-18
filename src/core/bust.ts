@@ -1,0 +1,46 @@
+import { getRunnerSpeed } from './heat';
+import { computeScore } from './scoring';
+import type { SimEvent, SimState } from './state';
+import { TUNING } from './tuning';
+
+/** GDD §7.3: hold 0.8 s, then heat +1, road cleared, chaos +50, next thief at a 14 m gap. */
+export function stepBustHold(
+  state: SimState,
+  dt: number,
+  clockS: number,
+  events: SimEvent[],
+): SimState {
+  const remaining = Math.max(0, state.bustHoldRemainingS - dt);
+  if (remaining > 0) {
+    return { ...state, tick: state.tick + 1, clockS, bustHoldRemainingS: remaining };
+  }
+
+  const nextHeat = state.heat + 1;
+  const nextBusts = state.busts + 1;
+  events.push({ kind: 'busted', heat: nextHeat });
+  return {
+    ...state,
+    tick: state.tick + 1,
+    clockS,
+    bustHoldRemainingS: 0,
+    status: 'running',
+    heat: nextHeat,
+    busts: nextBusts,
+    heatMax: Math.max(state.heatMax, nextHeat),
+    gapM: TUNING.POST_BUST_GAP_M,
+    chaos: Math.min(state.chaosMax, state.chaos + TUNING.BUST_CHAOS_BONUS),
+    obstacles: [],
+    score: computeScore(state.distanceM, state.multiplier, state.coins, nextBusts),
+    runner: {
+      ...state.runner,
+      lane: 1,
+      speedMps: getRunnerSpeed(nextHeat, clockS),
+      stunRemainingS: 0,
+      rampRemainingS: 0,
+      immunityRemainingS: 0,
+      jumpRemainingS: 0,
+      switchTargetLane: null,
+      switchRemainingS: 0,
+    },
+  };
+}
