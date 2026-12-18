@@ -21,6 +21,7 @@ export function applyRevive(state: SimState, source: 'ad' | 'key'): SimState {
     immunityRemainingS: TUNING.STUMBLE_IMMUNITY_S,
     slipRemainingS: 0,
     spookRemainingS: 0,
+    brakeRemainingS: 0,
     jumpRemainingS: 0,
     switchTargetLane: null,
     switchRemainingS: 0,

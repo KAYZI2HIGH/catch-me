@@ -95,6 +95,10 @@ export const TUNING = {
   AI_JUMP_COOLDOWN_S: 1.2,
   AI_MIN_REACTION_S: 0.2,
   HEAT_PER_TIER: 3,
+  /** Tier 5 remembers this many tapped lanes (GDD §7.9 rule 6). */
+  AI_PATTERN_MEMORY_SIZE: 3,
+  /** Tier 5 scores a remembered lane this many seconds less safe, per memory entry. */
+  AI_PATTERN_PENALTY_S: 0.15,
 
   LOOT_STUMBLE_BASE: 3,
   LOOT_BUST_BASE: 20,

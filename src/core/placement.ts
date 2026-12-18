@@ -24,6 +24,8 @@ export interface PlacementInput {
   chaos: number;
   cooldowns: Record<ObstacleType, number>;
   obstacles: ObstacleEntity[];
+  /** Fresh copy of `recentPlacementLanes`, mutated in place. */
+  recentLanes: Lane[];
   nextEntityId: number;
   rngState: number;
 }
@@ -44,7 +46,7 @@ export function applyPlacements(
   input: PlacementInput,
   events: SimEvent[],
 ): PlacementResult {
-  const { state, status, cooldowns, obstacles } = input;
+  const { state, status, cooldowns, obstacles, recentLanes } = input;
   let { chaos, nextEntityId, rngState } = input;
 
   for (const cmd of commands) {
@@ -82,6 +84,9 @@ export function applyPlacements(
       dropRemainingS = TUNING.SCOOTER_TELEGRAPH_S;
       events.push({ kind: 'telegraph', type: 'scooter', side });
     }
+
+    recentLanes.push(cmd.lane);
+    if (recentLanes.length > TUNING.AI_PATTERN_MEMORY_SIZE) recentLanes.shift();
 
     obstacles.push({
       id: nextEntityId,

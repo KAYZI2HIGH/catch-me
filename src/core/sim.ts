@@ -73,9 +73,10 @@ export function step(
     }
   }
 
+  const recentLanes = [...state.recentPlacementLanes];
   const placed = applyPlacements(
     commands,
-    { state, status, chaos, cooldowns, obstacles, nextEntityId, rngState },
+    { state, status, chaos, cooldowns, obstacles, recentLanes, nextEntityId, rngState },
     events,
   );
   chaos = placed.chaos;
@@ -99,6 +100,7 @@ export function step(
         clockS,
         tier,
         rngState,
+        recentLanes,
       );
       rngState = decision.rngState;
       if (decision.kind === 'switch') {
@@ -107,6 +109,8 @@ export function step(
           switchTargetLane: decision.targetLane,
           switchRemainingS: TUNING.AI_SWITCH_DURATION_S,
         };
+      } else if (decision.kind === 'brake') {
+        runner = { ...runner, brakeRemainingS: TUNING.SCOOTER_BRAKE_DURATION_S };
       } else if (decision.kind === 'jump') {
         runner = {
           ...runner,
@@ -226,6 +230,7 @@ export function step(
       score,
       nextEntityId,
       obstacles,
+      recentPlacementLanes: recentLanes,
       loot: remainingLoot,
       cooldowns,
       runner,

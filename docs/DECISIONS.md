@@ -84,3 +84,13 @@ Decision:
 4. An oil slip counts as a stumble: it drops coins, counts for stumble missions, and the oil dries.
 Impact: GDD §7.8; `src/core/obstacles/`, `src/core/sim.ts`, `src/core/ai/runnerAi.ts`.
 Approved by: owner
+
+## 2026-12-18 — Runner AI Details for Tiers 3–5 (GDD §7.9)
+Context: Phase 4 step 4. GDD §7.9 names the brake and tier 5 memory but not how the AI uses them. Agent choices within the GDD rules, for owner review.
+Decision:
+1. Brake is an option only when the nearest threat in his lane is a scooter and he is not already braking. He takes it when braking (×0.5 for 0.5 s) makes his lane clear of that scooter by the time he arrives; on a tie with a free lane switch, the switch wins (braking costs gap).
+2. Rule 4 is now literal: when every option leads to a hit, jump if the nearest threat is low and jump is ready, otherwise take the hit with the shortest stun (oil counts its 0.8 s slip).
+3. Tier 5 memory holds the last 3 tapped lanes (kept across busts). Each entry makes that lane score 0.15 s less safe (`AI_PATTERN_PENALTY_S`, a new tuning value). Safe lanes are capped at the lookahead horizon so the penalty can split them.
+4. The AI tier cap default rises from 2 (vertical slice) to 5, so heat 12+ reaches tier 5.
+Impact: `src/core/ai/runnerAi.ts`, `src/core/sim.ts`, `src/core/placement.ts`, `src/core/tuning.ts`. Tuning is revisited in step 7 against GDD §16.
+Approved by: pending owner review

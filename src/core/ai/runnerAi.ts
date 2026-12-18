@@ -4,15 +4,25 @@ import type { Lane, ObstacleEntity, RunnerState } from '../state';
 import { OBSTACLES, TUNING, type AiTierSpec } from '../tuning';
 
 interface LaneThreat {
-  lane: Lane;
   timeToHitS: number;
   isLow: boolean;
+  /** Stun of the first obstacle he would hit; oil counts its slip time. */
+  stunS: number;
+  isScooter: boolean;
+}
+
+/** One thing he could do this tick: hold or switch into `lane`, optionally braking. */
+interface Option extends LaneThreat {
+  lane: Lane;
+  brake: boolean;
+  score: number;
 }
 
 export type AiDecision =
   | { kind: 'stay'; rngState: number }
   | { kind: 'switch'; targetLane: Lane; rngState: number }
-  | { kind: 'jump'; rngState: number };
+  | { kind: 'jump'; rngState: number }
+  | { kind: 'brake'; rngState: number };
 
 export function updatePerception(
   obstacles: readonly ObstacleEntity[],
@@ -33,6 +43,21 @@ export function updatePerception(
   });
 }
 
+/**
+ * Seconds until he closes `gapM` on an obstacle moving at `forwardMps`, or Infinity.
+ * With `brake`, the first SCOOTER_BRAKE_DURATION_S run at ×SCOOTER_BRAKE_FACTOR.
+ */
+function timeToCover(gapM: number, speedMps: number, forwardMps: number, brake: boolean): number {
+  if (gapM <= 0) return 0;
+  const closing = speedMps - forwardMps;
+  if (!brake) return closing > 0 ? gapM / closing : Infinity;
+  const brakeS = TUNING.SCOOTER_BRAKE_DURATION_S;
+  const brakedClosing = speedMps * TUNING.SCOOTER_BRAKE_FACTOR - forwardMps;
+  const brakedM = brakedClosing * brakeS;
+  if (brakedClosing > 0 && gapM <= brakedM) return gapM / brakedClosing;
+  return closing > 0 ? brakeS + (gapM - brakedM) / closing : Infinity;
+}
+
 function getLaneThreat(
   obstacles: readonly ObstacleEntity[],
   lane: Lane,
@@ -40,51 +65,55 @@ function getLaneThreat(
   runnerSpeedMps: number,
   clockS: number,
   tier: AiTierSpec,
+  brake: boolean,
 ): LaneThreat {
-  let timeToHitS = Infinity;
-  let isLow = false;
+  const threat: LaneThreat = { timeToHitS: Infinity, isLow: false, stunS: 0, isScooter: false };
   const safeSpeed = Math.max(0.1, runnerSpeedMps);
 
   for (const obs of obstacles) {
-    if (!obs.landed || obs.firstSeenAtS === null) {
-      continue;
-    }
-    if (clockS - obs.firstSeenAtS < tier.reactionS) {
-      continue;
-    }
+    if (!obs.landed || obs.firstSeenAtS === null) continue;
+    if (clockS - obs.firstSeenAtS < tier.reactionS) continue;
     const spec = OBSTACLES[obs.type];
     const aheadM = obs.distanceM - runnerDistanceM;
-    if (aheadM < -spec.hitHalfM || aheadM > tier.lookaheadM) {
-      continue;
-    }
+    if (aheadM < -spec.hitHalfM || aheadM > tier.lookaheadM) continue;
+
     // Closing speed covers obstacles that move along the road (van away, barrel toward).
     const behaviour = OBSTACLE_BEHAVIOURS[obs.type];
-    const closingMps = safeSpeed - behaviour.forwardSpeedMps;
-    const gapM = Math.max(0, aheadM - spec.hitHalfM);
-    if (gapM > 0 && closingMps <= 0) {
-      continue;
-    }
-    const hitS = gapM === 0 ? 0 : gapM / closingMps;
-    if (hitS < timeToHitS && behaviour.lanesAt(obs, hitS).includes(lane)) {
-      timeToHitS = hitS;
-      isLow = spec.height === 'low';
+    const hitS = timeToCover(aheadM - spec.hitHalfM, safeSpeed, behaviour.forwardSpeedMps, brake);
+    if (hitS < threat.timeToHitS && behaviour.lanesAt(obs, hitS).includes(lane)) {
+      threat.timeToHitS = hitS;
+      threat.isLow = spec.height === 'low';
+      threat.stunS = spec.stunDurationS;
+      threat.isScooter = obs.type === 'scooter';
     }
   }
-
-  return { lane, timeToHitS, isLow };
+  return threat;
 }
 
-function compareThreats(a: LaneThreat, b: LaneThreat, currentLane: Lane): number {
-  if (a.timeToHitS !== b.timeToHitS) {
-    return b.timeToHitS - a.timeToHitS;
-  }
+function countIn(lanes: readonly Lane[], lane: Lane): number {
+  let n = 0;
+  for (const l of lanes) if (l === lane) n += 1;
+  return n;
+}
+
+/**
+ * GDD §7.9 rule 3 order: latest threat first; braking loses ties (it costs speed);
+ * then the centre lane, then staying put.
+ */
+function compareOptions(a: Option, b: Option, currentLane: Lane): number {
+  if (a.score !== b.score) return b.score - a.score;
+  if (a.brake !== b.brake) return a.brake ? 1 : -1;
   const centerDiff = Math.abs(a.lane - 1) - Math.abs(b.lane - 1);
-  if (centerDiff !== 0) {
-    return centerDiff;
-  }
+  if (centerDiff !== 0) return centerDiff;
   if (a.lane === currentLane) return -1;
   if (b.lane === currentLane) return 1;
   return a.lane - b.lane;
+}
+
+/** Rule 4: when every option gets hit, take the shortest stun, then the latest hit. */
+function compareHits(a: Option, b: Option): number {
+  if (a.stunS !== b.stunS) return a.stunS - b.stunS;
+  return b.timeToHitS - a.timeToHitS;
 }
 
 export function decideRunnerAction(
@@ -94,6 +123,7 @@ export function decideRunnerAction(
   clockS: number,
   tier: AiTierSpec,
   rngState: number,
+  recentPlacementLanes: readonly Lane[] = [],
 ): AiDecision {
   if (
     runner.stunRemainingS > 0 ||
@@ -106,50 +136,57 @@ export function decideRunnerAction(
     return { kind: 'stay', rngState };
   }
 
-  const currentThreat = getLaneThreat(
-    obstacles,
-    runner.lane,
-    runnerDistanceM,
-    runner.speedMps,
-    clockS,
-    tier,
-  );
-  if (currentThreat.timeToHitS === Infinity) {
+  const speed = runner.speedMps;
+  const look = (lane: Lane, brake: boolean): LaneThreat =>
+    getLaneThreat(obstacles, lane, runnerDistanceM, speed, clockS, tier, brake);
+
+  const current = look(runner.lane, false);
+  if (current.timeToHitS === Infinity) {
     return { kind: 'stay', rngState };
   }
 
-  const candidateLanes: Lane[] = [runner.lane];
-  const canFinishLaneSwitch = currentThreat.timeToHitS >= TUNING.AI_SWITCH_DURATION_S;
-  if (runner.switchCooldownS <= 0 && canFinishLaneSwitch) {
-    if (runner.lane > 0) candidateLanes.push((runner.lane - 1) as Lane);
-    if (runner.lane < 2) candidateLanes.push((runner.lane + 1) as Lane);
-  }
+  // Tier 5 treats lanes the player keeps tapping as less safe than they look.
+  const horizonS = tier.lookaheadM / Math.max(0.1, speed);
+  const makeOption = (lane: Lane, brake: boolean, threat: LaneThreat): Option => {
+    const score = tier.patternMemory
+      ? Math.min(threat.timeToHitS, horizonS) -
+        countIn(recentPlacementLanes, lane) * TUNING.AI_PATTERN_PENALTY_S
+      : threat.timeToHitS;
+    return { ...threat, lane, brake, score };
+  };
 
-  const ranked = candidateLanes
-    .map((lane) => getLaneThreat(obstacles, lane, runnerDistanceM, runner.speedMps, clockS, tier))
-    .filter(
-      (threat) => threat.lane === runner.lane || threat.timeToHitS > TUNING.AI_SWITCH_DURATION_S,
-    )
-    .sort((a, b) => compareThreats(a, b, runner.lane));
-
-  const best = ranked[0];
-  if (!best) {
-    return { kind: 'stay', rngState };
-  }
-
-  let nextRng = rngState;
-
-  // If every reachable lane is threatened, try jumping over a low threat if ready.
-  if (best.timeToHitS < Infinity && currentThreat.isLow && runner.jumpCooldownS <= 0) {
-    const jumpRoll = nextRandom(nextRng);
-    nextRng = jumpRoll.nextState;
-    if (jumpRoll.value < tier.jumpRate) {
-      return { kind: 'jump', rngState: nextRng };
+  const options: Option[] = [makeOption(runner.lane, false, current)];
+  if (runner.switchCooldownS <= 0 && current.timeToHitS >= TUNING.AI_SWITCH_DURATION_S) {
+    for (const lane of [runner.lane - 1, runner.lane + 1]) {
+      if (lane < 0 || lane > 2) continue;
+      const threat = look(lane as Lane, false);
+      // Rule 3: only lanes he can finish switching into before their own threat.
+      if (threat.timeToHitS > TUNING.AI_SWITCH_DURATION_S) {
+        options.push(makeOption(lane as Lane, false, threat));
+      }
     }
   }
+  if (current.isScooter && runner.brakeRemainingS <= 0) {
+    options.push(makeOption(runner.lane, true, look(runner.lane, true)));
+  }
 
-  let chosen = best;
-  const secondBest = ranked[1];
+  options.sort((a, b) => compareOptions(a, b, runner.lane));
+  let nextRng = rngState;
+
+  const allThreatened = options.every((o) => o.timeToHitS < Infinity);
+  if (allThreatened) {
+    if (current.isLow && runner.jumpCooldownS <= 0) {
+      const jumpRoll = nextRandom(nextRng);
+      nextRng = jumpRoll.nextState;
+      if (jumpRoll.value < tier.jumpRate) {
+        return { kind: 'jump', rngState: nextRng };
+      }
+    }
+    options.sort(compareHits);
+  }
+
+  let chosen = options[0];
+  const secondBest = options[1];
   if (secondBest) {
     const mistakeRoll = nextRandom(nextRng);
     nextRng = mistakeRoll.nextState;
@@ -158,9 +195,10 @@ export function decideRunnerAction(
     }
   }
 
-  if (chosen.lane !== runner.lane && runner.switchCooldownS <= 0) {
+  if (!chosen) return { kind: 'stay', rngState: nextRng };
+  if (chosen.brake) return { kind: 'brake', rngState: nextRng };
+  if (chosen.lane !== runner.lane) {
     return { kind: 'switch', targetLane: chosen.lane, rngState: nextRng };
   }
-
   return { kind: 'stay', rngState: nextRng };
 }

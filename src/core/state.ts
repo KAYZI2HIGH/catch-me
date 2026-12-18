@@ -58,6 +58,8 @@ export interface RunnerState {
   slipRemainingS: number;
   /** Dog spook: no control while > 0 (GDD §7.8). */
   spookRemainingS: number;
+  /** Scooter brake: speed ×0.5 while > 0 (GDD §7.9). */
+  brakeRemainingS: number;
   jumpRemainingS: number;
   jumpCooldownS: number;
   switchTargetLane: Lane | null;
@@ -94,6 +96,8 @@ export interface SimState {
   loot: LootEntity[];
   cooldowns: Record<ObstacleType, number>;
   unlockedObstacles: ObstacleType[];
+  /** Last tapped lanes, newest last, for tier 5 pattern memory (GDD §7.9 rule 6). */
+  recentPlacementLanes: Lane[];
   runner: RunnerState;
   trapStumbles: number;
   stumblesByType: Record<ObstacleType, number>;
@@ -178,6 +182,7 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
     loot: [],
     cooldowns: createZeroStumbles(),
     unlockedObstacles: unlocked,
+    recentPlacementLanes: [],
     runner: {
       lane: 1,
       speedMps: TUNING.RUNNER_BASE_SPEED_MPS,
@@ -186,6 +191,7 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
       immunityRemainingS: 0,
       slipRemainingS: 0,
       spookRemainingS: 0,
+      brakeRemainingS: 0,
       jumpRemainingS: 0,
       jumpCooldownS: 0,
       switchTargetLane: null,
@@ -201,6 +207,6 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
     adReviveUsed: false,
     keyRevivesUsed: 0,
     tutorialActive: options.tutorialActive ?? false,
-    aiTierCap: options.aiTierCap ?? 2,
+    aiTierCap: options.aiTierCap ?? 5,
   };
 }
