@@ -1,14 +1,21 @@
 import { decideRunnerAction, updatePerception } from './ai/runnerAi';
 import { stepBustHold } from './bust';
 import { getAiTier, getRunnerSpeed } from './heat';
-import { applyHit, findCollision, isLaneClearNear } from './collision';
-import { collectPassedLoot, getBustCoins, getStumbleCoins } from './loot';
+import { resolveContacts } from './contacts';
+import { collectPassedLoot, getBustCoins } from './loot';
 import { OBSTACLE_BEHAVIOURS } from './obstacles';
-import { chooseSpookLane, findSpookingDog } from './obstacles/dog';
 import { applyPlacements, tickCooldowns } from './placement';
 import { applyRevive } from './revive';
 import { advanceRunnerTimers, computeEffectiveRunnerSpeed } from './runner';
-import { computeScore } from './scoring';
+import {
+  activateHeldPowerUp,
+  chaosRegenPerS,
+  chaserSpeedMps,
+  effectiveMultiplier,
+  rollPowerUp,
+  tickActivePowerUp,
+} from './powerups';
+import { distancePoints } from './scoring';
 import {
   type Command,
   type ObstacleEntity,
@@ -44,7 +51,7 @@ export function step(
   }
 
   let rngState = state.rngState;
-  let chaos = Math.min(state.chaosMax, state.chaos + TUNING.CHAOS_REGEN_PER_S * dt);
+  let chaos = Math.min(state.chaosMax, state.chaos + chaosRegenPerS(state, clockS) * dt);
   let nextEntityId = state.nextEntityId;
   const cooldowns = tickCooldowns(state.cooldowns, dt);
   let obstacles: ObstacleEntity[] = [];
@@ -72,6 +79,17 @@ export function step(
       status = 'running';
     }
   }
+
+  let power = {
+    heldPowerUp: state.heldPowerUp,
+    ...tickActivePowerUp(state.activePowerUp, state.activePowerUpRemainingS, dt, events),
+    powerUpsUsed: state.powerUpsUsed,
+    chaos,
+  };
+  if (status === 'running' && commands.some((c) => c.kind === 'usePowerUp')) {
+    power = activateHeldPowerUp(power, state.chaosMax, events);
+  }
+  chaos = power.chaos;
 
   const recentLanes = [...state.recentPlacementLanes];
   const placed = applyPlacements(
@@ -103,6 +121,7 @@ export function step(
         recentLanes,
       );
       rngState = decision.rngState;
+      runner = { ...runner, intentLane: decision.intentLane };
       if (decision.kind === 'switch') {
         runner = {
           ...runner,
@@ -127,67 +146,51 @@ export function step(
   const distanceM = prevDistanceM + effectiveSpeed * dt;
   runner = { ...runner, speedMps: effectiveSpeed };
 
-  const loot = [...state.loot];
-  const stumblesByType = { ...state.stumblesByType };
+  let loot = [...state.loot];
+  let stumblesByType = { ...state.stumblesByType };
   let trapStumbles = state.trapStumbles;
+  let lastCrateAtS = state.lastCrateAtS;
 
   if (status === 'running') {
-    const hit = findCollision(
-      obstacles,
-      runner,
+    const contacts = resolveContacts(
+      {
+        obstacles,
+        loot,
+        runner,
+        stumblesByType,
+        trapStumbles,
+        nextEntityId,
+        rngState,
+        lastCrateAtS,
+      },
       prevDistanceM,
       distanceM,
       dt,
       clockS,
+      state.heat,
       tier.lookaheadM,
+      events,
     );
-    if (hit) {
-      // A hit obstacle is spent; an oil slick dries (DECISIONS 2026-12-18).
-      obstacles = obstacles.filter((o) => o.id !== hit.obs.id);
-      runner = applyHit(runner, hit.obs);
-      stumblesByType[hit.obs.type] += 1;
-      if (hit.trap) {
-        trapStumbles += 1;
-      }
-      const dropCoins = getStumbleCoins(state.heat);
-      loot.push({ id: nextEntityId, lane: runner.lane, distanceM, coins: dropCoins });
-      nextEntityId += 1;
-      events.push({ kind: 'stumble', type: hit.obs.type, trap: hit.trap });
-      events.push({ kind: 'lootDropped', coins: dropCoins });
-    }
-
-    // A spook is a forced shift, so it ignores the lane-change cooldown and slip lock,
-    // but a switch already under way cannot be interrupted (GDD §7.9).
-    const spooker =
-      runner.switchRemainingS > 0 || runner.stunRemainingS > 0
-        ? null
-        : findSpookingDog(obstacles, runner, distanceM);
-    if (spooker) {
-      const spook = chooseSpookLane(
-        spooker,
-        runner,
-        (lane) => isLaneClearNear(obstacles, lane, distanceM),
-        rngState,
-      );
-      rngState = spook.rngState;
-      obstacles = obstacles.filter((o) => o.id !== spooker.id);
-      runner = {
-        ...runner,
-        spookRemainingS: TUNING.DOG_NO_CONTROL_S,
-        switchTargetLane: spook.lane,
-        switchRemainingS: spook.lane === null ? 0 : TUNING.AI_SWITCH_DURATION_S,
-      };
-      events.push({ kind: 'spooked' });
-    }
+    ({
+      obstacles,
+      loot,
+      runner,
+      stumblesByType,
+      trapStumbles,
+      nextEntityId,
+      rngState,
+      lastCrateAtS,
+    } = contacts);
   }
 
   let gapM = state.gapM;
   let bustHoldRemainingS = 0;
   let coins = state.coins;
   let remainingLoot = loot;
+  let heldPowerUp = power.heldPowerUp;
 
   if (status === 'running') {
-    gapM += (effectiveSpeed - TUNING.CHASER_SPEED_MPS) * dt;
+    gapM += (effectiveSpeed - chaserSpeedMps(power)) * dt;
     if (state.tutorialActive && clockS < TUNING.TUTORIAL_ESCAPE_UNLOCK_S) {
       gapM = Math.min(gapM, TUNING.TUTORIAL_GAP_CLAMP_M);
     }
@@ -196,6 +199,18 @@ export function step(
     const collected = collectPassedLoot(remainingLoot, chaserDistanceM, distanceM);
     remainingLoot = collected.remainingLoot;
     coins += collected.collectedCoins;
+    // GDD §7.10: a crate gives a random power-up into the hold slot, or 25 coins if full.
+    for (let i = 0; i < collected.collectedCrates; i++) {
+      const roll = rollPowerUp(rngState);
+      rngState = roll.rngState;
+      if (heldPowerUp === null) {
+        heldPowerUp = roll.type;
+        events.push({ kind: 'crateCollected', powerUp: roll.type, coins: 0 });
+      } else {
+        coins += TUNING.CRATE_FULL_SLOT_COINS;
+        events.push({ kind: 'crateCollected', powerUp: null, coins: TUNING.CRATE_FULL_SLOT_COINS });
+      }
+    }
 
     if (gapM <= 0) {
       gapM = 0;
@@ -211,7 +226,9 @@ export function step(
     }
   }
 
-  const score = computeScore(distanceM, state.multiplier, coins, state.busts);
+  const scorePoints =
+    state.scorePoints +
+    distancePoints(prevDistanceM, distanceM, effectiveMultiplier({ ...state, ...power }));
 
   return {
     state: {
@@ -227,8 +244,14 @@ export function step(
       gapM,
       chaos,
       coins,
-      score,
+      score: scorePoints + coins,
+      scorePoints,
+      heldPowerUp,
+      activePowerUp: power.activePowerUp,
+      activePowerUpRemainingS: power.activePowerUpRemainingS,
+      powerUpsUsed: power.powerUpsUsed,
       nextEntityId,
+      lastCrateAtS,
       obstacles,
       recentPlacementLanes: recentLanes,
       loot: remainingLoot,

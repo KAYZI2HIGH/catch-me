@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState, type Command, type ObstacleType } from '../../src/core/state';
+import {
+  createInitialState,
+  type Command,
+  type ObstacleType,
+  type SimState,
+} from '../../src/core/state';
 import { hashSimState, step } from '../../src/core/sim';
 import { TUNING } from '../../src/core/tuning';
 
@@ -13,12 +18,19 @@ function buildCommandSchedule(seed: number): Map<number, Command[]> {
     const tick = 70 + i * 35;
     const lane = lanes[(seed + i) % 3] ?? 1;
     const type = TYPES[i % TYPES.length] ?? 'barrier';
-    schedule.set(tick, [{ kind: 'place', type, lane }]);
+    const commands: Command[] = [{ kind: 'place', type, lane }];
+    // Tap the hold slot regularly so crate power-ups get activated too.
+    if (i % 4 === 3) commands.push({ kind: 'usePowerUp' });
+    schedule.set(tick, commands);
   }
   return schedule;
 }
 
 function runSimulation(seed: number, totalTicks: number): string {
+  return hashSimState(runToEnd(seed, totalTicks));
+}
+
+function runToEnd(seed: number, totalTicks: number): SimState {
   let state = createInitialState(seed, { unlockedObstacles: TYPES });
   const schedule = buildCommandSchedule(seed);
 
@@ -28,7 +40,7 @@ function runSimulation(seed: number, totalTicks: number): string {
     state = result.state;
   }
 
-  return hashSimState(state);
+  return state;
 }
 
 describe('Core simulation determinism', () => {
@@ -39,6 +51,21 @@ describe('Core simulation determinism', () => {
       const hashB = runSimulation(seed, 900);
       expect(hashA).toBe(hashB);
     }
+  });
+
+  it('exercises stumbles, crates and power-ups across those seeds', () => {
+    let stumbles = 0;
+    let powerUps = 0;
+    let crateSeeds = 0;
+    for (let run = 0; run < 100; run++) {
+      const end = runToEnd(1000 + run * 7919, 900);
+      stumbles += Object.values(end.stumblesByType).reduce((a, b) => a + b, 0);
+      powerUps += end.powerUpsUsed;
+      if (end.lastCrateAtS > -999) crateSeeds += 1;
+    }
+    expect(stumbles).toBeGreaterThan(0);
+    expect(crateSeeds).toBeGreaterThan(0);
+    expect(powerUps).toBeGreaterThan(0);
   });
 
   it('produces distinct state hashes for different seeds', () => {

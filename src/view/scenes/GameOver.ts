@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { nextShortRunStreak } from '../../core/assist';
 import type { RunSummary, SimState } from '../../core/state';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_STACK } from '../ui/theme';
@@ -130,8 +131,11 @@ export class GameOver extends Phaser.Scene {
   private finalizeRun(services: AppServices): void {
     services.recordRunCompleted();
     const save = services.getSave();
-    if (this.lastRun && !save.tutorialComplete) {
-      void services.updateSave({ ...save, tutorialComplete: true });
-    }
+    if (!this.lastRun) return;
+    void services.updateSave({
+      ...save,
+      tutorialComplete: true,
+      consecutiveShortRuns: nextShortRunStreak(save.consecutiveShortRuns, this.lastRun.durationS),
+    });
   }
 }

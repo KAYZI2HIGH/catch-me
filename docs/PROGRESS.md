@@ -5,6 +5,7 @@
 - Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Owner approved batch A art in game (2026-12-18).
 
 ## Done
+- Phase 4 step 5: crates (12% per stumble, 20 s apart, collected by the Chaser → hold slot or 25 coins), hold slot activation (`usePowerUp`), Double Score (incremental scoring), Chaos Surge, Sprint, Radar intent lane (`runner.intentLane`), hidden assist (`src/core/assist.ts`, wired through Game and Game Over). Determinism test now taps power-ups and asserts crates and power-ups occur. Choices logged in DECISIONS 2026-12-18 (pending owner review).
 - Phase 4 step 4: AI reaches tier 5 by default (cap 2 → 5); scooter brake (×0.5 for 0.5 s) chosen when it lets the scooter pass; rule 4 takes the lowest-stun hit; tier 5 remembers the last 3 tapped lanes (`recentPlacementLanes`) and penalises them 0.15 s each. Slip and spook lockouts were done in step 3. Choices logged in DECISIONS 2026-12-18 (pending owner review). Tests in `tests/unit/aiTiers.test.ts`.
 - Phase 4 step 3: all six obstacles in core (`src/core/obstacles/`, one behaviour per file behind `ObstacleBehaviour`; collisions and hits in `src/core/collision.ts`). Oil slips (×0.6, actions locked, counts as a stumble, dries); van covers the tapped lane plus the neighbour toward the Runner and drives at 4 m/s; dog moves sideways at the drop point and spooks within 2 m (forced shift away, 0.3 s no control, no stumble, dog leaves); scooter telegraphs 0.6 s, then crosses at the drop point in 1.2 s; barrel rolls at 5 m/s. Jumping clears low obstacles only. AI threat timing uses closing speed and per-type hitboxes. Owner rules logged in DECISIONS 2026-12-18. The view still offers only the barrier (step 8 adds the rest).
 - Design import task B: batch A art (Pip run x4, lean, jump, stumble; barrier; Downtown tile) extracted from the design canvas into `assets/svg/`, loaded as SVG textures in Boot (`src/view/assets.ts`), rendered by `ThiefView` (speed-scaled 8-12 fps run, lean flipped for left, 1.15 jump peak) with pose logic in `src/view/thiefPose.ts`; road is a scrolling TileSprite; barriers use the art. Name map in `assets/design-handoff-map.json`; manifest sizes and anchors follow the handoff; `docs/STYLE.md` drafted; review captures in `docs/reports/batch-A/`.
@@ -33,7 +34,7 @@
 2. Split `src/core/sim.ts` (396 lines) into one file per obstacle under `src/core/obstacles/` before adding more; determinism hash must not change.
 3. ~~Core: oil, van, dog, scooter, barrel (GDD §7.8), each with unit tests.~~ Done.
 4. ~~Core: AI tiers 3–5, scooter brake, slip/spook lockouts, tier 5 pattern memory (§7.9).~~ Done.
-5. Core: crates, hold slot and the four power-ups (§7.10–7.11), hidden assist (§7.13); determinism test covers loot, crate and power-up rolls.
+5. ~~Core: crates, hold slot and the four power-ups (§7.10–7.11), hidden assist (§7.13); determinism test covers loot, crate and power-up rolls.~~ Done.
 6. Headless harness `npm run sim` with NullBot, RandomBot, NoviceBot, TrapperBot (§16); reports in `docs/reports/`.
 7. Tune `tuning.ts` to the §16 targets, each change logged in `DECISIONS.md`.
 8. View: tray selection for all six obstacles (placeholder boxes until batch C), power-up slot, radar arrow, dog bark tell at 3 m.

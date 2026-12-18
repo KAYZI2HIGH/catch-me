@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { step, toRunSummary } from '../../core/sim';
+import { isHiddenAssistDue } from '../../core/assist';
 import { createInitialState, type Command, type SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
 import { ObjectPool } from '../objects/ObjectPool';
@@ -71,6 +72,7 @@ export class Game extends Phaser.Scene {
         multiplier: save.multiplier,
         unlockedObstacles: ['barrier'],
         tutorialActive: !save.tutorialComplete,
+        hiddenAssist: isHiddenAssistDue(save.consecutiveShortRuns),
       });
     this.resumeSimState = null;
 

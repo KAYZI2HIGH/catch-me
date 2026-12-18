@@ -14,7 +14,11 @@ export type SimEvent =
   | { kind: 'landed'; id: number; type: ObstacleType; lane: Lane }
   | { kind: 'stumble'; type: ObstacleType; trap: boolean }
   | { kind: 'lootDropped'; coins: number }
-  | { kind: 'crateCollected' }
+  | { kind: 'crateDropped' }
+  /** `powerUp` went to the hold slot; when the slot was full it became `coins` instead. */
+  | { kind: 'crateCollected'; powerUp: PowerUpType | null; coins: number }
+  | { kind: 'powerUpActivated'; type: PowerUpType }
+  | { kind: 'powerUpEnded'; type: PowerUpType }
   | { kind: 'busted'; heat: number }
   | { kind: 'spooked' }
   | { kind: 'telegraph'; type: 'scooter'; side: -1 | 1 }
@@ -47,6 +51,8 @@ export interface LootEntity {
   lane: Lane;
   distanceM: number;
   coins: number;
+  /** A crate holds a random power-up instead of coins (GDD §7.10). */
+  crate: boolean;
 }
 
 export interface RunnerState {
@@ -67,6 +73,8 @@ export interface RunnerState {
   switchCooldownS: number;
   lastLaneChangeAtS: number;
   reviveSlowRemainingS: number;
+  /** Lane his last decision aimed for; Radar shows it (GDD §7.11). */
+  intentLane: Lane;
 }
 
 export interface SimState {
@@ -87,11 +95,20 @@ export interface SimState {
   chaosMax: number;
   coins: number;
   score: number;
+  /**
+   * Distance and bust points so far. Accrued step by step so Double Score only doubles
+   * what is earned while it runs (GDD §8). Score = scorePoints + coins.
+   */
+  scorePoints: number;
   multiplier: number;
   heldPowerUp: PowerUpType | null;
   activePowerUp: PowerUpType | null;
   activePowerUpRemainingS: number;
   nextEntityId: number;
+  /** Clock time of the last crate drop; crates are at least 20 s apart. */
+  lastCrateAtS: number;
+  /** GDD §7.13: faster chaos regen early in this run. Never shown. */
+  hiddenAssist: boolean;
   obstacles: ObstacleEntity[];
   loot: LootEntity[];
   cooldowns: Record<ObstacleType, number>;
@@ -134,6 +151,7 @@ export interface RunOptions {
   chaosMax?: number;
   tutorialActive?: boolean;
   aiTierCap?: 1 | 2 | 3 | 4 | 5;
+  hiddenAssist?: boolean;
 }
 
 function createZeroStumbles(): Record<ObstacleType, number> {
@@ -173,11 +191,14 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
     chaosMax,
     coins: 0,
     score: 0,
+    scorePoints: 0,
     multiplier,
     heldPowerUp: null,
     activePowerUp: null,
     activePowerUpRemainingS: 0,
     nextEntityId: 1,
+    lastCrateAtS: -999,
+    hiddenAssist: options.hiddenAssist ?? false,
     obstacles: [],
     loot: [],
     cooldowns: createZeroStumbles(),
@@ -199,6 +220,7 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
       switchCooldownS: 0,
       lastLaneChangeAtS: -999,
       reviveSlowRemainingS: 0,
+      intentLane: 1,
     },
     trapStumbles: 0,
     stumblesByType: createZeroStumbles(),

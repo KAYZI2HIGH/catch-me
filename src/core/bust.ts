@@ -1,5 +1,6 @@
 import { getRunnerSpeed } from './heat';
-import { computeScore } from './scoring';
+import { effectiveMultiplier } from './powerups';
+import { bustPoints } from './scoring';
 import type { SimEvent, SimState } from './state';
 import { TUNING } from './tuning';
 
@@ -17,6 +18,7 @@ export function stepBustHold(
 
   const nextHeat = state.heat + 1;
   const nextBusts = state.busts + 1;
+  const scorePoints = state.scorePoints + bustPoints(effectiveMultiplier(state));
   events.push({ kind: 'busted', heat: nextHeat });
   return {
     ...state,
@@ -30,10 +32,12 @@ export function stepBustHold(
     gapM: TUNING.POST_BUST_GAP_M,
     chaos: Math.min(state.chaosMax, state.chaos + TUNING.BUST_CHAOS_BONUS),
     obstacles: [],
-    score: computeScore(state.distanceM, state.multiplier, state.coins, nextBusts),
+    scorePoints,
+    score: scorePoints + state.coins,
     runner: {
       ...state.runner,
       lane: 1,
+      intentLane: 1,
       speedMps: getRunnerSpeed(nextHeat, clockS),
       stunRemainingS: 0,
       rampRemainingS: 0,

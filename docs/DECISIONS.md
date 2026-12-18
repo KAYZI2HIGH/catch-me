@@ -94,3 +94,15 @@ Decision:
 4. The AI tier cap default rises from 2 (vertical slice) to 5, so heat 12+ reaches tier 5.
 Impact: `src/core/ai/runnerAi.ts`, `src/core/sim.ts`, `src/core/placement.ts`, `src/core/tuning.ts`. Tuning is revisited in step 7 against GDD §16.
 Approved by: pending owner review
+
+## 2026-12-18 — Crates, Power-ups and Hidden Assist Details (GDD §7.10, §7.11, §7.13, §8)
+Context: Phase 4 step 5. Agent choices where the GDD is silent, for owner review.
+Decision:
+1. A crate drops on the road where the stumble happened and is collected by the Chaser like coins. The 20 s minimum counts from the last crate drop.
+2. Tapping the hold slot while another power-up is running does nothing (they do not stack); the held one stays. Taps during the countdown are ignored too.
+3. Chaos Surge refills chaos to the current maximum (100 without upgrades).
+4. Score is accrued step by step (distance points × M at that moment, bust points × M at the bust), so Double Score doubles only what is earned while it runs. Without Double Score this equals the §8 formula exactly.
+5. Radar's lane is the lane the Runner's latest decision aims for (`runner.intentLane`); the arrow itself is view work in step 8.
+6. The short-run streak for the hidden assist is updated when the player leaves Game Over (after any revive). Power-up duration upgrades and Safety Net arrive with the Phase 5 meta work.
+Impact: `src/core/powerups.ts`, `src/core/contacts.ts`, `src/core/assist.ts`, `src/core/loot.ts`, `src/core/scoring.ts`, `src/core/sim.ts`, `src/view/scenes/Game.ts`, `src/view/scenes/GameOver.ts`.
+Approved by: pending owner review

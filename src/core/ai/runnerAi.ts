@@ -18,11 +18,12 @@ interface Option extends LaneThreat {
   score: number;
 }
 
+/** `intentLane` is the lane he is aiming for; Radar shows it (GDD §7.11). */
 export type AiDecision =
-  | { kind: 'stay'; rngState: number }
-  | { kind: 'switch'; targetLane: Lane; rngState: number }
-  | { kind: 'jump'; rngState: number }
-  | { kind: 'brake'; rngState: number };
+  | { kind: 'stay'; rngState: number; intentLane: Lane }
+  | { kind: 'switch'; targetLane: Lane; rngState: number; intentLane: Lane }
+  | { kind: 'jump'; rngState: number; intentLane: Lane }
+  | { kind: 'brake'; rngState: number; intentLane: Lane };
 
 export function updatePerception(
   obstacles: readonly ObstacleEntity[],
@@ -133,7 +134,7 @@ export function decideRunnerAction(
     runner.slipRemainingS > 0 ||
     runner.spookRemainingS > 0
   ) {
-    return { kind: 'stay', rngState };
+    return { kind: 'stay', rngState, intentLane: runner.switchTargetLane ?? runner.lane };
   }
 
   const speed = runner.speedMps;
@@ -142,7 +143,7 @@ export function decideRunnerAction(
 
   const current = look(runner.lane, false);
   if (current.timeToHitS === Infinity) {
-    return { kind: 'stay', rngState };
+    return { kind: 'stay', rngState, intentLane: runner.lane };
   }
 
   // Tier 5 treats lanes the player keeps tapping as less safe than they look.
@@ -179,7 +180,7 @@ export function decideRunnerAction(
       const jumpRoll = nextRandom(nextRng);
       nextRng = jumpRoll.nextState;
       if (jumpRoll.value < tier.jumpRate) {
-        return { kind: 'jump', rngState: nextRng };
+        return { kind: 'jump', rngState: nextRng, intentLane: runner.lane };
       }
     }
     options.sort(compareHits);
@@ -195,10 +196,10 @@ export function decideRunnerAction(
     }
   }
 
-  if (!chosen) return { kind: 'stay', rngState: nextRng };
-  if (chosen.brake) return { kind: 'brake', rngState: nextRng };
+  if (!chosen) return { kind: 'stay', rngState: nextRng, intentLane: runner.lane };
+  if (chosen.brake) return { kind: 'brake', rngState: nextRng, intentLane: runner.lane };
   if (chosen.lane !== runner.lane) {
-    return { kind: 'switch', targetLane: chosen.lane, rngState: nextRng };
+    return { kind: 'switch', targetLane: chosen.lane, rngState: nextRng, intentLane: chosen.lane };
   }
-  return { kind: 'stay', rngState: nextRng };
+  return { kind: 'stay', rngState: nextRng, intentLane: runner.lane };
 }
