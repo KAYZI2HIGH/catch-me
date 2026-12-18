@@ -125,10 +125,9 @@ Formulas: `speed = min(8 + 0.4 × heat, 12)`, `tier = min(5, 1 + floor(heat / 3)
 ### 7.5 Placing obstacles
 
 - Player selects an obstacle in the bottom tray (default: last used), then **taps the road**.
-- Tap x chooses the lane. Tap y chooses the distance ahead of the Runner, clamped to the **drop zone: 4 m to 13 m** ahead (screen y 480 up to 120). The zone is highlighted when placement is possible.
-- Taps outside the zone clamp to the nearest valid point. Taps on HUD do nothing.
+- Tap x chooses the lane. Every obstacle deploys at a fixed point **13 m ahead** of the Runner (screen y = 120); tap y does not change the deployment distance. A horizontal marker shows the deployment point. Taps on HUD do nothing.
 - Obstacles land after a **0.30 s drop animation**. They are not collidable until landed, and the Runner cannot perceive them until landed.
-- **Chaos meter** is the placement budget: max 100, regenerates 20/s. Each obstacle has a cost and cooldown (7.8). If chaos is too low, the tray button shakes with a buzz sound and nothing is placed.
+- **Chaos meter** is the placement budget: max 100, regenerates 20/s. Each obstacle has a listed cost and cooldown (7.8). A placement is allowed whenever chaos is above zero and consumes up to the obstacle's listed cost; an empty meter prevents placement. The tray button shakes with a buzz sound when placement is rejected.
 
 ### 7.6 Stumbles
 
@@ -518,7 +517,7 @@ The headless harness (`npm run sim`) runs **≥ 2,000 runs per bot** with fixed 
 **Bots**
 - **NullBot:** never places. Run must end at 36 s ± 1 s.
 - **RandomBot:** random affordable obstacle at a random valid point whenever possible.
-- **NoviceBot:** places the cheapest unlocked obstacle in the Runner's current lane 8–12 m ahead.
+- **NoviceBot:** places the cheapest unlocked obstacle in the Runner's current lane at the fixed 13 m deployment point.
 - **TrapperBot:** scripted skilled-human proxy. Blocks two lanes, waits for the commitment, then closes the third. Uses oil and dog to disable dodges.
 
 **Run-length and heat targets**
@@ -570,7 +569,7 @@ If a target fails, the agent tunes `tuning.ts` values (reaction, mistake rate, c
 | Too many meta systems for a first game | Strict v1.0/v1.1/v1.2 tiers, cut order above |
 | Endless runs lower ad frequency per minute | Rewarded revive, 6-minute session target, tune interstitial gap after real data |
 | Players never reach late heat | Per-bust targets in section 16 keep the ramp gentle |
-| Mobile tap precision | Large drop zone, clamped invalid taps, 80 px touch targets |
+| Mobile tap precision | Fixed deployment point, clear lane markers, 80 px touch targets |
 | Art inconsistency from AI generation | One style spec, SVG authoring, reviewer checks |
 | Portal differences in Bridge features | Capability flags, no-op fallbacks, QA Tool run |
 | Bundle bloat | CI size check, atlas packing, audio ≤ 1 MB per track |

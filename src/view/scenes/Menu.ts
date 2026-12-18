@@ -24,6 +24,7 @@ export class Menu extends Phaser.Scene {
     const { width, height } = this.scale;
     const save = services.getSave();
 
+    this.game.canvas.setAttribute('aria-label', 'Catch Me: Menu');
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
 
     this.add

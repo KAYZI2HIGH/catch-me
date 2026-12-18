@@ -27,6 +27,7 @@ export class Results extends Phaser.Scene {
     const { width, height } = this.scale;
     const summary = this.lastRun;
 
+    this.game.canvas.setAttribute('aria-label', 'Catch Me: Results');
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
     this.add
       .text(width / 2, 130, 'RESULTS', {

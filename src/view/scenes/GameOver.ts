@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { RunSummary } from '../../core/state';
+import type { RunSummary, SimState } from '../../core/state';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
@@ -7,6 +7,9 @@ import { createTextButton } from '../ui/button';
 export class GameOver extends Phaser.Scene {
   private services: AppServices | null = null;
   private lastRun: RunSummary | null = null;
+  private simState: SimState | null = null;
+  /** True while an ad is on screen; all buttons ignore taps (AGENTS.md §9.1). */
+  private adShowing = false;
 
   constructor() {
     super(SCENE_KEYS.GAME_OVER);
@@ -15,6 +18,8 @@ export class GameOver extends Phaser.Scene {
   init(data?: ScenePayload): void {
     this.services = data?.services ?? null;
     this.lastRun = data?.lastRun ?? null;
+    this.simState = data?.simState ?? null;
+    this.adShowing = false;
   }
 
   create(): void {
@@ -26,7 +31,11 @@ export class GameOver extends Phaser.Scene {
 
     const { width, height } = this.scale;
     const summary = this.lastRun;
-    const hasRewarded = services.adapter.capabilities.rewardedAds;
+    const simState = this.simState;
+    const canAdRevive =
+      services.adapter.capabilities.rewardedAds && simState !== null && !simState.adReviveUsed;
+
+    this.game.canvas.setAttribute('aria-label', 'Catch Me: Game Over');
 
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
     this.add
@@ -55,28 +64,74 @@ export class GameOver extends Phaser.Scene {
       .setOrigin(0.5);
 
     let y = 390;
-    if (hasRewarded) {
-      createTextButton(this, width / 2, y, 280, 64, 'REVIVE (AD)', PALETTE.RUNNER_TEAL, () => {
-        void services.adapter.showRewarded('revive').then((result) => {
-          if (result === 'completed') {
-            this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
-          }
-        });
-      });
+    if (canAdRevive) {
+      const reviveBtn = createTextButton(
+        this,
+        width / 2,
+        y,
+        280,
+        64,
+        'REVIVE (AD)',
+        PALETTE.RUNNER_TEAL,
+        () => {
+          if (this.adShowing) return;
+          this.adShowing = true;
+          void services.adapter.showRewarded('revive').then((result) => {
+            this.adShowing = false;
+            if (!this.scene.isActive()) return;
+            if (result === 'completed') {
+              this.scene.start(SCENE_KEYS.GAME, { services, resumeSimState: simState });
+            } else if (result === 'unavailable') {
+              reviveBtn.setVisible(false);
+            }
+          });
+        },
+      );
       y += 84;
     }
 
     createTextButton(this, width / 2, y, 280, 64, 'CONTINUE', PALETTE.LANE_MARK, () => {
-      this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
+      if (this.adShowing) return;
+      const showAd =
+        summary !== null && services.canShowInterstitial(summary.durationS, Date.now());
+      this.finalizeRun(services);
+      if (!showAd) {
+        this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
+        return;
+      }
+      this.adShowing = true;
+      services.recordInterstitialShown(Date.now());
+      // Every AdResult continues to Results; the game never waits on a failed ad.
+      void services.adapter.showInterstitial().then(() => {
+        this.adShowing = false;
+        if (this.scene.isActive()) {
+          this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
+        }
+      });
     });
 
     createTextButton(this, width / 2, y + 90, 280, 60, 'RUN AGAIN', PALETTE.UI_CARD, () => {
+      if (this.adShowing) return;
+      this.finalizeRun(services);
       this.scene.start(SCENE_KEYS.GAME, { services });
     });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.services = null;
       this.lastRun = null;
+      this.simState = null;
     });
+  }
+
+  /**
+   * A run is only over once the player leaves Game Over (a revive continues it), so session
+   * run counting and the tutorial flag are updated here rather than when the scene opens.
+   */
+  private finalizeRun(services: AppServices): void {
+    services.recordRunCompleted();
+    const save = services.getSave();
+    if (this.lastRun && !save.tutorialComplete) {
+      void services.updateSave({ ...save, tutorialComplete: true });
+    }
   }
 }

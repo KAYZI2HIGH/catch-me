@@ -2,18 +2,42 @@ import Phaser from 'phaser';
 import { step, toRunSummary } from '../../core/sim';
 import { createInitialState, type Command, type SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
+import { ObjectPool } from '../objects/ObjectPool';
 import { DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
+import { createPlacementCommand } from '../placement';
 import type { AppServices, ScenePayload } from '../services';
-import { createTextButton } from '../ui/button';
+import { GameHud } from '../ui/GameHud';
 
 export class Game extends Phaser.Scene {
+  private static readonly BARRIER_POOL_SIZE = 32;
+
   private services: AppServices | null = null;
+  private resumeSimState: SimState | null = null;
   private simState: SimState | null = null;
   private pendingCommands: Command[] = [];
   private accumulatorS = 0;
-  private scoreText: Phaser.GameObjects.Text | null = null;
-  private statusText: Phaser.GameObjects.Text | null = null;
+  private gameHud: GameHud | null = null;
   private runnerBox: Phaser.GameObjects.Rectangle | null = null;
+  private runnerStumbling = false;
+  private barrierPool: ObjectPool<Phaser.GameObjects.Rectangle> | null = null;
+  private readonly resetBarrierView = (barrier: Phaser.GameObjects.Rectangle): void => {
+    barrier.setVisible(false).setAlpha(1).setScale(1);
+  };
+  private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
+    if (
+      !this.simState ||
+      this.simState.status !== 'running' ||
+      !this.services ||
+      this.services.isPlatformPaused()
+    ) {
+      return;
+    }
+
+    const command = createPlacementCommand(pointer.x, pointer.y, this.simState.runner.lane);
+    if (command) {
+      this.pendingCommands.push(command);
+    }
+  };
 
   constructor() {
     super(SCENE_KEYS.GAME);
@@ -21,8 +45,13 @@ export class Game extends Phaser.Scene {
 
   init(data?: ScenePayload): void {
     this.services = data?.services ?? null;
+    this.resumeSimState = data?.resumeSimState ?? null;
     this.pendingCommands = [];
     this.accumulatorS = 0;
+    this.barrierPool = null;
+    this.gameHud = null;
+    this.runnerBox = null;
+    this.runnerStumbling = false;
   }
 
   create(): void {
@@ -34,14 +63,18 @@ export class Game extends Phaser.Scene {
 
     const { width, height } = this.scale;
     const save = services.getSave();
-    this.simState = createInitialState(1 + save.lifetimeBusts, {
-      multiplier: save.multiplier,
-      unlockedObstacles: save.seenObstacles,
-    });
+    this.simState =
+      this.resumeAfterAdRevive() ??
+      createInitialState(1 + save.lifetimeBusts, {
+        multiplier: save.multiplier,
+        unlockedObstacles: ['barrier'],
+        tutorialActive: !save.tutorialComplete,
+      });
+    this.resumeSimState = null;
 
+    this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
     this.add.rectangle(width / 2, height / 2, width, height, PALETTE.ROAD).setDepth(DEPTHS.ROAD);
 
-    // Lane dividers for the 3-lane 180 px road.
     this.add
       .rectangle(TUNING.LANE_WIDTH_PX, height / 2, 4, height, PALETTE.LANE_MARK)
       .setDepth(DEPTHS.ROAD + 1);
@@ -49,74 +82,49 @@ export class Game extends Phaser.Scene {
       .rectangle(TUNING.LANE_WIDTH_PX * 2, height / 2, 4, height, PALETTE.LANE_MARK)
       .setDepth(DEPTHS.ROAD + 1);
 
-    // Drop zone preview band (4m to 13m ahead -> y = 120 to 480).
-    const dropTop = TUNING.RUNNER_SCREEN_Y - TUNING.DROP_ZONE_MAX_M * TUNING.PIXELS_PER_METER;
-    const dropBottom = TUNING.RUNNER_SCREEN_Y - TUNING.DROP_ZONE_MIN_M * TUNING.PIXELS_PER_METER;
+    const deploymentPointY =
+      TUNING.RUNNER_SCREEN_Y - TUNING.OBSTACLE_DEPLOY_DISTANCE_M * TUNING.PIXELS_PER_METER;
     this.add
-      .rectangle(
-        width / 2,
-        (dropTop + dropBottom) / 2,
-        width - 16,
-        dropBottom - dropTop,
-        PALETTE.RUNNER_TEAL,
-        0.12,
-      )
+      .rectangle(width / 2, deploymentPointY, width - 16, 8, PALETTE.RUNNER_TEAL, 0.28)
       .setStrokeStyle(2, PALETTE.RUNNER_TEAL, 0.5)
       .setDepth(DEPTHS.DROP_ZONE);
+
+    this.barrierPool = new ObjectPool(
+      Game.BARRIER_POOL_SIZE,
+      () =>
+        this.add
+          .rectangle(0, 0, 120, 44, PALETTE.VAN_YELLOW)
+          .setStrokeStyle(3, PALETTE.UI_PANEL)
+          .setDepth(DEPTHS.OBSTACLES),
+      this.resetBarrierView,
+    );
 
     this.runnerBox = this.add
       .rectangle(width / 2, TUNING.RUNNER_SCREEN_Y, 48, 48, PALETTE.RUNNER_TEAL)
       .setStrokeStyle(4, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.CHARACTERS);
 
-    this.scoreText = this.add
-      .text(width / 2, 40, '0', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '32px',
-        fontStyle: 'bold',
-        color: PALETTE.UI_TEXT_HEX,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD);
-
-    this.statusText = this.add
-      .text(width / 2, 90, 'READY...', {
-        fontFamily: 'system-ui, -apple-system, sans-serif',
-        fontSize: '18px',
-        color: PALETTE.LANE_MARK_HEX,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD);
-
-    createTextButton(this, 70, 44, 112, 46, 'PAUSE', PALETTE.UI_CARD, () => {
+    this.gameHud = new GameHud(this, () => {
       this.scene.pause();
       this.scene.launch(SCENE_KEYS.PAUSE, { services });
     });
 
-    createTextButton(this, width - 90, 700, 150, 54, 'END RUN', PALETTE.CHASER_RED, () => {
-      const current = this.simState;
-      if (!current) return;
-      this.scene.start(SCENE_KEYS.GAME_OVER, {
-        services,
-        lastRun: toRunSummary(current),
-      });
-    });
-
-    // Bottom tray shell (y = 800..870).
-    this.add.rectangle(width / 2, 855, width, 160, PALETTE.UI_PANEL, 0.92).setDepth(DEPTHS.HUD - 1);
+    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.handlePointerDown);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.input.off(Phaser.Input.Events.POINTER_DOWN, this.handlePointerDown);
       this.services = null;
       this.simState = null;
       this.pendingCommands = [];
-      this.scoreText = null;
-      this.statusText = null;
+      this.gameHud = null;
       this.runnerBox = null;
+      this.barrierPool = null;
     });
   }
 
   update(_time: number, deltaMs: number): void {
-    if (!this.simState || !this.services || this.services.isPlatformPaused()) {
+    const gameHud = this.gameHud;
+    if (!this.simState || !this.services || !gameHud || this.services.isPlatformPaused()) {
       return;
     }
 
@@ -127,6 +135,12 @@ export class Game extends Phaser.Scene {
       const result = step(this.simState, this.pendingCommands, TUNING.SIM_DT);
       this.simState = result.state;
       this.pendingCommands = [];
+      for (const event of result.events) {
+        if (event.kind === 'placeRejected') {
+          gameHud.shakeReject();
+          break;
+        }
+      }
       this.accumulatorS -= TUNING.SIM_DT;
       steps += 1;
 
@@ -134,6 +148,7 @@ export class Game extends Phaser.Scene {
         this.scene.start(SCENE_KEYS.GAME_OVER, {
           services: this.services,
           lastRun: toRunSummary(this.simState),
+          simState: this.simState,
         });
         return;
       }
@@ -142,20 +157,78 @@ export class Game extends Phaser.Scene {
     this.renderSnapshot(this.simState);
   }
 
+  /** Core decides whether the revive is legal; an unchanged 'escaped' status means it was refused. */
+  private resumeAfterAdRevive(): SimState | null {
+    if (!this.resumeSimState) {
+      return null;
+    }
+    const revived = step(
+      this.resumeSimState,
+      [{ kind: 'revive', source: 'ad' }],
+      TUNING.SIM_DT,
+    ).state;
+    return revived.status === 'escaped' ? null : revived;
+  }
+
   private renderSnapshot(state: SimState): void {
-    if (this.scoreText) {
-      this.scoreText.setText(`${state.score}  (x${state.multiplier})`);
-    }
-    if (this.statusText) {
-      const label =
-        state.status === 'countdown'
-          ? `GO IN ${state.countdownRemainingS.toFixed(1)}s`
-          : `GAP ${state.gapM.toFixed(1)}m  |  HEAT ${state.heat}`;
-      this.statusText.setText(label);
-    }
+    this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state));
     if (this.runnerBox) {
       const laneCenterX = TUNING.LANE_WIDTH_PX * state.runner.lane + TUNING.LANE_WIDTH_PX / 2;
+      const isStumbling = state.runner.stunRemainingS > 0;
+      if (this.runnerStumbling !== isStumbling) {
+        this.runnerBox.setFillStyle(isStumbling ? PALETTE.CHASER_RED : PALETTE.RUNNER_TEAL);
+        this.runnerStumbling = isStumbling;
+      }
       this.runnerBox.setX(laneCenterX);
     }
+
+    const pool = this.barrierPool;
+    if (!pool) {
+      return;
+    }
+    pool.releaseAll(this.resetBarrierView);
+    for (const obstacle of state.obstacles) {
+      if (obstacle.type !== 'barrier') {
+        continue;
+      }
+      const barrier = pool.acquire();
+      if (!barrier) {
+        throw new Error('Barrier render pool exhausted');
+      }
+      const laneCenterX = TUNING.LANE_WIDTH_PX * obstacle.lane + TUNING.LANE_WIDTH_PX / 2;
+      const distanceAheadM = obstacle.distanceM - state.distanceM;
+      const dropProgress = obstacle.landed
+        ? 1
+        : 1 - obstacle.dropRemainingS / TUNING.DROP_ANIMATION_S;
+      const scale = Math.max(0.15, Math.min(1, dropProgress));
+
+      barrier
+        .setPosition(laneCenterX, TUNING.RUNNER_SCREEN_Y - distanceAheadM * TUNING.PIXELS_PER_METER)
+        .setScale(scale)
+        .setAlpha(obstacle.landed ? 1 : 0.55 + 0.45 * scale)
+        .setVisible(true);
+    }
+  }
+
+  private getTutorialPrompt(state: SimState): string {
+    if (!state.tutorialActive) {
+      return '';
+    }
+    if (state.status === 'bust_hold') {
+      return 'Bust! Keep it going.';
+    }
+    if (state.busts > 0) {
+      return '';
+    }
+    if (state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M) {
+      return 'Chef Bruno is closing in!';
+    }
+    if (state.clockS <= 5) {
+      return 'Tap the road to drop a barrier.';
+    }
+    if (state.clockS <= 15) {
+      return 'Block his lane!';
+    }
+    return '';
   }
 }

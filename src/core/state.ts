@@ -6,7 +6,7 @@ export type ObstacleType = 'barrier' | 'oil' | 'van' | 'dog' | 'scooter' | 'barr
 export type PowerUpType = 'double_score' | 'chaos_surge' | 'sprint' | 'radar';
 
 export type Command =
-  | { kind: 'place'; type: ObstacleType; lane: Lane; distanceM: number }
+  | { kind: 'place'; type: ObstacleType; lane: Lane }
   | { kind: 'usePowerUp' }
   | { kind: 'revive'; source: 'ad' | 'key' };
 
@@ -18,7 +18,7 @@ export type SimEvent =
   | { kind: 'busted'; heat: number }
   | { kind: 'safetyNetUsed' }
   | { kind: 'escaped' }
-  | { kind: 'placeRejected'; reason: 'chaos' | 'cooldown' | 'zone' | 'locked' };
+  | { kind: 'placeRejected'; reason: 'chaos' | 'cooldown' | 'locked' };
 
 export interface ObstacleEntity {
   id: number;
@@ -27,15 +27,30 @@ export interface ObstacleEntity {
   distanceM: number;
   dropRemainingS: number;
   landed: boolean;
+  firstSeenAtS: number | null;
+}
+
+export interface LootEntity {
+  id: number;
+  lane: Lane;
+  distanceM: number;
+  coins: number;
 }
 
 export interface RunnerState {
   lane: Lane;
   speedMps: number;
   stunRemainingS: number;
+  rampRemainingS: number;
   immunityRemainingS: number;
   slipRemainingS: number;
   jumpRemainingS: number;
+  jumpCooldownS: number;
+  switchTargetLane: Lane | null;
+  switchRemainingS: number;
+  switchCooldownS: number;
+  lastLaneChangeAtS: number;
+  reviveSlowRemainingS: number;
 }
 
 export interface SimState {
@@ -44,6 +59,8 @@ export interface SimState {
   tick: number;
   clockS: number;
   countdownRemainingS: number;
+  bustHoldRemainingS: number;
+  aiTickAccumulatorS: number;
   status: 'countdown' | 'running' | 'bust_hold' | 'escaped';
   distanceM: number;
   gapM: number;
@@ -60,6 +77,7 @@ export interface SimState {
   activePowerUpRemainingS: number;
   nextEntityId: number;
   obstacles: ObstacleEntity[];
+  loot: LootEntity[];
   cooldowns: Record<ObstacleType, number>;
   unlockedObstacles: ObstacleType[];
   runner: RunnerState;
@@ -67,6 +85,10 @@ export interface SimState {
   stumblesByType: Record<ObstacleType, number>;
   powerUpsUsed: number;
   usedSafetyNetOrRevive: boolean;
+  adReviveUsed: boolean;
+  keyRevivesUsed: number;
+  tutorialActive: boolean;
+  aiTierCap: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface StepResult {
@@ -92,6 +114,8 @@ export interface RunOptions {
   unlockedObstacles?: readonly ObstacleType[];
   multiplier?: number;
   chaosMax?: number;
+  tutorialActive?: boolean;
+  aiTierCap?: 1 | 2 | 3 | 4 | 5;
 }
 
 function createZeroStumbles(): Record<ObstacleType, number> {
@@ -117,8 +141,10 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
     seed: normalizedSeed,
     rngState: normalizedSeed,
     tick: 0,
-    clockS: 0,
+    clockS: -TUNING.COUNTDOWN_DURATION_S,
     countdownRemainingS: TUNING.COUNTDOWN_DURATION_S,
+    bustHoldRemainingS: 0,
+    aiTickAccumulatorS: 0,
     status: 'countdown',
     distanceM: 0,
     gapM: TUNING.STARTING_GAP_M,
@@ -135,19 +161,31 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
     activePowerUpRemainingS: 0,
     nextEntityId: 1,
     obstacles: [],
+    loot: [],
     cooldowns: createZeroStumbles(),
     unlockedObstacles: unlocked,
     runner: {
       lane: 1,
       speedMps: TUNING.RUNNER_BASE_SPEED_MPS,
       stunRemainingS: 0,
+      rampRemainingS: 0,
       immunityRemainingS: 0,
       slipRemainingS: 0,
       jumpRemainingS: 0,
+      jumpCooldownS: 0,
+      switchTargetLane: null,
+      switchRemainingS: 0,
+      switchCooldownS: 0,
+      lastLaneChangeAtS: -999,
+      reviveSlowRemainingS: 0,
     },
     trapStumbles: 0,
     stumblesByType: createZeroStumbles(),
     powerUpsUsed: 0,
     usedSafetyNetOrRevive: false,
+    adReviveUsed: false,
+    keyRevivesUsed: 0,
+    tutorialActive: options.tutorialActive ?? false,
+    aiTierCap: options.aiTierCap ?? 2,
   };
 }

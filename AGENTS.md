@@ -158,7 +158,7 @@ export type ObstacleType = 'barrier' | 'oil' | 'van' | 'dog' | 'scooter' | 'barr
 export type PowerUpType = 'double_score' | 'chaos_surge' | 'sprint' | 'radar';
 
 export type Command =
-  | { kind: 'place'; type: ObstacleType; lane: Lane; distanceM: number }
+  | { kind: 'place'; type: ObstacleType; lane: Lane }
   | { kind: 'usePowerUp' }
   | { kind: 'revive'; source: 'ad' | 'key' };
 

@@ -1,6 +1,6 @@
 # Catch Me — Asset Manifest
 
-**Status:** Draft for Phase 2 owner gate approval (`AGENTS.md` §10.1, §12.1).
+**Status:** Owner-approved for Phase 2 (`AGENTS.md` §10.1, §12.1).
 All visual items are currently represented by flat-coloured placeholder geometry at final size until their respective production batch (`A`–`H`) begins (`AGENTS.md` §10.1 #2).
 
 ## Legend

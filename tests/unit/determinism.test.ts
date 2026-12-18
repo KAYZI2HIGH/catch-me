@@ -6,17 +6,16 @@ import { TUNING } from '../../src/core/tuning';
 function buildCommandSchedule(seed: number): Map<number, Command[]> {
   const schedule = new Map<number, Command[]>();
   const lanes = [0, 1, 2] as const;
-  for (let i = 0; i < 12; i++) {
-    const tick = 90 + i * 45;
+  for (let i = 0; i < 24; i++) {
+    const tick = 70 + i * 35;
     const lane = lanes[(seed + i) % 3] ?? 1;
-    const distanceM = 5 + ((seed + i * 3) % 8);
-    schedule.set(tick, [{ kind: 'place', type: 'barrier', lane, distanceM }]);
+    schedule.set(tick, [{ kind: 'place', type: 'barrier', lane }]);
   }
   return schedule;
 }
 
 function runSimulation(seed: number, totalTicks: number): string {
-  let state = createInitialState(seed, { unlockedObstacles: ['barrier', 'oil'] });
+  let state = createInitialState(seed, { unlockedObstacles: ['barrier'] });
   const schedule = buildCommandSchedule(seed);
 
   for (let tick = 0; tick < totalTicks; tick++) {
@@ -32,15 +31,15 @@ describe('Core simulation determinism', () => {
   it('produces identical final state hashes for same seed and commands across 100 runs', () => {
     for (let run = 0; run < 100; run++) {
       const seed = 1000 + run * 7919;
-      const hashA = runSimulation(seed, 300);
-      const hashB = runSimulation(seed, 300);
+      const hashA = runSimulation(seed, 900);
+      const hashB = runSimulation(seed, 900);
       expect(hashA).toBe(hashB);
     }
   });
 
   it('produces distinct state hashes for different seeds', () => {
-    const hash1 = runSimulation(101, 300);
-    const hash2 = runSimulation(202, 300);
+    const hash1 = runSimulation(101, 900);
+    const hash2 = runSimulation(202, 900);
     expect(hash1).not.toBe(hash2);
   });
 });

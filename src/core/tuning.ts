@@ -57,8 +57,7 @@ export const TUNING = {
   BUST_HOLD_S: 0.8,
   BUST_CHAOS_BONUS: 50,
 
-  DROP_ZONE_MIN_M: 4,
-  DROP_ZONE_MAX_M: 13,
+  OBSTACLE_DEPLOY_DISTANCE_M: 13,
   DROP_ANIMATION_S: 0.3,
 
   CHAOS_BASE_MAX: 100,
@@ -71,6 +70,8 @@ export const TUNING = {
   STUMBLE_SPEED_FACTOR: 0.3,
   STUMBLE_RAMP_BACK_S: 0.4,
   STUMBLE_IMMUNITY_S: 0.6,
+  BARRIER_HITBOX_HALF_M: 0.5,
+  TRAP_STUMBLE_WINDOW_S: 1.0,
 
   OIL_SPEED_FACTOR: 0.6,
   OIL_DURATION_S: 0.8,
@@ -82,6 +83,7 @@ export const TUNING = {
   SCOOTER_BRAKE_DURATION_S: 0.5,
 
   AI_TICK_HZ: 10,
+  AI_DECISION_INTERVAL_S: 0.1,
   AI_SWITCH_DURATION_S: 0.25,
   AI_SWITCH_COOLDOWN_S: 0.5,
   AI_JUMP_AIRTIME_S: 0.6,
@@ -197,7 +199,7 @@ export const AI_TIERS: readonly AiTierSpec[] = [
   {
     tier: 1,
     reactionS: 0.55,
-    lookaheadM: 6,
+    lookaheadM: 8,
     mistakeRate: 0.2,
     jumpRate: 0.5,
     patternMemory: false,
