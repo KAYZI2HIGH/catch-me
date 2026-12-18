@@ -105,33 +105,33 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 ## 6. Sound Effects (Batch B)
 
-All procedural SFX exported as OGG/MP3 under 50 KB each (`AGENTS.md` §10, GDD §14).
+All procedural SFX exported as WAV under 50 KB each (DECISIONS 2026-12-18) (`AGENTS.md` §10, GDD §14).
 
 | Key | Description | Spec | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `ui_tap` | UI button tap click | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `ui_back` | UI back/cancel chirp | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `ui_buzz` | Invalid placement / low chaos buzz | OGG < 50 KB | n/a | n/a | §7.5, §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_barrier` | Barrier landing thud | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_oil` | Oil slick splash | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_van` | Delivery van heavy thump | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_dog` | Stray dog paw drop | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_scooter` | Scooter drop cue | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_barrel` | Rolling barrel wood thud | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `dog_bark` | Stray dog bark telegraph | 96 × 112 | (0.5, 0.5) | n/a | §13.0.1, §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `scooter_horn` | Scooter horn telegraph | OGG < 50 KB | n/a | n/a | §7.8, §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `van_horn` | Delivery van horn | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `stumble` | Runner stumble comic impact | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `slip` | Runner oil slip slide | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `bust_jingle` | Bust fanfare jingle | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `escape_sting` | Escape / run over sting | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `coin` | Coin pickup chime | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `crate` | Crate pickup pop | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `power_up` | Power-up activation chime | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `star` | Mission / bonus star chime | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `upgrade_buy` | Shop / upgrade purchase chime | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `countdown_go` | Run start countdown cue | OGG < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `heartbeat` | Escape danger pulse (`gap >= 20 m`) | OGG < 50 KB | n/a | n/a | §10.3, §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `ui_tap` | UI button tap click | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `ui_back` | UI back/cancel chirp | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `ui_buzz` | Invalid placement / low chaos buzz | WAV < 50 KB | n/a | n/a | §7.5, §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `drop_barrier` | Barrier landing thud | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `drop_oil` | Oil slick splash | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `drop_van` | Delivery van heavy thump | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `drop_dog` | Stray dog paw drop | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `drop_scooter` | Scooter drop cue | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `drop_barrel` | Rolling barrel wood thud | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `dog_bark` | Stray dog bark telegraph (sound; shares its key with the sprite, separate Phaser caches) | WAV < 50 KB | n/a | n/a | §13.0.1, §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `scooter_horn` | Scooter horn telegraph | WAV < 50 KB | n/a | n/a | §7.8, §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `van_horn` | Delivery van horn | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `stumble` | Runner stumble comic impact | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `slip` | Runner oil slip slide | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `bust_jingle` | Bust fanfare jingle | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `escape_sting` | Escape / run over sting | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `coin` | Coin pickup chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `crate` | Crate pickup pop | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `power_up` | Power-up activation chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `star` | Mission / bonus star chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `upgrade_buy` | Shop / upgrade purchase chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `countdown_go` | Run start countdown cue | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `heartbeat` | Escape danger pulse (`gap >= 20 m`) | WAV < 50 KB | n/a | n/a | §10.3, §14 | B | sfx-procedural | placeholder | Pending Batch B |
 
 ---
 

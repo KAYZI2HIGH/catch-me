@@ -68,3 +68,9 @@ Context: Batch A (Pip run, lean, jump, stumble; barrier; Downtown road) was inte
 Decision: Batch A art approved; manifest status `final`. The hold slot stays at centre (484, 700); the lane-2 overlap is accepted as seen in game.
 Impact: `docs/ASSETS.md`, `docs/asset-requests/batch-A.md`. Open: `docs/STYLE.md` approval and confirmation of the design tool's commercial-use terms.
 Approved by: owner
+
+## 2026-12-18 — Phase 4 Plan Approved; Sound Effects as WAV
+Context: The Phase 4 plan (`docs/PROGRESS.md`) was posted for approval. No OGG/MP3 encoder is installed, and adding one would be a new dependency.
+Decision: Phase 4 plan approved. Procedural sound effects ship as WAV files, each under 50 KB. Music (batch G) stays OGG.
+Impact: AGENTS.md §10 (audio line), GDD §14, `docs/ASSETS.md` batch B rows.
+Approved by: owner

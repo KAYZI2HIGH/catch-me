@@ -486,7 +486,7 @@ Before Batch A, everything in the game is a flat coloured box at its final size 
 
 - **Mood:** upbeat, comic caper-chase. Brass and bass-driven funk feel.
 - **Music:** one menu loop and one gameplay loop, 30–60 s each, OGG, ≤ 1 MB each. Gameplay music gains an extra layer at heat 6 and heat 12. Music ducks −6 dB during stumbles and fully pauses during ads.
-- **Effects (procedural, tiny files):**
+- **Effects (procedural, tiny WAV files, each < 50 KB):**
 
 | Key | Trigger |
 |---|---|
