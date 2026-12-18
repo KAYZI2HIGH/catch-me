@@ -152,3 +152,15 @@ Decision:
 Notes: AI decisions run at 10 Hz, so reaction acts in 0.1 s steps (0.33 vs 0.34 s flips heat 15+ escapes from 40% to 23%); fine tuning used lookahead. Tier 3 sees slightly further than tier 4 (11.2 vs 11 m); tier 4 is still sharper by reaction and mistake rate.
 Result: all GDD §16 targets met. 2,000 runs per bot, seeds 1–2000 (`docs/reports/sim-all-2000runs-seed1.md`), and confirmed on 1,000 fresh seeds from 50001 (`docs/reports/sim-all-1000runs-seed50001.md`). Heat 10–14 and 15+ escape chances sit near the top of their ranges (17.7% of 18%, 38.5% of 40% on the fresh seeds).
 Approved by: owner (tier alignment, NoviceBot, GDD table updates), 2026-12-18
+
+## 2026-12-18 — Phase 4 View Work (Step 8)
+Context: the view had to show every Phase 4 mechanic before the gate playtest. Agent choices, for owner review.
+Decision:
+1. Until rank unlocks arrive (Phase 5), a run after the tutorial offers all six obstacles; the tutorial run offers the barrier only.
+2. Tray: tap a slot to select it (it rises 10 px); taps on locked slots and the gaps between slots do nothing; the selection persists between runs in the session (GDD §7.5 "default: last used"). The cost pill turns red when chaos is below the cost; a cooldown overlay drains on the slot.
+3. Hold slot: tap to use the held power-up; a running power-up shows a draining ring; crate pick-ups and activations show a short toast under the slot.
+4. Radar: a teal arrow marks the lane his latest decision aims for (`runner.intentLane`).
+5. The dog's "WOOF!" tell shows from 3 m (GDD §13.0.1); since the 3 m → 2 m window lasts only about 0.1 s at run speed, the bubble lingers 0.5 s after the spook (cosmetic only).
+6. Everything except the barrier and Pip is a flat placeholder box at its manifest size until batches C and D. Brake has no pose yet; the slower run cycle shows it.
+Impact: `src/view/` (placement, hudLayout, worldLayout, placeholders, ObstacleTray, HoldSlot, ObstacleLayer, ThiefView, Game).
+Approved by: pending owner review

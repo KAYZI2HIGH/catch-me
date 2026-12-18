@@ -16,6 +16,24 @@ export const HUD_LAYOUT = {
   CHASER_ARROW: { y: 914, size: 44 },
 } as const;
 
+/** Tray slots left to right, in GDD §7.8 rank order. */
+export const TRAY_ORDER = ['barrier', 'oil', 'van', 'dog', 'scooter', 'barrel'] as const;
+
+/** Tray slot under a tap (its 80 px tile, raised or not), or -1 for the gaps between. */
+export function trayIndexAt(x: number, y: number): number {
+  const { x0, step, y: top, size, selectedRise, slots } = HUD_LAYOUT.TRAY;
+  if (y < top - selectedRise || y > top + size) return -1;
+  const index = Math.floor((x - x0) / step);
+  const inTile = x - x0 - index * step <= size;
+  return index >= 0 && index < slots && inTile ? index : -1;
+}
+
+/** The hold slot's touch area is its 100 px square. */
+export function isHoldSlotTap(x: number, y: number): boolean {
+  const r = HUD_LAYOUT.HOLD_SLOT;
+  return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+}
+
 /** Taps at or above this y hit the top HUD (pause, score, coins, heat meter). */
 export const TOP_HUD_BOTTOM_Y = HUD_LAYOUT.HEAT.y + HUD_LAYOUT.HEAT.h;
 /** Taps at or below this y hit the tray, chaos bar or chaser arrow (a raised tray slot starts here). */

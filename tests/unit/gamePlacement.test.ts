@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { TUNING } from '../../src/core/tuning';
-import { createPlacementCommand } from '../../src/view/placement';
+import { createPlacementCommand, resolveTap } from '../../src/view/placement';
 import { gapMeterY, heatPips } from '../../src/view/ui/hudLayout';
 
 const place = (lane: number) => ({ kind: 'place', type: 'barrier', lane });
@@ -43,5 +43,36 @@ describe('HUD layout helpers', () => {
     expect(gapMeterY(10, TUNING.ESCAPE_GAP_M)).toBeCloseTo(536 - 124);
     expect(gapMeterY(30, TUNING.ESCAPE_GAP_M)).toBe(164);
     expect(gapMeterY(45, TUNING.ESCAPE_GAP_M)).toBe(164);
+  });
+});
+
+describe('tap routing', () => {
+  it('places the selected obstacle on a road tap', () => {
+    expect(resolveTap(270, 400, 'van')).toEqual({
+      kind: 'command',
+      command: { kind: 'place', type: 'van', lane: 1 },
+    });
+  });
+
+  it('selects a tray slot, including the raised part of a slot', () => {
+    expect(resolveTap(50, 830, 'barrier')).toEqual({ kind: 'select', type: 'barrier' });
+    expect(resolveTap(10 + 88 * 3 + 40, 782, 'barrier')).toEqual({ kind: 'select', type: 'dog' });
+    expect(resolveTap(10 + 88 * 5 + 40, 830, 'barrier')).toEqual({
+      kind: 'select',
+      type: 'barrel',
+    });
+  });
+
+  it('uses the held power-up from the hold slot', () => {
+    expect(resolveTap(484, 700, 'barrier')).toEqual({
+      kind: 'command',
+      command: { kind: 'usePowerUp' },
+    });
+  });
+
+  it('ignores the chaos bar, chaser arrow and the space right of the last slot', () => {
+    expect(resolveTap(270, 893, 'barrier')).toEqual({ kind: 'none' });
+    expect(resolveTap(270, 936, 'barrier')).toEqual({ kind: 'none' });
+    expect(resolveTap(535, 830, 'barrier')).toEqual({ kind: 'none' });
   });
 });

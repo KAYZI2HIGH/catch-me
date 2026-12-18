@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import type { SimState } from '../../core/state';
+import type { ObstacleType, SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
 import { DEPTHS, PALETTE } from '../keys';
 import { gapMeterY, heatPips, HUD_LAYOUT, type HeatPip } from './hudLayout';
+import { HoldSlot } from './HoldSlot';
 import { ObstacleTray } from './ObstacleTray';
 import { TYPE, textStyle } from './theme';
 
@@ -31,6 +32,7 @@ export class GameHud {
   private readonly chaserArrow: Phaser.GameObjects.Triangle;
   private readonly dangerVignette: Phaser.GameObjects.Rectangle;
   private readonly tray: ObstacleTray;
+  readonly holdSlot: HoldSlot;
   // Last drawn values: text and layout are only rebuilt when these change.
   private shownScore = -1;
   private shownMultiplier = -1;
@@ -130,11 +132,7 @@ export class GameHud {
       .setStrokeStyle(3, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD + 2);
 
-    // Hold slot: empty until power-ups exist.
-    scene.add
-      .circle(L.HOLD_SLOT.cx, L.HOLD_SLOT.cy, L.HOLD_SLOT.circleD / 2, PALETTE.UI_PANEL, 0.72)
-      .setStrokeStyle(6, PALETTE.UI_TEXT, 0.4)
-      .setDepth(DEPTHS.HUD);
+    this.holdSlot = new HoldSlot(scene);
 
     // Tray backdrop starts just above a raised slot.
     const trayTop = L.TRAY.y - L.TRAY.selectedRise - 8;
@@ -210,7 +208,7 @@ export class GameHud {
       .setVisible(false);
   }
 
-  update(state: SimState, timeMs: number, tutorialPrompt: string): void {
+  update(state: SimState, timeMs: number, tutorialPrompt: string, selected: ObstacleType): void {
     if (state.score !== this.shownScore || state.multiplier !== this.shownMultiplier) {
       this.shownScore = state.score;
       this.shownMultiplier = state.multiplier;
@@ -279,7 +277,8 @@ export class GameHud {
       this.chaosLabel.setText(`${chaos} / ${state.chaosMax}`);
     }
 
-    this.tray.update(state);
+    this.tray.update(state, selected);
+    this.holdSlot.update(state);
 
     const isStumbling = state.runner.stunRemainingS > 0;
     if (this.stumbleText.visible !== isStumbling) {
@@ -292,7 +291,7 @@ export class GameHud {
     }
   }
 
-  shakeReject(): void {
-    this.tray.shakeReject();
+  shakeReject(type: ObstacleType): void {
+    this.tray.shakeReject(type);
   }
 }

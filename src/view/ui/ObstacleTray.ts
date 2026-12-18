@@ -2,13 +2,9 @@ import Phaser from 'phaser';
 import type { ObstacleType, SimState } from '../../core/state';
 import { OBSTACLES } from '../../core/tuning';
 import { DEPTHS, PALETTE } from '../keys';
-import { HUD_LAYOUT } from './hudLayout';
+import { OBSTACLE_LOOK } from '../placeholders';
+import { HUD_LAYOUT, TRAY_ORDER } from './hudLayout';
 import { TYPE, textStyle } from './theme';
-
-/** GDD §7.8 rank order. Placeholder art until batch D. */
-const TRAY_ORDER: readonly ObstacleType[] = ['barrier', 'oil', 'van', 'dog', 'scooter', 'barrel'];
-
-type SlotLook = 'selected' | 'poor' | 'locked';
 
 interface TraySlot {
   type: ObstacleType;
@@ -16,47 +12,71 @@ interface TraySlot {
   parts: Phaser.GameObjects.Container;
   tile: Phaser.GameObjects.Rectangle;
   icon: Phaser.GameObjects.Rectangle;
+  iconLabel: Phaser.GameObjects.Text;
+  cooldown: Phaser.GameObjects.Rectangle;
   lock: Phaser.GameObjects.Container;
   pill: Phaser.GameObjects.Rectangle;
   cost: Phaser.GameObjects.Text;
-  look: SlotLook | null;
+  // Last drawn state, so objects are only touched when something changes.
+  shownSelected: boolean | null;
+  shownLocked: boolean | null;
+  shownAffordable: boolean | null;
+  shownCooldown: number;
 }
 
+/** GDD §10.2 tray: six 80 px slots, the selected one raised 10 px. Placeholder icons until batch D. */
 export class ObstacleTray {
   private readonly scene: Phaser.Scene;
   private readonly slots: TraySlot[] = [];
-  /** Only the barrier exists in the current build; selection arrives with the other obstacles. */
-  private readonly selected: ObstacleType = 'barrier';
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    const { x0, step, y, size, slots } = HUD_LAYOUT.TRAY;
-    for (let i = 0; i < slots; i += 1) {
-      const type = TRAY_ORDER[i];
-      if (!type) continue;
-      const cx = x0 + step * i + size / 2;
-      const cy = y + size / 2;
-      this.slots.push(this.createSlot(type, cx, cy));
-    }
+    const { x0, step, y, size } = HUD_LAYOUT.TRAY;
+    TRAY_ORDER.forEach((type, i) => {
+      this.slots.push(this.createSlot(type, x0 + step * i + size / 2, y + size / 2));
+    });
   }
 
-  update(state: SimState): void {
+  update(state: SimState, selected: ObstacleType): void {
+    const { selectedRise, size } = HUD_LAYOUT.TRAY;
     for (const slot of this.slots) {
-      let look: SlotLook;
-      if (!state.unlockedObstacles.includes(slot.type)) {
-        look = 'locked';
-      } else {
-        const canPlace = state.chaos > 0 && state.cooldowns[slot.type] <= 0;
-        look = canPlace && slot.type === this.selected ? 'selected' : 'poor';
+      const spec = OBSTACLES[slot.type];
+      const locked = !state.unlockedObstacles.includes(slot.type);
+      const isSelected = !locked && slot.type === selected;
+      const affordable = state.chaos >= spec.chaosCost;
+      // Cooldown overlay covers the tile from the top and drains as it recharges.
+      const cooldown = locked
+        ? 0
+        : Math.round((state.cooldowns[slot.type] / spec.cooldownS) * 20) / 20;
+
+      if (isSelected !== slot.shownSelected) {
+        slot.shownSelected = isSelected;
+        slot.parts.setY(isSelected ? slot.baseY - selectedRise : slot.baseY);
+        slot.tile.setStrokeStyle(6, isSelected ? PALETTE.UI_TEXT : PALETTE.UI_PANEL);
       }
-      if (look !== slot.look) {
-        this.applyLook(slot, look);
+      if (locked !== slot.shownLocked) {
+        slot.shownLocked = locked;
+        slot.tile.setAlpha(locked ? 0.72 : 1);
+        slot.icon.setVisible(!locked);
+        slot.iconLabel.setVisible(!locked);
+        slot.lock.setVisible(locked);
+        slot.pill.setVisible(!locked);
+        slot.cost.setVisible(!locked);
+      }
+      if (affordable !== slot.shownAffordable) {
+        slot.shownAffordable = affordable;
+        slot.pill.setFillStyle(affordable ? PALETTE.CHAOS : PALETTE.WARNING);
+        slot.icon.setAlpha(affordable ? 1 : 0.45);
+      }
+      if (cooldown !== slot.shownCooldown) {
+        slot.shownCooldown = cooldown;
+        slot.cooldown.setVisible(cooldown > 0).setSize(size - 12, (size - 12) * cooldown);
       }
     }
   }
 
-  shakeReject(): void {
-    const slot = this.slots.find((s) => s.type === this.selected);
+  shakeReject(type: ObstacleType): void {
+    const slot = this.slots.find((s) => s.type === type);
     if (!slot) return;
     this.scene.tweens.killTweensOf(slot.parts);
     slot.parts.setAngle(0);
@@ -74,12 +94,28 @@ export class ObstacleTray {
   private createSlot(type: ObstacleType, cx: number, cy: number): TraySlot {
     const { size } = HUD_LAYOUT.TRAY;
     const { w: pillW, h: pillH } = HUD_LAYOUT.COST_PILL;
+    const look = OBSTACLE_LOOK[type];
     const tile = this.scene.add
       .rectangle(0, 0, size, size, PALETTE.ROAD)
       .setStrokeStyle(6, PALETTE.UI_PANEL);
     const icon = this.scene.add
-      .rectangle(0, -8, 52, 20, PALETTE.VAN_YELLOW)
-      .setStrokeStyle(4, PALETTE.UI_PANEL);
+      .rectangle(0, -10, 52, 34, look.color)
+      .setStrokeStyle(4, PALETTE.UI_TEXT);
+    const iconLabel = this.scene.add
+      .text(
+        0,
+        -10,
+        look.label,
+        textStyle(TYPE.SMALL, PALETTE.UI_TEXT_HEX, {
+          stroke: PALETTE.UI_PANEL_HEX,
+          strokeThickness: 4,
+        }),
+      )
+      .setOrigin(0.5);
+    const cooldown = this.scene.add
+      .rectangle(0, -size / 2 + 6, size - 12, 0, PALETTE.UI_PANEL, 0.6)
+      .setOrigin(0.5, 0)
+      .setVisible(false);
     const lock = this.scene.add.container(0, -4, [
       this.scene.add.circle(0, -8, 9).setStrokeStyle(4, PALETTE.UI_TEXT),
       this.scene.add.rectangle(0, 4, 26, 20, PALETTE.UI_TEXT).setStrokeStyle(3, PALETTE.UI_PANEL),
@@ -92,21 +128,23 @@ export class ObstacleTray {
       .text(0, pillY, `${OBSTACLES[type].chaosCost}`, textStyle(TYPE.COST))
       .setOrigin(0.5);
     const parts = this.scene.add
-      .container(cx, cy, [tile, icon, lock, pill, cost])
+      .container(cx, cy, [tile, icon, iconLabel, cooldown, lock, pill, cost])
       .setDepth(DEPTHS.HUD);
-    return { type, baseY: cy, parts, tile, icon, lock, pill, cost, look: null };
-  }
-
-  private applyLook(slot: TraySlot, look: SlotLook): void {
-    slot.look = look;
-    const { selectedRise } = HUD_LAYOUT.TRAY;
-    const locked = look === 'locked';
-    slot.parts.setY(look === 'selected' ? slot.baseY - selectedRise : slot.baseY);
-    slot.tile.setStrokeStyle(6, look === 'selected' ? PALETTE.UI_TEXT : PALETTE.UI_PANEL);
-    slot.tile.setAlpha(locked ? 0.72 : 1);
-    slot.icon.setVisible(!locked && slot.type === 'barrier').setAlpha(look === 'poor' ? 0.4 : 1);
-    slot.lock.setVisible(locked);
-    slot.pill.setVisible(!locked).setFillStyle(look === 'poor' ? PALETTE.WARNING : PALETTE.CHAOS);
-    slot.cost.setVisible(!locked);
+    return {
+      type,
+      baseY: cy,
+      parts,
+      tile,
+      icon,
+      iconLabel,
+      cooldown,
+      lock,
+      pill,
+      cost,
+      shownSelected: null,
+      shownLocked: null,
+      shownAffordable: null,
+      shownCooldown: -1,
+    };
   }
 }

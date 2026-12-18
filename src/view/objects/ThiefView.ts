@@ -1,12 +1,13 @@
 import Phaser from 'phaser';
 import type { RunnerState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { ANIM_KEYS, ASSET_KEYS, DEPTHS } from '../keys';
+import { ANIM_KEYS, ASSET_KEYS, DEPTHS, PALETTE } from '../keys';
 import {
   THIEF_RUN_BASE_FPS,
   thiefJumpScale,
   thiefPose,
   thiefRunFps,
+  laneCenterX,
   thiefX,
   type ThiefPose,
 } from '../thiefPose';
@@ -20,6 +21,8 @@ const POSE_TEXTURES: Record<Exclude<ThiefPose, 'run'>, string> = {
 /** Pip (batch A). Renders the runner snapshot; never feeds back into the simulation. */
 export class ThiefView {
   private readonly sprite: Phaser.GameObjects.Sprite;
+  /** Radar (GDD §7.11): marks the lane he intends to take. Placeholder until batch D. */
+  private readonly radarArrow: Phaser.GameObjects.Triangle;
   private pose: ThiefPose | null = null;
 
   constructor(scene: Phaser.Scene) {
@@ -40,9 +43,18 @@ export class ThiefView {
       .sprite(scene.scale.width / 2, TUNING.RUNNER_SCREEN_Y, ASSET_KEYS.THIEF_RUN_01)
       .setOrigin(0.5, 0.5)
       .setDepth(DEPTHS.THIEF);
+    // Points down at the lane, ahead of him on the road.
+    this.radarArrow = scene.add
+      .triangle(0, TUNING.RUNNER_SCREEN_Y - 120, -26, -20, 26, -20, 0, 22, PALETTE.RUNNER_TEAL)
+      .setStrokeStyle(5, PALETTE.UI_PANEL)
+      .setDepth(DEPTHS.FX)
+      .setVisible(false);
   }
 
-  update(runner: RunnerState): void {
+  update(runner: RunnerState, radarOn: boolean): void {
+    this.radarArrow.setVisible(radarOn);
+    if (radarOn) this.radarArrow.setX(laneCenterX(runner.intentLane));
+
     const pose = thiefPose(runner);
     if (pose !== this.pose) {
       this.pose = pose;

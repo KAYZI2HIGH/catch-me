@@ -1,19 +1,30 @@
 import Phaser from 'phaser';
 import { step, toRunSummary } from '../../core/sim';
 import { isHiddenAssistDue } from '../../core/assist';
-import { createInitialState, type Command, type SimState } from '../../core/state';
+import {
+  createInitialState,
+  type Command,
+  type ObstacleType,
+  type SimEvent,
+  type SimState,
+} from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { ObjectPool } from '../objects/ObjectPool';
+import { ObstacleLayer } from '../objects/ObstacleLayer';
 import { ThiefView } from '../objects/ThiefView';
 import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
-import { createPlacementCommand } from '../placement';
+import { resolveTap } from '../placement';
+import { POWER_UP_LOOK } from '../placeholders';
 import type { AppServices, ScenePayload } from '../services';
-import { laneCenterX } from '../thiefPose';
 import { GameHud } from '../ui/GameHud';
+import { TRAY_ORDER } from '../ui/hudLayout';
+
+/**
+ * Rank unlocks arrive with the Phase 5 meta work; until then a normal run offers all six
+ * obstacles so every mechanic can be played. The tutorial keeps the barrier only.
+ */
+const PHASE4_UNLOCKED: ObstacleType[] = [...TRAY_ORDER];
 
 export class Game extends Phaser.Scene {
-  private static readonly BARRIER_POOL_SIZE = 32;
-
   private services: AppServices | null = null;
   private resumeSimState: SimState | null = null;
   private simState: SimState | null = null;
@@ -22,10 +33,9 @@ export class Game extends Phaser.Scene {
   private gameHud: GameHud | null = null;
   private road: Phaser.GameObjects.TileSprite | null = null;
   private thief: ThiefView | null = null;
-  private barrierPool: ObjectPool<Phaser.GameObjects.Image> | null = null;
-  private readonly resetBarrierView = (barrier: Phaser.GameObjects.Image): void => {
-    barrier.setVisible(false).setAlpha(1).setScale(1);
-  };
+  private obstacleLayer: ObstacleLayer | null = null;
+  /** GDD §7.5: the tray defaults to the last used obstacle. */
+  private selectedType: ObstacleType = 'barrier';
   private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
     if (
       !this.simState ||
@@ -36,9 +46,11 @@ export class Game extends Phaser.Scene {
       return;
     }
 
-    const command = createPlacementCommand(pointer.x, pointer.y);
-    if (command) {
-      this.pendingCommands.push(command);
+    const action = resolveTap(pointer.x, pointer.y, this.selectedType);
+    if (action.kind === 'select') {
+      if (this.simState.unlockedObstacles.includes(action.type)) this.selectedType = action.type;
+    } else if (action.kind === 'command') {
+      this.pendingCommands.push(action.command);
     }
   };
 
@@ -51,7 +63,7 @@ export class Game extends Phaser.Scene {
     this.resumeSimState = data?.resumeSimState ?? null;
     this.pendingCommands = [];
     this.accumulatorS = 0;
-    this.barrierPool = null;
+    this.obstacleLayer = null;
     this.gameHud = null;
     this.road = null;
     this.thief = null;
@@ -70,7 +82,7 @@ export class Game extends Phaser.Scene {
       this.resumeAfterAdRevive() ??
       createInitialState(1 + save.lifetimeBusts, {
         multiplier: save.multiplier,
-        unlockedObstacles: ['barrier'],
+        unlockedObstacles: save.tutorialComplete ? PHASE4_UNLOCKED : ['barrier'],
         tutorialActive: !save.tutorialComplete,
         hiddenAssist: isHiddenAssistDue(save.consecutiveShortRuns),
       });
@@ -89,12 +101,8 @@ export class Game extends Phaser.Scene {
       .setStrokeStyle(2, PALETTE.RUNNER_TEAL, 0.5)
       .setDepth(DEPTHS.DROP_ZONE);
 
-    this.barrierPool = new ObjectPool(
-      Game.BARRIER_POOL_SIZE,
-      () =>
-        this.add.image(0, 0, ASSET_KEYS.OBS_BARRIER).setOrigin(0.5, 0.5).setDepth(DEPTHS.OBSTACLES),
-      this.resetBarrierView,
-    );
+    this.obstacleLayer = new ObstacleLayer(this);
+    if (!this.simState.unlockedObstacles.includes(this.selectedType)) this.selectedType = 'barrier';
 
     this.thief = new ThiefView(this);
 
@@ -113,7 +121,7 @@ export class Game extends Phaser.Scene {
       this.gameHud = null;
       this.road = null;
       this.thief = null;
-      this.barrierPool = null;
+      this.obstacleLayer = null;
     });
   }
 
@@ -130,12 +138,7 @@ export class Game extends Phaser.Scene {
       const result = step(this.simState, this.pendingCommands, TUNING.SIM_DT);
       this.simState = result.state;
       this.pendingCommands = [];
-      for (const event of result.events) {
-        if (event.kind === 'placeRejected') {
-          gameHud.shakeReject();
-          break;
-        }
-      }
+      for (const event of result.events) this.onSimEvent(event, gameHud);
       this.accumulatorS -= TUNING.SIM_DT;
       steps += 1;
 
@@ -165,40 +168,29 @@ export class Game extends Phaser.Scene {
     return revived.status === 'escaped' ? null : revived;
   }
 
+  /** Cosmetic reactions only; sounds join in with batch B (step 9). */
+  private onSimEvent(event: SimEvent, gameHud: GameHud): void {
+    if (event.kind === 'placeRejected') {
+      gameHud.shakeReject(this.selectedType);
+    } else if (event.kind === 'crateCollected') {
+      gameHud.holdSlot.showToast(
+        event.powerUp === null ? `+${event.coins} coins` : `${POWER_UP_LOOK[event.powerUp].name}!`,
+      );
+    } else if (event.kind === 'spooked') {
+      this.obstacleLayer?.lingerBark();
+    } else if (event.kind === 'powerUpActivated') {
+      gameHud.holdSlot.showToast(`${POWER_UP_LOOK[event.type].name} on`);
+    }
+  }
+
   private renderSnapshot(state: SimState): void {
-    this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state));
-    this.thief?.update(state.runner);
+    this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state), this.selectedType);
+    this.thief?.update(state.runner, state.activePowerUp === 'radar');
+    this.obstacleLayer?.update(state);
     if (this.road) {
       // The world scrolls downward as the Runner advances; modulo keeps the offset small.
       const tileH = this.road.height;
       this.road.tilePositionY = -((state.distanceM * TUNING.PIXELS_PER_METER) % tileH);
-    }
-
-    const pool = this.barrierPool;
-    if (!pool) {
-      return;
-    }
-    pool.releaseAll(this.resetBarrierView);
-    for (const obstacle of state.obstacles) {
-      if (obstacle.type !== 'barrier') {
-        continue;
-      }
-      const barrier = pool.acquire();
-      if (!barrier) {
-        throw new Error('Barrier render pool exhausted');
-      }
-      const laneX = laneCenterX(obstacle.lane);
-      const distanceAheadM = obstacle.distanceM - state.distanceM;
-      const dropProgress = obstacle.landed
-        ? 1
-        : 1 - obstacle.dropRemainingS / TUNING.DROP_ANIMATION_S;
-      const scale = Math.max(0.15, Math.min(1, dropProgress));
-
-      barrier
-        .setPosition(laneX, TUNING.RUNNER_SCREEN_Y - distanceAheadM * TUNING.PIXELS_PER_METER)
-        .setScale(scale)
-        .setAlpha(obstacle.landed ? 1 : 0.55 + 0.45 * scale)
-        .setVisible(true);
     }
   }
 
