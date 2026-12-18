@@ -1,3 +1,4 @@
+import { OBSTACLE_BEHAVIOURS } from '../obstacles';
 import { nextRandom } from '../rng';
 import type { Lane, ObstacleEntity, RunnerState } from '../state';
 import { OBSTACLES, TUNING, type AiTierSpec } from '../tuning';
@@ -23,7 +24,7 @@ export function updatePerception(
     if (
       obs.landed &&
       obs.firstSeenAtS === null &&
-      obs.distanceM >= runnerDistanceM - TUNING.BARRIER_HITBOX_HALF_M &&
+      obs.distanceM >= runnerDistanceM - OBSTACLES[obs.type].hitHalfM &&
       obs.distanceM <= runnerDistanceM + lookaheadM
     ) {
       return { ...obs, firstSeenAtS: clockS };
@@ -40,35 +41,37 @@ function getLaneThreat(
   clockS: number,
   tier: AiTierSpec,
 ): LaneThreat {
-  let nearestDistance = Infinity;
+  let timeToHitS = Infinity;
   let isLow = false;
+  const safeSpeed = Math.max(0.1, runnerSpeedMps);
 
   for (const obs of obstacles) {
-    if (!obs.landed || obs.lane !== lane || obs.firstSeenAtS === null) {
+    if (!obs.landed || obs.firstSeenAtS === null) {
       continue;
     }
     if (clockS - obs.firstSeenAtS < tier.reactionS) {
       continue;
     }
+    const spec = OBSTACLES[obs.type];
     const aheadM = obs.distanceM - runnerDistanceM;
-    if (aheadM < -TUNING.BARRIER_HITBOX_HALF_M || aheadM > tier.lookaheadM) {
+    if (aheadM < -spec.hitHalfM || aheadM > tier.lookaheadM) {
       continue;
     }
-    if (aheadM < nearestDistance) {
-      nearestDistance = aheadM;
-      isLow = OBSTACLES[obs.type].height === 'low';
+    // Closing speed covers obstacles that move along the road (van away, barrel toward).
+    const behaviour = OBSTACLE_BEHAVIOURS[obs.type];
+    const closingMps = safeSpeed - behaviour.forwardSpeedMps;
+    const gapM = Math.max(0, aheadM - spec.hitHalfM);
+    if (gapM > 0 && closingMps <= 0) {
+      continue;
+    }
+    const hitS = gapM === 0 ? 0 : gapM / closingMps;
+    if (hitS < timeToHitS && behaviour.lanesAt(obs, hitS).includes(lane)) {
+      timeToHitS = hitS;
+      isLow = spec.height === 'low';
     }
   }
 
-  const safeSpeed = Math.max(0.1, runnerSpeedMps);
-  return {
-    lane,
-    timeToHitS:
-      nearestDistance === Infinity
-        ? Infinity
-        : Math.max(0, (nearestDistance - TUNING.BARRIER_HITBOX_HALF_M) / safeSpeed),
-    isLow,
-  };
+  return { lane, timeToHitS, isLow };
 }
 
 function compareThreats(a: LaneThreat, b: LaneThreat, currentLane: Lane): number {
@@ -92,7 +95,14 @@ export function decideRunnerAction(
   tier: AiTierSpec,
   rngState: number,
 ): AiDecision {
-  if (runner.stunRemainingS > 0 || runner.switchRemainingS > 0 || runner.jumpRemainingS > 0) {
+  if (
+    runner.stunRemainingS > 0 ||
+    runner.switchRemainingS > 0 ||
+    runner.jumpRemainingS > 0 ||
+    // GDD §7.9: cannot act while slipping or spooked.
+    runner.slipRemainingS > 0 ||
+    runner.spookRemainingS > 0
+  ) {
     return { kind: 'stay', rngState };
   }
 
@@ -116,12 +126,9 @@ export function decideRunnerAction(
   }
 
   const ranked = candidateLanes
-    .map((lane) =>
-      getLaneThreat(obstacles, lane, runnerDistanceM, runner.speedMps, clockS, tier),
-    )
+    .map((lane) => getLaneThreat(obstacles, lane, runnerDistanceM, runner.speedMps, clockS, tier))
     .filter(
-      (threat) =>
-        threat.lane === runner.lane || threat.timeToHitS > TUNING.AI_SWITCH_DURATION_S,
+      (threat) => threat.lane === runner.lane || threat.timeToHitS > TUNING.AI_SWITCH_DURATION_S,
     )
     .sort((a, b) => compareThreats(a, b, runner.lane));
 

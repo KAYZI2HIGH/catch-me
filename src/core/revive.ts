@@ -19,6 +19,8 @@ export function applyRevive(state: SimState, source: 'ad' | 'key'): SimState {
     stunRemainingS: 0,
     rampRemainingS: 0,
     immunityRemainingS: TUNING.STUMBLE_IMMUNITY_S,
+    slipRemainingS: 0,
+    spookRemainingS: 0,
     jumpRemainingS: 0,
     switchTargetLane: null,
     switchRemainingS: 0,
@@ -38,4 +40,10 @@ export function applyRevive(state: SimState, source: 'ad' | 'key'): SimState {
     usedSafetyNetOrRevive: true,
     runner: nextRunner,
   };
+}
+
+/** GDD §7.12: key revives cost 1, 2, 4, 8 keys, capped at 8. */
+export function getReviveKeyCost(keyRevivesUsed: number): number {
+  const index = Math.min(Math.max(0, keyRevivesUsed), TUNING.REVIVE_KEY_PRICES.length - 1);
+  return TUNING.REVIVE_KEY_PRICES[index] ?? 8;
 }

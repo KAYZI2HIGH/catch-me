@@ -1,21 +1,25 @@
 import { describe, expect, it } from 'vitest';
-import { createInitialState, type Command } from '../../src/core/state';
+import { createInitialState, type Command, type ObstacleType } from '../../src/core/state';
 import { hashSimState, step } from '../../src/core/sim';
 import { TUNING } from '../../src/core/tuning';
 
+const TYPES: ObstacleType[] = ['barrier', 'oil', 'van', 'dog', 'scooter', 'barrel'];
+
+/** Cycles every obstacle type, so van side and scooter side rolls are covered. */
 function buildCommandSchedule(seed: number): Map<number, Command[]> {
   const schedule = new Map<number, Command[]>();
   const lanes = [0, 1, 2] as const;
   for (let i = 0; i < 24; i++) {
     const tick = 70 + i * 35;
     const lane = lanes[(seed + i) % 3] ?? 1;
-    schedule.set(tick, [{ kind: 'place', type: 'barrier', lane }]);
+    const type = TYPES[i % TYPES.length] ?? 'barrier';
+    schedule.set(tick, [{ kind: 'place', type, lane }]);
   }
   return schedule;
 }
 
 function runSimulation(seed: number, totalTicks: number): string {
-  let state = createInitialState(seed, { unlockedObstacles: ['barrier'] });
+  let state = createInitialState(seed, { unlockedObstacles: TYPES });
   const schedule = buildCommandSchedule(seed);
 
   for (let tick = 0; tick < totalTicks; tick++) {

@@ -45,6 +45,7 @@ export function advanceRunnerTimers(runner: RunnerState, dt: number, clockS: num
     rampRemainingS,
     immunityRemainingS,
     slipRemainingS: Math.max(0, runner.slipRemainingS - dt),
+    spookRemainingS: Math.max(0, runner.spookRemainingS - dt),
     jumpRemainingS: Math.max(0, runner.jumpRemainingS - dt),
     jumpCooldownS: Math.max(0, runner.jumpCooldownS - dt),
     switchTargetLane,
@@ -62,6 +63,9 @@ export function computeEffectiveRunnerSpeed(baseSpeed: number, runner: RunnerSta
   } else if (runner.rampRemainingS > 0) {
     const progress = 1 - runner.rampRemainingS / TUNING.STUMBLE_RAMP_BACK_S;
     factor *= TUNING.STUMBLE_SPEED_FACTOR + (1 - TUNING.STUMBLE_SPEED_FACTOR) * progress;
+  }
+  if (runner.slipRemainingS > 0) {
+    factor *= TUNING.OIL_SPEED_FACTOR;
   }
   if (runner.reviveSlowRemainingS > 0) {
     factor *= TUNING.REVIVE_SLOW_FACTOR;

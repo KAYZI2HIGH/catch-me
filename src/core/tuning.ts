@@ -4,6 +4,8 @@ export type ObstacleHeight = 'low' | 'medium' | 'tall';
 
 export interface ObstacleSpec {
   readonly height: ObstacleHeight;
+  /** Half the obstacle's length along the road, for collision (manifest hitbox column). */
+  readonly hitHalfM: number;
   readonly widthLanes: number;
   readonly chaosCost: number;
   readonly cooldownS: number;
@@ -70,7 +72,6 @@ export const TUNING = {
   STUMBLE_SPEED_FACTOR: 0.3,
   STUMBLE_RAMP_BACK_S: 0.4,
   STUMBLE_IMMUNITY_S: 0.6,
-  BARRIER_HITBOX_HALF_M: 0.5,
   TRAP_STUMBLE_WINDOW_S: 1.0,
 
   OIL_SPEED_FACTOR: 0.6,
@@ -81,6 +82,10 @@ export const TUNING = {
   SCOOTER_CROSS_S: 1.2,
   SCOOTER_BRAKE_FACTOR: 0.5,
   SCOOTER_BRAKE_DURATION_S: 0.5,
+  /** Lane width in metres: 180 px / 40 px per m. */
+  LANE_WIDTH_M: 4.5,
+  /** Dog's sideways speed toward the Runner's lane (GDD §7.8: 10 m/s). */
+  DOG_LATERAL_SPEED_MPS: 10,
 
   AI_TICK_HZ: 10,
   AI_DECISION_INTERVAL_S: 0.1,
@@ -140,6 +145,7 @@ export const TUNING = {
 
 export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
   barrier: {
+    hitHalfM: 0.5,
     height: 'low',
     widthLanes: 1,
     chaosCost: 20,
@@ -149,6 +155,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     unlockRank: 1,
   },
   oil: {
+    hitHalfM: 0.7,
     height: 'low',
     widthLanes: 1,
     chaosCost: 15,
@@ -158,6 +165,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     unlockRank: 2,
   },
   van: {
+    hitHalfM: 1.4,
     height: 'tall',
     widthLanes: 2,
     chaosCost: 50,
@@ -167,6 +175,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     unlockRank: 3,
   },
   dog: {
+    hitHalfM: 0.5,
     height: 'medium',
     widthLanes: 1,
     chaosCost: 35,
@@ -176,6 +185,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     unlockRank: 4,
   },
   scooter: {
+    hitHalfM: 0.55,
     height: 'tall',
     widthLanes: 3,
     chaosCost: 40,
@@ -185,6 +195,7 @@ export const OBSTACLES: Record<ObstacleType, ObstacleSpec> = {
     unlockRank: 5,
   },
   barrel: {
+    hitHalfM: 0.7,
     height: 'medium',
     widthLanes: 1,
     chaosCost: 30,

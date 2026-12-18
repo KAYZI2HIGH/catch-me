@@ -16,6 +16,8 @@ export type SimEvent =
   | { kind: 'lootDropped'; coins: number }
   | { kind: 'crateCollected' }
   | { kind: 'busted'; heat: number }
+  | { kind: 'spooked' }
+  | { kind: 'telegraph'; type: 'scooter'; side: -1 | 1 }
   | { kind: 'safetyNetUsed' }
   | { kind: 'escaped' }
   | { kind: 'placeRejected'; reason: 'chaos' | 'cooldown' | 'locked' };
@@ -23,8 +25,18 @@ export type SimEvent =
 export interface ObstacleEntity {
   id: number;
   type: ObstacleType;
+  /** Tapped lane. For the dog, the lane it spawned in. */
   lane: Lane;
+  /** Van only: the second lane it covers. */
+  lane2: Lane | null;
+  /** Dog only: sideways position in lane units (0 = lane 0 centre). Equals `lane` for others. */
+  lanePos: number;
+  /** Scooter only: entry edge, -1 left or 1 right; 0 for other obstacles. */
+  side: -1 | 0 | 1;
+  /** Scooter only: crossing progress 0..1 after the telegraph. */
+  progress: number;
   distanceM: number;
+  /** Drop time remaining; for the scooter, the telegraph time remaining. */
   dropRemainingS: number;
   landed: boolean;
   firstSeenAtS: number | null;
@@ -44,6 +56,8 @@ export interface RunnerState {
   rampRemainingS: number;
   immunityRemainingS: number;
   slipRemainingS: number;
+  /** Dog spook: no control while > 0 (GDD §7.8). */
+  spookRemainingS: number;
   jumpRemainingS: number;
   jumpCooldownS: number;
   switchTargetLane: Lane | null;
@@ -171,6 +185,7 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
       rampRemainingS: 0,
       immunityRemainingS: 0,
       slipRemainingS: 0,
+      spookRemainingS: 0,
       jumpRemainingS: 0,
       jumpCooldownS: 0,
       switchTargetLane: null,

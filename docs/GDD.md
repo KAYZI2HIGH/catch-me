@@ -145,10 +145,10 @@ Six obstacles. Table in 7.8. They are unlocked by **Rank** (9.3), not by stage.
 | # | Name | Height | Width | Chaos | Cooldown | Behaviour | Runner's counters | Rank |
 |---|---|---|---|---|---|---|---|---|
 | 1 | Barrier | Low | 1 lane | 20 | 0.6 s | Static. Stumble 1.0 s | Jump or switch lane | 1 |
-| 2 | Oil slick | Low | 1 lane | 15 | 0.4 s | Static. Slip: speed ×0.6 for 0.8 s and **lane changes locked** for the duration | Jump or switch lane | 2 |
-| 3 | Delivery van | Tall | 2 lanes | 50 | 3.0 s | Drives forward at 4 m/s. Stumble 1.5 s | Switch lane only (cannot jump) | 3 |
-| 4 | Stray dog | Medium | 1 lane | 35 | 1.5 s | Spawns in the tapped lane, runs toward the Runner's lane at 10 m/s. Within 2 m it spooks him: **forced lane shift** to the nearest free lane away from the dog, 0.3 s no control. No stumble | None once spooked | 4 |
-| 5 | Scooter | Tall | Crosses all 3 lanes | 40 | 2.0 s | Telegraph: horn plus arrow 0.6 s before entering from the screen edge nearest the tapped lane (center lane: seeded RNG picks the side). Crosses in 1.2 s. Stumble 1.5 s | Brake (speed ×0.5 for 0.5 s) or timing | 5 |
+| 2 | Oil slick | Low | 1 lane | 15 | 0.4 s | Static. Slip: speed ×0.6 for 0.8 s and **lane changes locked** for the duration. A slip counts as a stumble (drops coins, counts for missions) and the oil dries | Jump or switch lane | 2 |
+| 3 | Delivery van | Tall | 2 lanes | 50 | 3.0 s | Covers the tapped lane plus the neighbouring lane closest to the Runner's lane at placement (tapped lane = Runner's centre lane: seeded RNG picks the side). Drives forward at 4 m/s. Stumble 1.5 s | Switch lane only (cannot jump) | 3 |
+| 4 | Stray dog | Medium | 1 lane | 35 | 1.5 s | Lands at the drop point in the tapped lane, then moves sideways toward the Runner's lane at 10 m/s, staying at that spot on the road. Within 2 m it spooks him: **forced lane shift** to the nearest free lane away from the dog, 0.3 s no control. No stumble | None once spooked | 4 |
+| 5 | Scooter | Tall | Crosses all 3 lanes | 40 | 2.0 s | Telegraph: horn plus arrow 0.6 s before entering from the screen edge nearest the tapped lane (center lane: seeded RNG picks the side). Crosses at the drop point (fixed on the road) in 1.2 s. Stumble 1.5 s | Brake (speed ×0.5 for 0.5 s) or timing | 5 |
 | 6 | Rolling barrel | Medium | 1 lane | 30 | 1.0 s | Rolls toward the Runner at 5 m/s along its lane. Stumble 1.2 s | Switch lane | 6 |
 
 **Intended trap patterns** (the moments the design must support):

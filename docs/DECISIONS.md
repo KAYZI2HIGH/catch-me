@@ -74,3 +74,13 @@ Context: The Phase 4 plan (`docs/PROGRESS.md`) was posted for approval. No OGG/M
 Decision: Phase 4 plan approved. Procedural sound effects ship as WAV files, each under 50 KB. Music (batch G) stays OGG.
 Impact: AGENTS.md §10 (audio line), GDD §14, `docs/ASSETS.md` batch B rows.
 Approved by: owner
+
+## 2026-12-18 — Obstacle Rules Clarified (GDD §7.8)
+Context: GDD §7.8 left four obstacle rules open; the owner chose each.
+Decision:
+1. Van covers the tapped lane plus the neighbour closest to the Runner's lane at placement; if the tapped lane is the Runner's centre lane, the seeded RNG picks the side.
+2. Dog lands at the drop point and moves sideways toward the Runner's lane at 10 m/s, staying at that road position; within 2 m it spooks him (unchanged).
+3. Scooter crosses at the drop point, fixed on the road.
+4. An oil slip counts as a stumble: it drops coins, counts for stumble missions, and the oil dries.
+Impact: GDD §7.8; `src/core/obstacles/`, `src/core/sim.ts`, `src/core/ai/runnerAi.ts`.
+Approved by: owner

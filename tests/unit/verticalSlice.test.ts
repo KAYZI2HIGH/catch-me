@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getReviveKeyCost } from '../../src/core/obstacles/barrier';
+import { getReviveKeyCost } from '../../src/core/revive';
 import { step } from '../../src/core/sim';
 import { createInitialState } from '../../src/core/state';
 import { TUNING } from '../../src/core/tuning';

@@ -1,8 +1,10 @@
 import { decideRunnerAction, updatePerception } from './ai/runnerAi';
 import { stepBustHold } from './bust';
 import { getAiTier, getRunnerSpeed } from './heat';
+import { applyHit, findCollision, isLaneClearNear } from './collision';
 import { collectPassedLoot, getBustCoins, getStumbleCoins } from './loot';
-import { resolveBarrierCollision } from './obstacles/barrier';
+import { OBSTACLE_BEHAVIOURS } from './obstacles';
+import { chooseSpookLane, findSpookingDog } from './obstacles/dog';
 import { applyPlacements, tickCooldowns } from './placement';
 import { applyRevive } from './revive';
 import { advanceRunnerTimers, computeEffectiveRunnerSpeed } from './runner';
@@ -15,7 +17,7 @@ import {
   type SimState,
   type StepResult,
 } from './state';
-import { OBSTACLES, TUNING } from './tuning';
+import { TUNING } from './tuning';
 
 export function step(
   state: SimState,
@@ -57,7 +59,8 @@ export function step(
         obstacles.push({ ...obs, dropRemainingS: remaining });
       }
     } else if (obs.distanceM >= state.distanceM - TUNING.VISIBLE_BEHIND_M) {
-      obstacles.push({ ...obs });
+      const moved = OBSTACLE_BEHAVIOURS[obs.type].advance(obs, dt, state.runner.lane);
+      if (moved) obstacles.push(moved);
     }
   }
 
@@ -125,32 +128,52 @@ export function step(
   let trapStumbles = state.trapStumbles;
 
   if (status === 'running') {
-    const hit = resolveBarrierCollision(
+    const hit = findCollision(
       obstacles,
       runner,
       prevDistanceM,
       distanceM,
+      dt,
       clockS,
       tier.lookaheadM,
     );
-    if (hit.hitObstacleId !== null) {
-      obstacles = obstacles.filter((o) => o.id !== hit.hitObstacleId);
-      runner = {
-        ...runner,
-        stunRemainingS: OBSTACLES.barrier.stunDurationS,
-        rampRemainingS: 0,
-        switchTargetLane: null,
-        switchRemainingS: 0,
-      };
-      stumblesByType.barrier += 1;
+    if (hit) {
+      // A hit obstacle is spent; an oil slick dries (DECISIONS 2026-12-18).
+      obstacles = obstacles.filter((o) => o.id !== hit.obs.id);
+      runner = applyHit(runner, hit.obs);
+      stumblesByType[hit.obs.type] += 1;
       if (hit.trap) {
         trapStumbles += 1;
       }
       const dropCoins = getStumbleCoins(state.heat);
       loot.push({ id: nextEntityId, lane: runner.lane, distanceM, coins: dropCoins });
       nextEntityId += 1;
-      events.push({ kind: 'stumble', type: 'barrier', trap: hit.trap });
+      events.push({ kind: 'stumble', type: hit.obs.type, trap: hit.trap });
       events.push({ kind: 'lootDropped', coins: dropCoins });
+    }
+
+    // A spook is a forced shift, so it ignores the lane-change cooldown and slip lock,
+    // but a switch already under way cannot be interrupted (GDD §7.9).
+    const spooker =
+      runner.switchRemainingS > 0 || runner.stunRemainingS > 0
+        ? null
+        : findSpookingDog(obstacles, runner, distanceM);
+    if (spooker) {
+      const spook = chooseSpookLane(
+        spooker,
+        runner,
+        (lane) => isLaneClearNear(obstacles, lane, distanceM),
+        rngState,
+      );
+      rngState = spook.rngState;
+      obstacles = obstacles.filter((o) => o.id !== spooker.id);
+      runner = {
+        ...runner,
+        spookRemainingS: TUNING.DOG_NO_CONTROL_S,
+        switchTargetLane: spook.lane,
+        switchRemainingS: spook.lane === null ? 0 : TUNING.AI_SWITCH_DURATION_S,
+      };
+      events.push({ kind: 'spooked' });
     }
   }
 

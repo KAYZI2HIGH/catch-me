@@ -1,5 +1,7 @@
+import { chooseScooterSide } from './obstacles/scooter';
+import { chooseVanSecondLane } from './obstacles/van';
 import { nextRandom } from './rng';
-import type { Command, ObstacleEntity, ObstacleType, SimEvent, SimState } from './state';
+import type { Command, Lane, ObstacleEntity, ObstacleType, SimEvent, SimState } from './state';
 import { OBSTACLES, TUNING } from './tuning';
 
 export function tickCooldowns(
@@ -63,17 +65,38 @@ export function applyPlacements(
 
     chaos = Math.max(0, chaos - spec.chaosCost);
     cooldowns[cmd.type] = spec.cooldownS;
+    rngState = nextRandom(rngState).nextState;
+
+    let lane2: Lane | null = null;
+    let side: -1 | 0 | 1 = 0;
+    let dropRemainingS: number = TUNING.DROP_ANIMATION_S;
+    if (cmd.type === 'van') {
+      const pick = chooseVanSecondLane(cmd.lane, state.runner.lane, rngState);
+      lane2 = pick.lane2;
+      rngState = pick.rngState;
+    } else if (cmd.type === 'scooter') {
+      const pick = chooseScooterSide(cmd.lane, rngState);
+      side = pick.side;
+      rngState = pick.rngState;
+      // The scooter does not drop: it enters after the horn-and-arrow telegraph.
+      dropRemainingS = TUNING.SCOOTER_TELEGRAPH_S;
+      events.push({ kind: 'telegraph', type: 'scooter', side });
+    }
+
     obstacles.push({
       id: nextEntityId,
       type: cmd.type,
       lane: cmd.lane,
+      lane2,
+      lanePos: cmd.lane,
+      side,
+      progress: 0,
       distanceM: state.distanceM + TUNING.OBSTACLE_DEPLOY_DISTANCE_M,
-      dropRemainingS: TUNING.DROP_ANIMATION_S,
+      dropRemainingS,
       landed: false,
       firstSeenAtS: null,
     });
     nextEntityId += 1;
-    rngState = nextRandom(rngState).nextState;
   }
 
   return { chaos, nextEntityId, rngState };
