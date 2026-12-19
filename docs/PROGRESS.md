@@ -5,6 +5,7 @@
 - Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Owner approved batch A art in game (2026-12-18).
 
 ## Done
+- Phase 4 step 9: batch B sounds. `npm run sfx` (`scripts/gen-sfx.mjs`) writes 23 deterministic 16-bit mono 22.05 kHz WAVs to `assets/audio/` (3–41 KB each, 360 KB total), logged in `LICENSES.md`, manifest status `received`. `src/view/audio.ts` maps sim events to sounds; Game adds coin, countdown "go", dog bark, van horn and the danger heartbeat; buttons tap (`ui_back` for back/menu). Mute = player mute OR platform pause OR platform audio off OR ad showing, applied to Phaser's global sound manager by the services. Verified: all 23 load (HTTP 200) in the browser. `star` and `upgrade_buy` wait for the Phase 5 screens. Owner listening approval pending.
 - Phase 4 step 8: all six obstacles in the tray (selection, cost, cooldown, lock looks) and on the road (placeholder boxes; van across two lanes; dog sliding sideways with a 3 m "WOOF!" tell; scooter telegraph arrow then crossing; barrel rolling), coins and crates on the road, hold slot with power-up use, ring and toasts, Radar arrow. Non-tutorial runs unlock all six until Phase 5 rank unlocks. Verified in a recorded Playwright run (van, oil, dog spook, scooter telegraph and crossing, barrel, crate → Chaos Surge with ring). Note: Playwright e2e serves `dist/`, so run `npm run build` before e2e after view changes.
 - Phase 4 step 7 done: AI tiers start at heat 0/3/6/10/15; NoviceBot revised; tuning pass 2. All GDD §16 targets met (2,000 runs per bot, seeds 1–2000; confirmed on seeds 50001–51000). GDD tables match `tuning.ts`. Heat 10–14 and 15+ escape chances are near the top of their ranges.
 - Phase 4 step 7 (in progress): owner approved full-cost placement and post-slip immunity (GDD §7.5, §7.8 updated). Tuning pass 1 in `tuning.ts` (stumble ×0.20, barrier 1.2 s, barrel 1.4 s, post-bust gap 15 m, tier 3–5 reaction 0.40/0.38/0.34) logged in DECISIONS, pending owner approval before the GDD tables change. TrapperBot pincer uses a barrel blocker. `--set` tuning experiments in the harness. Result: NullBot, RandomBot pass; TrapperBot 9/12; NoviceBot 0/2. Two design questions open (tier/band alignment, NoviceBot).
@@ -42,7 +43,7 @@
 6. ~~Headless harness `npm run sim` with NullBot, RandomBot, NoviceBot, TrapperBot (§16); reports in `docs/reports/`.~~ Done.
 7. ~~Tune `tuning.ts` to the §16 targets, each change logged in `DECISIONS.md`.~~ Done.
 8. ~~View: tray selection for all six obstacles (placeholder boxes until batch C), power-up slot, radar arrow, dog bark tell at 3 m.~~ Done.
-9. Batch B: procedural SFX generator, `src/view/audio.ts` mapping sim events to sounds, mute/pause/ad silence (§14, AGENTS §9.1).
+9. ~~Batch B: procedural SFX generator, `src/view/audio.ts` mapping sim events to sounds, mute/pause/ad silence (§14, AGENTS §9.1).~~ Done (owner listening approval pending).
 10. Phase 4 gate evidence: sim reports against §16, `npm run check`, e2e.
 
 ## Known Issues

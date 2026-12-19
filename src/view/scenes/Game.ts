@@ -11,7 +11,8 @@ import {
 import { TUNING } from '../../core/tuning';
 import { ObstacleLayer } from '../objects/ObstacleLayer';
 import { ThiefView } from '../objects/ThiefView';
-import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
+import { HEARTBEAT_INTERVAL_S, sfxForEvent } from '../audio';
+import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS } from '../keys';
 import { resolveTap } from '../placement';
 import { POWER_UP_LOOK } from '../placeholders';
 import type { AppServices, ScenePayload } from '../services';
@@ -36,6 +37,10 @@ export class Game extends Phaser.Scene {
   private obstacleLayer: ObstacleLayer | null = null;
   /** GDD §7.5: the tray defaults to the last used obstacle. */
   private selectedType: ObstacleType = 'barrier';
+  // Snapshot-driven sounds: compare with the last rendered frame.
+  private shownStatus: SimState['status'] | null = null;
+  private shownCoins = 0;
+  private heartbeatS = 0;
   private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
     if (
       !this.simState ||
@@ -59,6 +64,9 @@ export class Game extends Phaser.Scene {
   }
 
   init(data?: ScenePayload): void {
+    this.shownStatus = null;
+    this.shownCoins = 0;
+    this.heartbeatS = 0;
     this.services = data?.services ?? null;
     this.resumeSimState = data?.resumeSimState ?? null;
     this.pendingCommands = [];
@@ -87,6 +95,7 @@ export class Game extends Phaser.Scene {
         hiddenAssist: isHiddenAssistDue(save.consecutiveShortRuns),
       });
     this.resumeSimState = null;
+    this.shownCoins = this.simState.coins;
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
     // Downtown road tile (batch A); repeats every 960 px. Other biomes arrive in batch E.
@@ -170,6 +179,12 @@ export class Game extends Phaser.Scene {
 
   /** Cosmetic reactions only; sounds join in with batch B (step 9). */
   private onSimEvent(event: SimEvent, gameHud: GameHud): void {
+    const sfx = sfxForEvent(event);
+    if (sfx) this.sound.play(sfx);
+    if (event.kind === 'landed' && event.type === 'van') {
+      // The van honks as it pulls away, just after the landing thud.
+      this.time.delayedCall(150, () => this.sound.play(SFX_KEYS.VAN_HORN));
+    }
     if (event.kind === 'placeRejected') {
       gameHud.shakeReject(this.selectedType);
     } else if (event.kind === 'crateCollected') {
@@ -186,11 +201,32 @@ export class Game extends Phaser.Scene {
   private renderSnapshot(state: SimState): void {
     this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state), this.selectedType);
     this.thief?.update(state.runner, state.activePowerUp === 'radar');
-    this.obstacleLayer?.update(state);
+    if (this.obstacleLayer?.update(state)) this.sound.play(SFX_KEYS.DOG_BARK);
+    this.playSnapshotSounds(state);
     if (this.road) {
       // The world scrolls downward as the Runner advances; modulo keeps the offset small.
       const tileH = this.road.height;
       this.road.tilePositionY = -((state.distanceM * TUNING.PIXELS_PER_METER) % tileH);
+    }
+  }
+
+  private playSnapshotSounds(state: SimState): void {
+    if (this.shownStatus === 'countdown' && state.status === 'running') {
+      this.sound.play(SFX_KEYS.COUNTDOWN_GO);
+    }
+    this.shownStatus = state.status;
+    // The Chaser picks loot up in batches; one chime per frame is enough.
+    if (state.coins > this.shownCoins) this.sound.play(SFX_KEYS.COIN);
+    this.shownCoins = state.coins;
+
+    if (state.status === 'running' && state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M) {
+      this.heartbeatS -= this.game.loop.delta / 1000;
+      if (this.heartbeatS <= 0) {
+        this.sound.play(SFX_KEYS.HEARTBEAT);
+        this.heartbeatS = HEARTBEAT_INTERVAL_S;
+      }
+    } else {
+      this.heartbeatS = 0;
     }
   }
 

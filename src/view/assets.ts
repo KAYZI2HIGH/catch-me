@@ -1,4 +1,4 @@
-import { ASSET_KEYS } from './keys';
+import { ASSET_KEYS, SFX_KEYS, type SfxKey } from './keys';
 
 /**
  * Batch A art (design handoff, 2026-12-18), loaded as individual SVG textures and rasterised
@@ -34,6 +34,22 @@ export function svgUrl(key: string): string {
   const url = SVG_URLS[`../../assets/svg/${key}.svg`];
   if (!url) {
     throw new Error(`Missing SVG source for ${key} in assets/svg/`);
+  }
+  return url;
+}
+
+const SFX_URLS = import.meta.glob<string>('../../assets/audio/*.wav', {
+  query: '?url&no-inline',
+  import: 'default',
+  eager: true,
+});
+
+export const SFX_ASSETS: readonly SfxKey[] = Object.values(SFX_KEYS);
+
+export function sfxUrl(key: SfxKey): string {
+  const url = SFX_URLS[`../../assets/audio/${key}.wav`];
+  if (!url) {
+    throw new Error(`Missing sound ${key} in assets/audio/ (run npm run sfx)`);
   }
   return url;
 }

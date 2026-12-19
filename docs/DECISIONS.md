@@ -164,3 +164,13 @@ Decision:
 6. Everything except the barrier and Pip is a flat placeholder box at its manifest size until batches C and D. Brake has no pose yet; the slower run cycle shows it.
 Impact: `src/view/` (placement, hudLayout, worldLayout, placeholders, ObstacleTray, HoldSlot, ObstacleLayer, ThiefView, Game).
 Approved by: pending owner review
+
+## 2026-12-19 — Batch B Sound Effects (GDD §14)
+Context: Phase 4 step 9; owner chose WAV effects (2026-12-18).
+Decision:
+1. Effects are synthesised by `scripts/gen-sfx.mjs` (Node built-ins only, seeded noise, so regenerating gives identical files): 16-bit mono 22.05 kHz, peak-normalised, 3–41 KB each.
+2. Triggers: drop sounds when an obstacle lands (the scooter's when it starts crossing), `scooter_horn` on its telegraph, `van_horn` 0.15 s after the van lands, `dog_bark` when a dog's 3 m tell starts, `slip` for oil and `stumble` for other hits, `ui_buzz` on a rejected placement, `crate` on pick-up, `power_up` on use, `coin` when the Chaser collects loot, `countdown_go` at the start, `heartbeat` every 0.9 s while the gap is in the red zone (≥ 20 m), `bust_jingle` and `escape_sting`. Buttons play `ui_tap`, back and menu buttons `ui_back`.
+3. One global mute: player setting, platform pause, platform audio signal or an ad on screen each silence the game's sound manager.
+4. `star` and `upgrade_buy` are generated now but first used on the Phase 5 results and shop screens. Music (two loops, batch G) is not part of this step.
+Impact: `scripts/gen-sfx.mjs`, `assets/audio/`, `src/view/audio.ts`, `src/view/services.ts`, `src/view/scenes/*`, `src/view/ui/button.ts`.
+Approved by: pending owner listening approval

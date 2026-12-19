@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { SVG_ASSETS, svgUrl } from '../assets';
+import { SFX_ASSETS, sfxUrl, SVG_ASSETS, svgUrl } from '../assets';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_FILES, FONT_STACK } from '../ui/theme';
 import { createAppServices, type ScenePayload } from '../services';
@@ -16,6 +16,9 @@ export class Boot extends Phaser.Scene {
     }
     for (const asset of SVG_ASSETS) {
       this.load.svg(asset.key, svgUrl(asset.key), { width: asset.width, height: asset.height });
+    }
+    for (const key of SFX_ASSETS) {
+      this.load.audio(key, sfxUrl(key));
     }
   }
 
@@ -41,6 +44,7 @@ export class Boot extends Phaser.Scene {
       if (cancelled) {
         return;
       }
+      services.attachSound(this.game.sound);
       services.adapter.gameReady();
       const payload: ScenePayload = { services };
       this.scene.start(SCENE_KEYS.MENU, payload);

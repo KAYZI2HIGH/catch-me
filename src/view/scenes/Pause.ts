@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
+import { DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS } from '../keys';
 import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
@@ -54,10 +54,20 @@ export class Pause extends Phaser.Scene {
     resumeBtn.rect.setDepth(DEPTHS.OVERLAY);
     resumeBtn.label.setDepth(DEPTHS.OVERLAY + 1);
 
-    const menuBtn = createTextButton(this, width / 2, 520, 260, 64, 'MENU', PALETTE.ROAD, () => {
-      this.scene.stop(SCENE_KEYS.GAME);
-      this.scene.start(SCENE_KEYS.MENU, { services });
-    });
+    const menuBtn = createTextButton(
+      this,
+      width / 2,
+      520,
+      260,
+      64,
+      'MENU',
+      PALETTE.ROAD,
+      () => {
+        this.scene.stop(SCENE_KEYS.GAME);
+        this.scene.start(SCENE_KEYS.MENU, { services });
+      },
+      SFX_KEYS.UI_BACK,
+    );
     menuBtn.rect.setDepth(DEPTHS.OVERLAY);
     menuBtn.label.setDepth(DEPTHS.OVERLAY + 1);
 

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { PALETTE, SCENE_KEYS } from '../keys';
+import { PALETTE, SCENE_KEYS, SFX_KEYS } from '../keys';
 import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
 import { createTextButton } from '../ui/button';
@@ -48,9 +48,19 @@ export class Missions extends Phaser.Scene {
       )
       .setOrigin(0.5);
 
-    createTextButton(this, width / 2, height - 110, 240, 64, 'BACK', PALETTE.ROAD, () => {
-      this.scene.start(SCENE_KEYS.MENU, { services });
-    });
+    createTextButton(
+      this,
+      width / 2,
+      height - 110,
+      240,
+      64,
+      'BACK',
+      PALETTE.ROAD,
+      () => {
+        this.scene.start(SCENE_KEYS.MENU, { services });
+      },
+      SFX_KEYS.UI_BACK,
+    );
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.services = null;

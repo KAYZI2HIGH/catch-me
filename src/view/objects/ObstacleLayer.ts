@@ -34,6 +34,9 @@ export class ObstacleLayer {
   /** The 3 m → 2 m bark window lasts ~0.1 s at run speed, so the bubble lingers after a spook. */
   private readonly lingeringBark: Phaser.GameObjects.Text;
   private lastBarkX = 0;
+  /** Id of the last dog that barked, so each dog's bark sound plays once. */
+  private lastBarkDogId = -1;
+  private barkStarted = false;
   private lastBarkY = 0;
   private readonly scene: Phaser.Scene;
   private readonly hide = (o: { setVisible(v: boolean): unknown }): void => {
@@ -62,7 +65,9 @@ export class ObstacleLayer {
     );
   }
 
-  update(state: SimState): void {
+  /** Returns true when a dog starts its bark tell this frame (Game plays the sound). */
+  update(state: SimState): boolean {
+    this.barkStarted = false;
     this.barriers.releaseAll(this.hide);
     this.boxes.releaseAll(this.hide);
     this.warns.releaseAll(this.hide);
@@ -84,6 +89,7 @@ export class ObstacleLayer {
       }
       piece.setPosition(x, y).setVisible(true);
     }
+    return this.barkStarted;
   }
 
   private drawObstacle(obs: ObstacleEntity, state: SimState): void {
@@ -125,6 +131,10 @@ export class ObstacleLayer {
       .setVisible(true);
 
     if (isDogBarking(obs, state.runner, state.distanceM)) {
+      if (obs.id !== this.lastBarkDogId) {
+        this.lastBarkDogId = obs.id;
+        this.barkStarted = true;
+      }
       this.lastBarkX = x;
       this.lastBarkY = y - frame.h / 2 - 4;
       this.barks.acquire()?.setPosition(this.lastBarkX, this.lastBarkY).setVisible(true);

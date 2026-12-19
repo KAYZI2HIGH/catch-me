@@ -26,6 +26,6 @@ Only listen and approve. When the sounds are in the game, the agent will ask you
 
 ## Done when
 
-- [ ] All 23 sounds generated, under 50 KB each, logged in `LICENSES.md`.
-- [ ] Sounds play on their game events and respect mute, pause and ads.
+- [x] All 23 sounds generated, under 50 KB each, logged in `LICENSES.md` (2026-12-19).
+- [x] Sounds play on their game events and respect mute, pause and ads (2026-12-19).
 - [ ] Owner approves them in game.

@@ -109,29 +109,29 @@ All procedural SFX exported as WAV under 50 KB each (DECISIONS 2026-12-18) (`AGE
 
 | Key | Description | Spec | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `ui_tap` | UI button tap click | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `ui_back` | UI back/cancel chirp | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `ui_buzz` | Invalid placement / low chaos buzz | WAV < 50 KB | n/a | n/a | §7.5, §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_barrier` | Barrier landing thud | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_oil` | Oil slick splash | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_van` | Delivery van heavy thump | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_dog` | Stray dog paw drop | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_scooter` | Scooter drop cue | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `drop_barrel` | Rolling barrel wood thud | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `dog_bark` | Stray dog bark telegraph (sound; shares its key with the sprite, separate Phaser caches) | WAV < 50 KB | n/a | n/a | §13.0.1, §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `scooter_horn` | Scooter horn telegraph | WAV < 50 KB | n/a | n/a | §7.8, §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `van_horn` | Delivery van horn | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `stumble` | Runner stumble comic impact | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `slip` | Runner oil slip slide | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `bust_jingle` | Bust fanfare jingle | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `escape_sting` | Escape / run over sting | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `coin` | Coin pickup chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `crate` | Crate pickup pop | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `power_up` | Power-up activation chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `star` | Mission / bonus star chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `upgrade_buy` | Shop / upgrade purchase chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `countdown_go` | Run start countdown cue | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | placeholder | Pending Batch B |
-| `heartbeat` | Escape danger pulse (`gap >= 20 m`) | WAV < 50 KB | n/a | n/a | §10.3, §14 | B | sfx-procedural | placeholder | Pending Batch B |
+| `ui_tap` | UI button tap click | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/ui_tap.wav`) |
+| `ui_back` | UI back/cancel chirp | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/ui_back.wav`) |
+| `ui_buzz` | Invalid placement / low chaos buzz | WAV < 50 KB | n/a | n/a | §7.5, §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/ui_buzz.wav`) |
+| `drop_barrier` | Barrier landing thud | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/drop_barrier.wav`) |
+| `drop_oil` | Oil slick splash | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/drop_oil.wav`) |
+| `drop_van` | Delivery van heavy thump | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/drop_van.wav`) |
+| `drop_dog` | Stray dog paw drop | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/drop_dog.wav`) |
+| `drop_scooter` | Scooter drop cue | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/drop_scooter.wav`) |
+| `drop_barrel` | Rolling barrel wood thud | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/drop_barrel.wav`) |
+| `dog_bark` | Stray dog bark telegraph (sound; shares its key with the sprite, separate Phaser caches) | WAV < 50 KB | n/a | n/a | §13.0.1, §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/dog_bark.wav`) |
+| `scooter_horn` | Scooter horn telegraph | WAV < 50 KB | n/a | n/a | §7.8, §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/scooter_horn.wav`) |
+| `van_horn` | Delivery van horn | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/van_horn.wav`) |
+| `stumble` | Runner stumble comic impact | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/stumble.wav`) |
+| `slip` | Runner oil slip slide | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/slip.wav`) |
+| `bust_jingle` | Bust fanfare jingle | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/bust_jingle.wav`) |
+| `escape_sting` | Escape / run over sting | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/escape_sting.wav`) |
+| `coin` | Coin pickup chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/coin.wav`) |
+| `crate` | Crate pickup pop | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/crate.wav`) |
+| `power_up` | Power-up activation chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/power_up.wav`) |
+| `star` | Mission / bonus star chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/star.wav`) |
+| `upgrade_buy` | Shop / upgrade purchase chime | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/upgrade_buy.wav`) |
+| `countdown_go` | Run start countdown cue | WAV < 50 KB | n/a | n/a | §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/countdown_go.wav`) |
+| `heartbeat` | Escape danger pulse (`gap >= 20 m`) | WAV < 50 KB | n/a | n/a | §10.3, §14 | B | sfx-procedural | received | `LICENSES.md` 2026-12-19 (`assets/audio/heartbeat.wav`) |
 
 ---
 

@@ -35,6 +35,35 @@ export const ASSET_KEYS = {
   UI_BTN_PLAY: 'ui_btn_play',
 } as const;
 
+/** GDD §14 sound effects (batch B, `npm run sfx`). Files are assets/audio/<key>.wav. */
+export const SFX_KEYS = {
+  UI_TAP: 'ui_tap',
+  UI_BACK: 'ui_back',
+  UI_BUZZ: 'ui_buzz',
+  DROP_BARRIER: 'drop_barrier',
+  DROP_OIL: 'drop_oil',
+  DROP_VAN: 'drop_van',
+  DROP_DOG: 'drop_dog',
+  DROP_SCOOTER: 'drop_scooter',
+  DROP_BARREL: 'drop_barrel',
+  DOG_BARK: 'dog_bark',
+  SCOOTER_HORN: 'scooter_horn',
+  VAN_HORN: 'van_horn',
+  STUMBLE: 'stumble',
+  SLIP: 'slip',
+  BUST_JINGLE: 'bust_jingle',
+  ESCAPE_STING: 'escape_sting',
+  COIN: 'coin',
+  CRATE: 'crate',
+  POWER_UP: 'power_up',
+  STAR: 'star',
+  UPGRADE_BUY: 'upgrade_buy',
+  COUNTDOWN_GO: 'countdown_go',
+  HEARTBEAT: 'heartbeat',
+} as const;
+
+export type SfxKey = (typeof SFX_KEYS)[keyof typeof SFX_KEYS];
+
 export const ANIM_KEYS = {
   THIEF_RUN: 'thief_run',
 } as const;

@@ -4,8 +4,19 @@ import { TUNING } from '../core/tuning';
 import { createPlatformAdapter } from '../platform';
 import type { PlatformAdapter } from '../platform/PlatformAdapter';
 
+/** The part of Phaser's sound manager the services need; kept minimal so tests can fake it. */
+export interface MuteTarget {
+  mute: boolean;
+}
+
 export interface AppServices {
   readonly adapter: PlatformAdapter;
+  /** Boot hands over the game's sound manager once; its mute then follows the flags below. */
+  attachSound(sound: MuteTarget): void;
+  /** True while a platform ad is on screen (AGENTS §9.1: silence audio during ads). */
+  setAdShowing(showing: boolean): void;
+  /** Audio is silent when the player muted it, the platform paused us, or an ad is up. */
+  isAudioSilenced(): boolean;
   getSave(): SaveData;
   updateSave(next: SaveData): Promise<void>;
   isAudioMuted(): boolean;
@@ -54,23 +65,40 @@ export async function createAppServices(
   let currentSave = loaded ? migrateSave(loaded) : createDefaultSave();
   let audioMuted = !currentSave.soundEnabled;
   let platformPaused = false;
+  let adShowing = false;
+  let sound: MuteTarget | null = null;
+  const applyMute = (): void => {
+    if (sound) sound.mute = audioMuted || platformPaused || adShowing;
+  };
   let sessionRunCount = 0;
   let lastInterstitialAtMs = -Infinity;
 
   adapter.onAudioEnabledChange((enabled) => {
     audioMuted = !enabled;
+    applyMute();
   });
 
   adapter.onPause(() => {
     platformPaused = true;
+    applyMute();
   });
 
   adapter.onResume(() => {
     platformPaused = false;
+    applyMute();
   });
 
   return {
     adapter,
+    attachSound: (target: MuteTarget) => {
+      sound = target;
+      applyMute();
+    },
+    setAdShowing: (showing: boolean) => {
+      adShowing = showing;
+      applyMute();
+    },
+    isAudioSilenced: () => audioMuted || platformPaused || adShowing,
     getSave: () => currentSave,
     updateSave: async (next: SaveData) => {
       currentSave = next;
@@ -79,10 +107,12 @@ export async function createAppServices(
     isAudioMuted: () => audioMuted,
     setAudioMuted: (muted: boolean) => {
       audioMuted = muted;
+      applyMute();
     },
     isPlatformPaused: () => platformPaused,
     setPlatformPaused: (paused: boolean) => {
       platformPaused = paused;
+      applyMute();
     },
     getSessionRunCount: () => sessionRunCount,
     recordRunCompleted: () => {

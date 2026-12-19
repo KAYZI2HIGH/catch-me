@@ -77,8 +77,10 @@ export class GameOver extends Phaser.Scene {
         () => {
           if (this.adShowing) return;
           this.adShowing = true;
+          services.setAdShowing(true);
           void services.adapter.showRewarded('revive').then((result) => {
             this.adShowing = false;
+            services.setAdShowing(false);
             if (!this.scene.isActive()) return;
             if (result === 'completed') {
               this.scene.start(SCENE_KEYS.GAME, { services, resumeSimState: simState });
@@ -103,8 +105,10 @@ export class GameOver extends Phaser.Scene {
       this.adShowing = true;
       services.recordInterstitialShown(Date.now());
       // Every AdResult continues to Results; the game never waits on a failed ad.
+      services.setAdShowing(true);
       void services.adapter.showInterstitial().then(() => {
         this.adShowing = false;
+        services.setAdShowing(false);
         if (this.scene.isActive()) {
           this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
         }

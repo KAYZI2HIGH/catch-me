@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DEPTHS, PALETTE } from '../keys';
+import { DEPTHS, PALETTE, SFX_KEYS, type SfxKey } from '../keys';
 import { TYPE, textStyle } from './theme';
 
 export interface TextButton {
@@ -17,6 +17,8 @@ export function createTextButton(
   text: string,
   fillColor: number,
   onTap: () => void,
+  /** Global mute (services) silences it when needed. Back and menu buttons pass `ui_back`. */
+  sfx: SfxKey = SFX_KEYS.UI_TAP,
 ): TextButton {
   const rect = scene.add
     .rectangle(x, y, width, height, fillColor)
@@ -29,7 +31,10 @@ export function createTextButton(
     .setOrigin(0.5)
     .setDepth(DEPTHS.HUD + 1);
 
-  rect.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, onTap);
+  rect.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+    scene.sound.play(sfx);
+    onTap();
+  });
 
   return {
     rect,
