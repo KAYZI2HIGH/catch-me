@@ -224,3 +224,12 @@ Decision:
 4. Safety Net strength: the net as bought is strength 1 (gap reset 20 m); the upgrade can be bought twice (16 m, 12 m), so `SAFETY_NET_MAX_LEVEL` is 2 purchases. Score Booster and Safety Net are used up when a run starts with them equipped; an item not owned is ignored.
 5. Applying a run also ends the tutorial and updates the hidden-assist streak (moved from the Game Over screen when the view is wired). Rank-ups report the newly unlocked obstacles for the intro card.
 Approved by: pending owner review
+
+## 2026-12-19 — Batch D Integration Choices
+Context: batch D cut from the owner's canvas (board 15) and integrated.
+Decision:
+1. All 32 icons on the board are cut, including 13 not in the manifest (play, score booster, multiplier, back, close, arrow, ad, check, chaos regen, chaos cap, Bruno's head, Pip's head, settings); manifest rows added. The agent drew `ui_icon_crate` (44 × 44).
+2. Buttons, panels, bars, tray slots and the gap meter stay built in code from the design tokens (handoff board 22), so `ui_btn_play`, `ui_gap_bar` and `ui_chaos_bar` have no files.
+3. Heat pips use the flame icon: dim (40%) when off, full when lit, on a gold disc above heat 5 (keeps the approved orange-then-gold rule).
+4. The gap meter shows Bruno's head at 0 m and Pip's head at the current gap; the Radar marker is the arrow icon turned to point down.
+Approved by: pending owner visual approval of batch D

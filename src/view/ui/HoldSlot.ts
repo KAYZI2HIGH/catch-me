@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { PowerUpType, SimState } from '../../core/state';
 import { POWER_UPS } from '../../core/tuning';
-import { DEPTHS, PALETTE } from '../keys';
+import { DEPTHS, PALETTE, powerUpIconKey } from '../keys';
 import { POWER_UP_LOOK } from '../placeholders';
 import { HUD_LAYOUT } from './hudLayout';
 import { TYPE, textStyle } from './theme';
@@ -10,11 +10,10 @@ const RING_STEPS = 40;
 
 /**
  * GDD §7.11 hold slot (right edge). Shows the held power-up, or the running one with a
- * draining ring. The tap itself is routed by `resolveTap`. Placeholder icons until batch D.
+ * draining ring. The tap itself is routed by `resolveTap`. Batch D icons.
  */
 export class HoldSlot {
-  private readonly icon: Phaser.GameObjects.Arc;
-  private readonly label: Phaser.GameObjects.Text;
+  private readonly icon: Phaser.GameObjects.Image;
   private readonly ring: Phaser.GameObjects.Graphics;
   private readonly toast: Phaser.GameObjects.Text;
   private shownHeld: PowerUpType | null | undefined = undefined;
@@ -28,22 +27,10 @@ export class HoldSlot {
       .setStrokeStyle(6, PALETTE.UI_TEXT, 0.4)
       .setDepth(DEPTHS.HUD);
     this.icon = scene.add
-      .circle(S.cx, S.cy, S.circleD / 2 - 14, PALETTE.UI_PANEL)
-      .setStrokeStyle(4, PALETTE.UI_TEXT)
+      .image(S.cx, S.cy, powerUpIconKey('radar'))
+      .setDisplaySize(S.circleD - 24, S.circleD - 24)
       .setDepth(DEPTHS.HUD + 1)
       .setVisible(false);
-    this.label = scene.add
-      .text(
-        S.cx,
-        S.cy,
-        '',
-        textStyle(TYPE.LABEL, PALETTE.UI_TEXT_HEX, {
-          stroke: PALETTE.UI_PANEL_HEX,
-          strokeThickness: 5,
-        }),
-      )
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD + 2);
     this.ring = scene.add.graphics().setDepth(DEPTHS.HUD + 2);
     this.toast = scene.add
       .text(
@@ -71,9 +58,11 @@ export class HoldSlot {
       const shown = held ?? active;
       this.icon.setVisible(shown !== null);
       if (shown !== null) {
-        this.icon.setFillStyle(POWER_UP_LOOK[shown].color).setAlpha(held !== null ? 1 : 0.5);
+        this.icon
+          .setTexture(powerUpIconKey(shown))
+          .setDisplaySize(HUD_LAYOUT.HOLD_SLOT.circleD - 24, HUD_LAYOUT.HOLD_SLOT.circleD - 24)
+          .setAlpha(held !== null ? 1 : 0.5);
       }
-      this.label.setText(shown === null ? '' : POWER_UP_LOOK[shown].label);
       this.shownRingStep = -1;
     }
 

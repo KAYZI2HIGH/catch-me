@@ -1,16 +1,15 @@
 import Phaser from 'phaser';
 import type { ObstacleType, SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { DEPTHS, PALETTE } from '../keys';
+import { DEPTHS, PALETTE, UI_KEYS } from '../keys';
 import { gapMeterY, heatPips, HUD_LAYOUT, type HeatPip } from './hudLayout';
 import { HoldSlot } from './HoldSlot';
 import { ObstacleTray } from './ObstacleTray';
 import { TYPE, textStyle } from './theme';
 
-const PIP_COLORS: Record<Exclude<HeatPip, 'off'>, number> = {
-  orange: PALETTE.CHASER_RED,
-  gold: PALETTE.VAN_YELLOW,
-};
+/** Icon scales: the 64 px batch D icons at HUD size. */
+const COIN_ICON_SCALE = 0.4;
+const HEAD_ICON_SCALE = 0.55;
 
 /** Placeholder HUD at final positions (design handoff board 23). Art arrives in batch D. */
 export class GameHud {
@@ -18,9 +17,11 @@ export class GameHud {
   private readonly multiplierChip: Phaser.GameObjects.Rectangle;
   private readonly multiplierText: Phaser.GameObjects.Text;
   private readonly coinsChip: Phaser.GameObjects.Rectangle;
-  private readonly coinsIcon: Phaser.GameObjects.Arc;
+  private readonly coinsIcon: Phaser.GameObjects.Image;
   private readonly coinsText: Phaser.GameObjects.Text;
+  /** Gold disc behind a flame once heat passes 5 (design decision 2026-12-18). */
   private readonly heatPipArcs: Phaser.GameObjects.Arc[] = [];
+  private readonly heatFlames: Phaser.GameObjects.Image[] = [];
   private readonly heatPipStates: HeatPip[] = [];
   private readonly heatNumber: Phaser.GameObjects.Text;
   private readonly countdownText: Phaser.GameObjects.Text;
@@ -28,7 +29,7 @@ export class GameHud {
   private readonly stumbleText: Phaser.GameObjects.Text;
   private readonly chaosFill: Phaser.GameObjects.Rectangle;
   private readonly chaosLabel: Phaser.GameObjects.Text;
-  private readonly gapRunnerPip: Phaser.GameObjects.Rectangle;
+  private readonly gapRunnerPip: Phaser.GameObjects.Image;
   private readonly chaserArrow: Phaser.GameObjects.Triangle;
   private readonly dangerVignette: Phaser.GameObjects.Rectangle;
   private readonly tray: ObstacleTray;
@@ -48,14 +49,7 @@ export class GameHud {
     // Pause: 64 px visible tile inside an 80 px touch area.
     const pauseCx = L.PAUSE.x + L.PAUSE.w / 2;
     const pauseCy = L.PAUSE.y + L.PAUSE.h / 2;
-    scene.add
-      .rectangle(pauseCx, pauseCy, L.PAUSE.tile, L.PAUSE.tile, PALETTE.ROAD)
-      .setStrokeStyle(6, PALETTE.UI_PANEL)
-      .setDepth(DEPTHS.HUD);
-    scene.add
-      .text(pauseCx, pauseCy, 'II', textStyle(TYPE.LABEL))
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.HUD + 1);
+    scene.add.image(pauseCx, pauseCy, UI_KEYS.PAUSE).setDepth(DEPTHS.HUD);
     scene.add
       .zone(pauseCx, pauseCy, L.PAUSE.w, L.PAUSE.h)
       .setInteractive({ useHandCursor: true })
@@ -83,8 +77,8 @@ export class GameHud {
       .setStrokeStyle(4, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD);
     this.coinsIcon = scene.add
-      .circle(0, coinsCy, 12, PALETTE.VAN_YELLOW)
-      .setStrokeStyle(3, PALETTE.UI_PANEL)
+      .image(0, coinsCy, UI_KEYS.COIN)
+      .setScale(COIN_ICON_SCALE)
       .setDepth(DEPTHS.HUD + 1);
     this.coinsText = scene.add
       .text(coinsRight - 12, coinsCy, '0', textStyle(TYPE.LABEL))
@@ -93,10 +87,15 @@ export class GameHud {
 
     const pipStep = L.HEAT.w / L.HEAT.pips;
     for (let i = 0; i < L.HEAT.pips; i += 1) {
+      const x = L.HEAT.x + pipStep * (i + 0.5);
       this.heatPipArcs.push(
+        scene.add.circle(x, L.HEAT.cy, L.HEAT.pipD / 2, PALETTE.VAN_YELLOW).setDepth(DEPTHS.HUD),
+      );
+      this.heatFlames.push(
         scene.add
-          .circle(L.HEAT.x + pipStep * (i + 0.5), L.HEAT.cy, L.HEAT.pipD / 2, PALETTE.CHASER_RED)
-          .setDepth(DEPTHS.HUD),
+          .image(x, L.HEAT.cy, UI_KEYS.HEAT)
+          .setDisplaySize(L.HEAT.pipD + 6, L.HEAT.pipD + 6)
+          .setDepth(DEPTHS.HUD + 1),
       );
     }
     this.heatNumber = scene.add
@@ -123,14 +122,15 @@ export class GameHud {
         .rectangle(meterCx, (top + bottom) / 2, G.w - 10, bottom - top, color)
         .setDepth(DEPTHS.HUD + 1);
     }
+    // Chef Bruno sits at the 0 m end; Pip's head marks the current gap.
     scene.add
-      .rectangle(meterCx, G.zeroY + 10, G.w, 16, PALETTE.CHASER_RED)
-      .setStrokeStyle(3, PALETTE.UI_PANEL)
+      .image(meterCx, G.zeroY + 14, UI_KEYS.CHASER_HEAD)
+      .setScale(HEAD_ICON_SCALE)
       .setDepth(DEPTHS.HUD + 2);
     this.gapRunnerPip = scene.add
-      .rectangle(meterCx, G.zeroY, G.w + 6, 14, PALETTE.RUNNER_TEAL)
-      .setStrokeStyle(3, PALETTE.UI_PANEL)
-      .setDepth(DEPTHS.HUD + 2);
+      .image(meterCx, G.zeroY, UI_KEYS.THIEF_HEAD)
+      .setScale(HEAD_ICON_SCALE)
+      .setDepth(DEPTHS.HUD + 3);
 
     this.holdSlot = new HoldSlot(scene);
 
@@ -237,11 +237,8 @@ export class GameHud {
       heatPips(state.heat, this.heatPipStates);
       this.heatPipArcs.forEach((arc, i) => {
         const pip = this.heatPipStates[i] ?? 'off';
-        if (pip === 'off') {
-          arc.setFillStyle(PALETTE.UI_PANEL, 0).setStrokeStyle(4, PALETTE.UI_TEXT, 0.4);
-        } else {
-          arc.setFillStyle(PIP_COLORS[pip], 1).setStrokeStyle(4, PALETTE.UI_PANEL, 1);
-        }
+        arc.setVisible(pip === 'gold').setStrokeStyle(4, PALETTE.UI_PANEL, 1);
+        this.heatFlames[i]?.setAlpha(pip === 'off' ? 0.4 : 1);
       });
       this.heatNumber.setText(`${state.heat}`);
     }

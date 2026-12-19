@@ -4,11 +4,11 @@ import { TUNING } from '../../core/tuning';
 import {
   ANIM_KEYS,
   DEPTHS,
-  PALETTE,
   THIEF_SKINS,
   thiefTextureKey,
   type ThiefPoseSuffix,
   type ThiefSkin,
+  UI_KEYS,
 } from '../keys';
 import {
   laneCenterX,
@@ -37,8 +37,8 @@ function runAnimKey(skin: ThiefSkin): string {
 /** Pip (batches A and C). Renders the runner snapshot; never feeds back into the simulation. */
 export class ThiefView {
   private readonly sprite: Phaser.GameObjects.Sprite;
-  /** Radar (GDD §7.11): marks the lane he intends to take. Placeholder until batch D. */
-  private readonly radarArrow: Phaser.GameObjects.Triangle;
+  /** Radar (GDD §7.11): marks the lane he intends to take. */
+  private readonly radarArrow: Phaser.GameObjects.Image;
   private pose: ThiefPose | null = null;
   private skin: ThiefSkin = 'classic';
 
@@ -58,10 +58,10 @@ export class ThiefView {
       .sprite(scene.scale.width / 2, TUNING.RUNNER_SCREEN_Y, thiefTextureKey('classic', 'run_01'))
       .setOrigin(0.5, 0.5)
       .setDepth(DEPTHS.THIEF);
-    // Points down at the lane, ahead of him on the road.
+    // The batch D arrow points up; turned to point down at the lane.
     this.radarArrow = scene.add
-      .triangle(0, TUNING.RUNNER_SCREEN_Y - 120, -26, -20, 26, -20, 0, 22, PALETTE.RUNNER_TEAL)
-      .setStrokeStyle(5, PALETTE.UI_PANEL)
+      .image(0, TUNING.RUNNER_SCREEN_Y - 120, UI_KEYS.ARROW)
+      .setAngle(180)
       .setDepth(DEPTHS.FX)
       .setVisible(false);
   }

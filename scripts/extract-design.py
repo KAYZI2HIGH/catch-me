@@ -1,6 +1,6 @@
-"""Batch C: cut sprites out of the owner's Claude Design canvas boards (AGENTS §10.1, DECISIONS 2026-12-19).
+"""Batches C and D: cut sprites out of the owner's Claude Design canvas boards (AGENTS §10.1, DECISIONS 2026-12-19).
 
-Usage: python scripts/extract-design.py <folder with the downloaded project/*.dc.html boards>
+Usage: python scripts/extract-design.py <folder with the downloaded project/*.dc.html boards> <C|D>
 Then: npx svgo assets/svg/<new files>
 
 Each drawing on a board is an inline <svg> followed by its state caption. Drawings are already at
@@ -37,6 +37,17 @@ SPRITES = [
     ("Obstacles", 7, "obs_van", 344, 232),
     ("Obstacles", 10, "obs_scooter", 144, 92),
     ("Obstacles", 13, "obs_barrel", 84, 84),
+]
+
+# Batch D: board 15 "Icon set", drawings 1-32, each a 64 x 64 icon in a 0 0 64 64 viewBox.
+ICONS = [
+    "ui_tray_barrier", "ui_tray_oil", "ui_tray_van", "ui_tray_dog", "ui_tray_scooter", "ui_tray_barrel",
+    "ui_pw_double", "ui_pw_chaos", "ui_pw_sprint", "ui_pw_radar",
+    "ui_icon_coin", "ui_icon_key", "ui_icon_heat", "ui_mission_icons", "ui_btn_pause", "ui_icon_play",
+    "ui_btn_sound_on", "ui_btn_sound_off", "ui_icon_lock", "ui_icon_safetynet", "ui_icon_booster",
+    "ui_icon_multiplier", "ui_icon_back", "ui_icon_close", "ui_icon_arrow", "ui_icon_ad", "ui_icon_check",
+    "ui_icon_chaos_regen", "ui_icon_chaos_cap", "ui_icon_chaser_head", "ui_icon_thief_head",
+    "ui_icon_settings",
 ]
 
 # Pip's poses on board 3 and their frames; skins are drawings 12-14 on the same board.
@@ -138,12 +149,21 @@ def write(key: str, svg: str) -> None:
 
 def main() -> None:
     folder = Path(sys.argv[1])
+    batch = sys.argv[2] if len(sys.argv) > 2 else ""
+    if batch not in ("C", "D"):
+        raise SystemExit("Pass the batch to cut: C or D (approved batches are not rewritten).")
     cache: dict[str, list[str]] = {}
 
     def board(name: str) -> list[str]:
         if name not in cache:
             cache[name] = drawings(folder, name)
         return cache[name]
+
+    if batch == "D":
+        icons = board("Icons")
+        for i, key in enumerate(ICONS, start=1):
+            write(key, f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">{inner(icons[i])}</svg>')
+        return
 
     for name, index, key, w, h in SPRITES:
         write(key, frame(inner(board(name)[index]), w, h))

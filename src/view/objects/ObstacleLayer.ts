@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { ObstacleEntity, ObstacleType, SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { ASSET_KEYS, DEPTHS, PALETTE } from '../keys';
+import { ASSET_KEYS, DEPTHS, PALETTE, UI_KEYS } from '../keys';
 import { TYPE, textStyle } from '../ui/theme';
 import { isDogBarking, obstacleX, scooterWarnX, worldY } from '../worldLayout';
 import { ObjectPool } from './ObjectPool';
@@ -11,7 +11,7 @@ const WARN_POOL = 4;
 const BARK_POOL = 4;
 const BREAK_POOL = 6;
 const LOOT_POOL = 48;
-const COIN_PX = 22;
+const COIN_PX = 28;
 const CRATE_PX = 44;
 /** Handoff board 21: dog run loop 8 fps; scooter warning blinks 3 times in 0.6 s. */
 const DOG_RUN_FPS = 8;
@@ -48,7 +48,7 @@ export class ObstacleLayer {
   private readonly warns: ObjectPool<Phaser.GameObjects.Container>;
   private readonly barks: ObjectPool<Phaser.GameObjects.Text>;
   private readonly breaks: ObjectPool<Phaser.GameObjects.Image>;
-  private readonly loot: ObjectPool<Phaser.GameObjects.Rectangle>;
+  private readonly loot: ObjectPool<Phaser.GameObjects.Image>;
   /** The 3 m → 2 m bark window lasts ~0.1 s at run speed, so the bubble lingers after a spook. */
   private readonly lingeringBark: Phaser.GameObjects.Text;
   private lastBarkX = 0;
@@ -94,11 +94,7 @@ export class ObstacleLayer {
     );
     this.loot = new ObjectPool(
       LOOT_POOL,
-      () =>
-        scene.add
-          .rectangle(0, 0, COIN_PX, COIN_PX)
-          .setStrokeStyle(3, PALETTE.UI_PANEL)
-          .setDepth(DEPTHS.LOOT),
+      () => scene.add.image(0, 0, UI_KEYS.COIN).setDepth(DEPTHS.LOOT),
       this.hide,
     );
   }
@@ -128,10 +124,9 @@ export class ObstacleLayer {
       if (!piece) break;
       const x = TUNING.LANE_WIDTH_PX * item.lane + TUNING.LANE_WIDTH_PX / 2;
       if (item.crate) {
-        piece.setSize(CRATE_PX, CRATE_PX).setFillStyle(PALETTE.CHAOS).setAngle(0);
+        piece.setTexture(UI_KEYS.CRATE).setDisplaySize(CRATE_PX, CRATE_PX);
       } else {
-        // A coin pile reads as a yellow diamond until the batch D coin art.
-        piece.setSize(COIN_PX, COIN_PX).setFillStyle(PALETTE.VAN_YELLOW).setAngle(45);
+        piece.setTexture(UI_KEYS.COIN).setDisplaySize(COIN_PX, COIN_PX);
       }
       piece.setPosition(x, y).setVisible(true);
     }

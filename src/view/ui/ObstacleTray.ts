@@ -1,8 +1,7 @@
 import Phaser from 'phaser';
 import type { ObstacleType, SimState } from '../../core/state';
 import { OBSTACLES } from '../../core/tuning';
-import { DEPTHS, PALETTE } from '../keys';
-import { OBSTACLE_LOOK } from '../placeholders';
+import { DEPTHS, PALETTE, trayIconKey, UI_KEYS } from '../keys';
 import { HUD_LAYOUT, TRAY_ORDER } from './hudLayout';
 import { TYPE, textStyle } from './theme';
 
@@ -11,10 +10,9 @@ interface TraySlot {
   baseY: number;
   parts: Phaser.GameObjects.Container;
   tile: Phaser.GameObjects.Rectangle;
-  icon: Phaser.GameObjects.Rectangle;
-  iconLabel: Phaser.GameObjects.Text;
+  icon: Phaser.GameObjects.Image;
   cooldown: Phaser.GameObjects.Rectangle;
-  lock: Phaser.GameObjects.Container;
+  lock: Phaser.GameObjects.Image;
   pill: Phaser.GameObjects.Rectangle;
   cost: Phaser.GameObjects.Text;
   // Last drawn state, so objects are only touched when something changes.
@@ -24,7 +22,7 @@ interface TraySlot {
   shownCooldown: number;
 }
 
-/** GDD §10.2 tray: six 80 px slots, the selected one raised 10 px. Placeholder icons until batch D. */
+/** GDD §10.2 tray: six 80 px slots, the selected one raised 10 px. Batch D icons. */
 export class ObstacleTray {
   private readonly scene: Phaser.Scene;
   private readonly slots: TraySlot[] = [];
@@ -58,7 +56,6 @@ export class ObstacleTray {
         slot.shownLocked = locked;
         slot.tile.setAlpha(locked ? 0.72 : 1);
         slot.icon.setVisible(!locked);
-        slot.iconLabel.setVisible(!locked);
         slot.lock.setVisible(locked);
         slot.pill.setVisible(!locked);
         slot.cost.setVisible(!locked);
@@ -94,32 +91,16 @@ export class ObstacleTray {
   private createSlot(type: ObstacleType, cx: number, cy: number): TraySlot {
     const { size } = HUD_LAYOUT.TRAY;
     const { w: pillW, h: pillH } = HUD_LAYOUT.COST_PILL;
-    const look = OBSTACLE_LOOK[type];
     const tile = this.scene.add
       .rectangle(0, 0, size, size, PALETTE.ROAD)
       .setStrokeStyle(6, PALETTE.UI_PANEL);
-    const icon = this.scene.add
-      .rectangle(0, -10, 52, 34, look.color)
-      .setStrokeStyle(4, PALETTE.UI_TEXT);
-    const iconLabel = this.scene.add
-      .text(
-        0,
-        -10,
-        look.label,
-        textStyle(TYPE.SMALL, PALETTE.UI_TEXT_HEX, {
-          stroke: PALETTE.UI_PANEL_HEX,
-          strokeThickness: 4,
-        }),
-      )
-      .setOrigin(0.5);
+    // Batch D icon, 64 px art shown at 56 px so the cost pill stays clear.
+    const icon = this.scene.add.image(0, -8, trayIconKey(type)).setDisplaySize(56, 56);
     const cooldown = this.scene.add
       .rectangle(0, -size / 2 + 6, size - 12, 0, PALETTE.UI_PANEL, 0.6)
       .setOrigin(0.5, 0)
       .setVisible(false);
-    const lock = this.scene.add.container(0, -4, [
-      this.scene.add.circle(0, -8, 9).setStrokeStyle(4, PALETTE.UI_TEXT),
-      this.scene.add.rectangle(0, 4, 26, 20, PALETTE.UI_TEXT).setStrokeStyle(3, PALETTE.UI_PANEL),
-    ]);
+    const lock = this.scene.add.image(0, 0, UI_KEYS.LOCK).setDisplaySize(52, 52);
     const pillY = size / 2 - pillH / 2 + 4;
     const pill = this.scene.add
       .rectangle(0, pillY, pillW, pillH, PALETTE.CHAOS)
@@ -128,7 +109,7 @@ export class ObstacleTray {
       .text(0, pillY, `${OBSTACLES[type].chaosCost}`, textStyle(TYPE.COST))
       .setOrigin(0.5);
     const parts = this.scene.add
-      .container(cx, cy, [tile, icon, iconLabel, cooldown, lock, pill, cost])
+      .container(cx, cy, [tile, icon, cooldown, lock, pill, cost])
       .setDepth(DEPTHS.HUD);
     return {
       type,
@@ -136,7 +117,6 @@ export class ObstacleTray {
       parts,
       tile,
       icon,
-      iconLabel,
       cooldown,
       lock,
       pill,

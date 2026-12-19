@@ -1,3 +1,5 @@
+import type { ObstacleType, PowerUpType } from '../core/state';
+
 export const LOGICAL_WIDTH = 540;
 export const LOGICAL_HEIGHT = 960;
 
@@ -47,6 +49,48 @@ export const ASSET_KEYS = {
   BG_HIGHWAY: 'bg_highway_road',
   UI_BTN_PLAY: 'ui_btn_play',
 } as const;
+
+/** Batch D icons (64 × 64; the crate is 44 × 44). Tray and power-up icons use the helpers below. */
+export const UI_KEYS = {
+  PAUSE: 'ui_btn_pause',
+  SOUND_ON: 'ui_btn_sound_on',
+  SOUND_OFF: 'ui_btn_sound_off',
+  PLAY: 'ui_icon_play',
+  COIN: 'ui_icon_coin',
+  KEY: 'ui_icon_key',
+  HEAT: 'ui_icon_heat',
+  LOCK: 'ui_icon_lock',
+  SAFETY_NET: 'ui_icon_safetynet',
+  BOOSTER: 'ui_icon_booster',
+  MULTIPLIER: 'ui_icon_multiplier',
+  MISSION: 'ui_mission_icons',
+  BACK: 'ui_icon_back',
+  CLOSE: 'ui_icon_close',
+  ARROW: 'ui_icon_arrow',
+  AD: 'ui_icon_ad',
+  CHECK: 'ui_icon_check',
+  CHAOS_REGEN: 'ui_icon_chaos_regen',
+  CHAOS_CAP: 'ui_icon_chaos_cap',
+  CHASER_HEAD: 'ui_icon_chaser_head',
+  THIEF_HEAD: 'ui_icon_thief_head',
+  SETTINGS: 'ui_icon_settings',
+  CRATE: 'ui_icon_crate',
+} as const;
+
+export function trayIconKey(type: ObstacleType): string {
+  return `ui_tray_${type}`;
+}
+
+const POWER_UP_ICON: Record<PowerUpType, string> = {
+  double_score: 'ui_pw_double',
+  chaos_surge: 'ui_pw_chaos',
+  sprint: 'ui_pw_sprint',
+  radar: 'ui_pw_radar',
+};
+
+export function powerUpIconKey(type: PowerUpType): string {
+  return POWER_UP_ICON[type];
+}
 
 /** Thief skins (batch C, GDD §7.9 "each new thief has a cosmetic variant"); `classic` is plain Pip. */
 export const THIEF_SKINS = ['classic', 'cone', 'owl', 'crown'] as const;

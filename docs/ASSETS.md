@@ -64,29 +64,42 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `ui_tray_barrier` | Bottom tray icon: Barrier | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_oil` | Bottom tray icon: Oil slick | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_van` | Bottom tray icon: Delivery van | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_dog` | Bottom tray icon: Stray dog | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_scooter` | Bottom tray icon: Scooter | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_tray_barrel` | Bottom tray icon: Rolling barrel | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_double` | Power-up icon: Double Score | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_chaos` | Power-up icon: Chaos Surge | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_sprint` | Power-up icon: Sprint | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_pw_radar` | Power-up icon: Radar | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_play` | Primary Play button frame | 96 × 96 | (0.5, 0.5) | 280 × 72 | §10.1, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_pause` | Top-left Pause icon button | 64 × 64 | (0.5, 0.5) | 64 × 64 | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_sound_on` | Sound enabled icon | 64 × 64 | (0.5, 0.5) | 56 × 56 | §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_btn_sound_off` | Sound muted icon | 64 × 64 | (0.5, 0.5) | 56 × 56 | §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_coin` | Loot coin icon (HUD + road) | 64 × 64 | (0.5, 0.5) | 0.8 m auto-collect | §7.10, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_crate` | Power-up crate on road | 44 × 44 | (0.5, 0.5) | 1.0 m auto-collect | §7.10, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_key` | Revive key icon | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.1, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_heat` | Heat meter flame pip | 64 × 64 | (0.5, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_lock` | Locked obstacle padlock | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.3, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_icon_safetynet` | Safety Net shield/net icon | 64 × 64 | (0.5, 0.5) | n/a (UI) | §7.12, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_mission_icons` | Mission category badges (bust, distance, trap, coin) | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_gap_bar` | Vertical 0–30 m gap bar + Chaser/Runner pips | 40 × 424 | (0, 0) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
-| `ui_chaos_bar` | Bottom Chaos meter frame + fill | 96 × 34 | (0, 0.5) | n/a (HUD) | §10.2, §13 | D | agent-svg | placeholder | Pending Batch D |
+| `ui_tray_barrier` | Bottom tray icon: Barrier | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_tray_oil` | Bottom tray icon: Oil slick | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_tray_van` | Bottom tray icon: Delivery van | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_tray_dog` | Bottom tray icon: Stray dog | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_tray_scooter` | Bottom tray icon: Scooter | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_tray_barrel` | Bottom tray icon: Rolling barrel | 64 × 64 | (0.5, 0.5) | 80 × 80 touch target | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_pw_double` | Power-up icon: Double Score | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_pw_chaos` | Power-up icon: Chaos Surge | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_pw_sprint` | Power-up icon: Sprint | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_pw_radar` | Power-up icon: Radar | 64 × 64 | (0.5, 0.5) | 88 px hold slot | §7.11, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_btn_play` | Primary Play button frame | 96 × 96 | (0.5, 0.5) | 280 × 72 | §10.1, §13 | D | owner | received | n/a: built in code from the design tokens (handoff board 22: "build text live"; 9-slice and bars as shapes) |
+| `ui_btn_pause` | Top-left Pause icon button | 64 × 64 | (0.5, 0.5) | 64 × 64 | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_btn_sound_on` | Sound enabled icon | 64 × 64 | (0.5, 0.5) | 56 × 56 | §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_btn_sound_off` | Sound muted icon | 64 × 64 | (0.5, 0.5) | 56 × 56 | §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_coin` | Loot coin icon (HUD + road) | 64 × 64 | (0.5, 0.5) | 0.8 m auto-collect | §7.10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_crate` | Power-up crate on road | 44 × 44 | (0.5, 0.5) | 1.0 m auto-collect | §7.10, §13 | D | agent-svg | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_play` | Play glyph | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_booster` | Score Booster item | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_multiplier` | Multiplier badge | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_back` | Back button glyph | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_close` | Close button glyph | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_arrow` | Arrow (points up; Radar turns it down) | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_ad` | Rewarded-ad marker | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_check` | Done tick | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_chaos_regen` | Chaos regen upgrade | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_chaos_cap` | Chaos cap upgrade | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_chaser_head` | Chef Bruno head (gap meter) | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_thief_head` | Pip head (gap meter) | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_settings` | Settings gear | 64 × 64 | (0.5, 0.5) | parent button | §10, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_key` | Revive key icon | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.1, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_heat` | Heat meter flame pip | 64 × 64 | (0.5, 0.5) | n/a (HUD) | §10.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_lock` | Locked obstacle padlock | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.3, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_icon_safetynet` | Safety Net shield/net icon | 64 × 64 | (0.5, 0.5) | n/a (UI) | §7.12, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_mission_icons` | Mission category badges (bust, distance, trap, coin) | 64 × 64 | (0.5, 0.5) | n/a (UI) | §9.2, §13 | D | owner | received | `LICENSES.md` 2026-12-19 |
+| `ui_gap_bar` | Vertical 0–30 m gap bar + Chaser/Runner pips | 40 × 424 | (0, 0) | n/a (HUD) | §10.2, §13 | D | owner | received | n/a: built in code from the design tokens (handoff board 22: "build text live"; 9-slice and bars as shapes) |
+| `ui_chaos_bar` | Bottom Chaos meter frame + fill | 96 × 34 | (0, 0.5) | n/a (HUD) | §10.2, §13 | D | owner | received | n/a: built in code from the design tokens (handoff board 22: "build text live"; 9-slice and bars as shapes) |
 
 ---
 

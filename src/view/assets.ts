@@ -4,6 +4,9 @@ import {
   THIEF_POSE_SUFFIXES,
   THIEF_SKINS,
   thiefTextureKey,
+  powerUpIconKey,
+  trayIconKey,
+  UI_KEYS,
   type SfxKey,
   type ThiefPoseSuffix,
 } from './keys';
@@ -24,6 +27,13 @@ interface SvgAsset {
   width: number;
   height: number;
 }
+
+/** Batch D 64 × 64 icons (board 15). */
+const ICON_KEYS: readonly string[] = [
+  ...Object.values(UI_KEYS).filter((key) => key !== UI_KEYS.CRATE),
+  ...(['barrier', 'oil', 'van', 'dog', 'scooter', 'barrel'] as const).map(trayIconKey),
+  ...(['double_score', 'chaos_surge', 'sprint', 'radar'] as const).map(powerUpIconKey),
+];
 
 /** Thief frames by pose (handoff board 21). Skins use larger frames for the hats (extract-design.py). */
 const THIEF_FRAME: Record<ThiefPoseSuffix, readonly [number, number]> = {
@@ -79,6 +89,8 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: ASSET_KEYS.OBS_SCOOTER_HORN, width: 72, height: 56 },
   { key: ASSET_KEYS.OBS_BARREL, width: 84, height: 84 },
   { key: ASSET_KEYS.BG_DOWNTOWN, width: 540, height: 960 },
+  ...ICON_KEYS.map((key) => ({ key, width: 64, height: 64 })),
+  { key: UI_KEYS.CRATE, width: 44, height: 44 },
 ];
 
 export function svgUrl(key: string): string {
