@@ -92,11 +92,19 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: ASSET_KEYS.OBS_SCOOTER_HORN, width: 72, height: 56 },
   { key: ASSET_KEYS.OBS_BARREL, width: 84, height: 84 },
   { key: ASSET_KEYS.BG_DOWNTOWN, width: 540, height: 960 },
+  { key: ASSET_KEYS.BG_HARBOR, width: 540, height: 960 },
+  { key: ASSET_KEYS.BG_HIGHWAY, width: 540, height: 960 },
+  { key: ASSET_KEYS.BG_DOWNTOWN_TO_HARBOR, width: 540, height: 960 },
+  { key: ASSET_KEYS.BG_HARBOR_TO_HIGHWAY, width: 540, height: 960 },
+  { key: ASSET_KEYS.BG_HIGHWAY_TO_DOWNTOWN, width: 540, height: 960 },
   { key: LARGE_KEYS.THIEF, source: ASSET_KEYS.THIEF_RUN_01, width: 192, height: 216 },
   { key: LARGE_KEYS.CHASER, source: ASSET_KEYS.CHASER_GRAB, width: 174, height: 249 },
   ...ICON_KEYS.map((key) => ({ key, width: 64, height: 64 })),
   { key: UI_KEYS.CRATE, width: 44, height: 44 },
 ];
+
+/** Everything except the full-screen road tiles goes on the shared sprite sheet. */
+export const SHEET_ASSETS: readonly SvgAsset[] = SVG_ASSETS.filter((a) => a.height < 960);
 
 export function svgUrl(key: string): string {
   const url = SVG_URLS[`../../assets/svg/${key}.svg`];

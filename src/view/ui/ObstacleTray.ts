@@ -5,10 +5,21 @@ import { DEPTHS, PALETTE, trayIconKey, UI_KEYS } from '../keys';
 import { HUD_LAYOUT, TRAY_ORDER } from './hudLayout';
 import { TYPE, textStyle } from './theme';
 
+/** One piece of a slot, placed relative to the slot's centre. */
+interface TrayPart {
+  object: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+  dx: number;
+  dy: number;
+}
+
 interface TraySlot {
   type: ObstacleType;
   baseY: number;
-  parts: Phaser.GameObjects.Container;
+  parts: readonly TrayPart[];
+  cx: number;
+  /** Current centre (raised when selected) and shake angle. */
+  y: number;
+  pose: { angle: number };
   tile: Phaser.GameObjects.Rectangle;
   icon: Phaser.GameObjects.Image;
   cooldown: Phaser.GameObjects.Rectangle;
@@ -49,7 +60,8 @@ export class ObstacleTray {
 
       if (isSelected !== slot.shownSelected) {
         slot.shownSelected = isSelected;
-        slot.parts.setY(isSelected ? slot.baseY - selectedRise : slot.baseY);
+        slot.y = isSelected ? slot.baseY - selectedRise : slot.baseY;
+        this.placeParts(slot);
         slot.tile.setStrokeStyle(6, isSelected ? PALETTE.UI_TEXT : PALETTE.UI_PANEL);
       }
       if (locked !== slot.shownLocked) {
@@ -75,17 +87,33 @@ export class ObstacleTray {
   shakeReject(type: ObstacleType): void {
     const slot = this.slots.find((s) => s.type === type);
     if (!slot) return;
-    this.scene.tweens.killTweensOf(slot.parts);
-    slot.parts.setAngle(0);
+    this.scene.tweens.killTweensOf(slot.pose);
     // t_shake: 250 ms, 3 cycles, 7 degrees.
     this.scene.tweens.add({
-      targets: slot.parts,
+      targets: slot.pose,
       angle: { from: -7, to: 7 },
       duration: 250 / 6,
       yoyo: true,
       repeat: 2,
-      onComplete: () => slot.parts.setAngle(0),
+      onUpdate: () => this.placeParts(slot),
+      onComplete: () => {
+        slot.pose.angle = 0;
+        this.placeParts(slot);
+      },
     });
+  }
+
+  /** Positions every piece around the slot's centre, turned by the shake angle. */
+  private placeParts(slot: TraySlot): void {
+    const { angle } = slot.pose;
+    const turn = Phaser.Math.DegToRad(angle);
+    const cos = Math.cos(turn);
+    const sin = Math.sin(turn);
+    for (const { object, dx, dy } of slot.parts) {
+      object
+        .setPosition(slot.cx + dx * cos - dy * sin, slot.y + dx * sin + dy * cos)
+        .setAngle(angle);
+    }
   }
 
   private createSlot(type: ObstacleType, cx: number, cy: number): TraySlot {
@@ -108,12 +136,24 @@ export class ObstacleTray {
     const cost = this.scene.add
       .text(0, pillY, `${OBSTACLES[type].chaosCost}`, textStyle(TYPE.COST))
       .setOrigin(0.5);
-    const parts = this.scene.add
-      .container(cx, cy, [tile, icon, cooldown, lock, pill, cost])
-      .setDepth(DEPTHS.HUD);
+    // Layered by kind across all slots (shapes, icons, shapes, text) so the GPU batches them.
+    tile.setDepth(DEPTHS.HUD);
+    icon.setDepth(DEPTHS.HUD + 1);
+    lock.setDepth(DEPTHS.HUD + 1);
+    cooldown.setDepth(DEPTHS.HUD + 2);
+    pill.setDepth(DEPTHS.HUD + 2);
+    cost.setDepth(DEPTHS.HUD + 3);
+    const parts: TrayPart[] = [tile, icon, lock, cooldown, pill, cost].map((object) => ({
+      object,
+      dx: object.x,
+      dy: object.y,
+    }));
     return {
       type,
       baseY: cy,
+      cx,
+      y: cy,
+      pose: { angle: 0 },
       parts,
       tile,
       icon,

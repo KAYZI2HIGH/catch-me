@@ -223,7 +223,7 @@ Decision:
 3. One run completes at most one set; its rewards are +1 multiplier (cap 30) and +1 key. At the cap the set pays a 250-coin bundle (`MISSION_SET_MAXED_COINS`, a new tuning value: the GDD names a bundle without an amount).
 4. Safety Net strength: the net as bought is strength 1 (gap reset 20 m); the upgrade can be bought twice (16 m, 12 m), so `SAFETY_NET_MAX_LEVEL` is 2 purchases. Score Booster and Safety Net are used up when a run starts with them equipped; an item not owned is ignored.
 5. Applying a run also ends the tutorial and updates the hidden-assist streak (moved from the Game Over screen when the view is wired). Rank-ups report the newly unlocked obstacles for the intro card.
-Approved by: pending owner review
+Approved by: owner, 2026-12-19
 
 ## 2026-12-19 — Batch D Integration Choices
 Context: batch D cut from the owner's canvas (board 15) and integrated.
@@ -246,4 +246,15 @@ Decision:
 7. The "stumble him with X" mission skips the dog: a dog never causes a stumble (GDD §7.8), so it could not be finished. GDD §9.2 still lists the dog in that rotation.
 8. The menu logo is live text until the logo arrives with batch H.
 9. Balance with every permanent upgrade (`npm run sim -- --upgraded`, 1,000 runs): TrapperBot median heat 14 (12 without), median run 213 s (200 s), no run over 12 min. Upgrades help without breaking the curve, so no tuning was changed.
-Approved by: pending owner review
+Approved by: owner, 2026-12-19
+
+## 2026-12-19 — Phase 5 Screens Approved; Batch E Integration Choices
+Context: the owner approved the meta screens and every choice marked pending, then asked for batch E.
+Decision:
+1. "Run again" on Game Over stays without an interstitial, as built. GDD §9.2 now leaves the dog out of the "stumble with a type" rotation.
+2. Biomes keep the 1,000 m length (DECISIONS 2026-12-18 #6); the board's suggested distances are not used.
+3. The canvas's three gate tiles join the biomes (manifest rows added). Tiles are 24 m long, so a gate falls within 12 m of its 1,000 m mark.
+4. The road is two recycled strips placed on whole pixels, so no seam shows.
+5. Draw calls: Phase 5's icons had raised them from 24 to 35 per frame (batch breaks between shapes, icons and text). Boot now packs every sprite and icon into one 2048 × 2048 texture at load (`src/view/spriteSheet.ts`, no new dependency) and the tray is drawn in layers: 19 per frame (26 in phone mode, Phase 4: 28). This replaces the atlas packer that AGENTS §10 expected as a build step.
+6. Frame rate under 4× CPU throttle, measured back to back on battery power: 21.8 fps now, 21.6 fps for the Phase 4 build. The 58.6 fps in `perf-phase4.md` was measured in a faster power state; both need a rerun on mains power before the Phase 5 gate.
+Approved by: owner, 2026-12-19 (item 1); items 2–6 pending owner visual approval of batch E

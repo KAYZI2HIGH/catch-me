@@ -50,6 +50,9 @@ export const ASSET_KEYS = {
   BG_DOWNTOWN: 'bg_downtown_road',
   BG_HARBOR: 'bg_harbor_road',
   BG_HIGHWAY: 'bg_highway_road',
+  BG_DOWNTOWN_TO_HARBOR: 'bg_downtown_to_harbor',
+  BG_HARBOR_TO_HIGHWAY: 'bg_harbor_to_highway',
+  BG_HIGHWAY_TO_DOWNTOWN: 'bg_highway_to_downtown',
   UI_BTN_PLAY: 'ui_btn_play',
 } as const;
 

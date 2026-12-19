@@ -53,10 +53,13 @@ All visual items are currently represented by flat-coloured placeholder geometry
 |---|---|---|---|---|---|---|---|---|---|
 | `bg_downtown_road` | Tileable 3-lane Downtown road strip + curbs | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | A | owner | final | `LICENSES.md` 2026-12-18 |
 | `bg_downtown_props` | Downtown sidewalk props (hydrants, café tables, bins) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13 | C | owner | final | n/a: props are part of `bg_downtown_road` (design bakes them into the tile) |
-| `bg_harbor_road` | Tileable 3-lane Harbor boardwalk/pier strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
-| `bg_harbor_props` | Harbor side props (crates, bollards, life buoys) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
-| `bg_highway_road` | Tileable 3-lane Highway asphalt strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
-| `bg_highway_props` | Highway side props (cones, guardrails, signs) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
+| `bg_harbor_road` | Tileable 3-lane Harbor boardwalk/pier strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | owner | received | `LICENSES.md` 2026-12-19 |
+| `bg_harbor_props` | Harbor side props (crates, bollards, life buoys) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | owner | received | n/a: props are part of `bg_harbor_road` (design bakes them into the tile) |
+| `bg_highway_road` | Tileable 3-lane Highway asphalt strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | owner | received | `LICENSES.md` 2026-12-19 |
+| `bg_highway_props` | Highway side props (cones, guardrails, signs) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | owner | received | n/a: props are part of `bg_highway_road` (design bakes them into the tile) |
+| `bg_downtown_to_harbor` | Kerb-gate tile joining two biomes (Downtown to Harbor) | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | owner | received | `LICENSES.md` 2026-12-19 |
+| `bg_harbor_to_highway` | Kerb-gate tile joining two biomes (Harbor to Highway) | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | owner | received | `LICENSES.md` 2026-12-19 |
+| `bg_highway_to_downtown` | Kerb-gate tile joining two biomes (Highway to Downtown) | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | owner | received | `LICENSES.md` 2026-12-19 |
 
 ---
 

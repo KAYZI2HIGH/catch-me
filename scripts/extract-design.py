@@ -1,6 +1,6 @@
-"""Batches C and D: cut sprites out of the owner's Claude Design canvas boards (AGENTS §10.1, DECISIONS 2026-12-19).
+"""Batches C to E: cut sprites out of the owner's Claude Design canvas boards (AGENTS §10.1, DECISIONS 2026-12-19).
 
-Usage: python scripts/extract-design.py <folder with the downloaded project/*.dc.html boards> <C|D>
+Usage: python scripts/extract-design.py <folder with the downloaded project/*.dc.html boards> <C|D|E>
 Then: npx svgo assets/svg/<new files>
 
 Each drawing on a board is an inline <svg> followed by its state caption. Drawings are already at
@@ -38,6 +38,15 @@ SPRITES = [
     ("Obstacles", 10, "obs_scooter", 144, 92),
     ("Obstacles", 13, "obs_barrel", 84, 84),
 ]
+
+# Batch E: biome tiles and the gates between them (side props are drawn into the tiles).
+TILES = {
+    "Env-harbor": "bg_harbor_road",
+    "Env-highway": "bg_highway_road",
+    "Env-downtown-to-harbor": "bg_downtown_to_harbor",
+    "Env-harbor-to-highway": "bg_harbor_to_highway",
+    "Env-highway-to-downtown": "bg_highway_to_downtown",
+}
 
 # Batch D: board 15 "Icon set", drawings 1-32, each a 64 x 64 icon in a 0 0 64 64 viewBox.
 ICONS = [
@@ -150,14 +159,22 @@ def write(key: str, svg: str) -> None:
 def main() -> None:
     folder = Path(sys.argv[1])
     batch = sys.argv[2] if len(sys.argv) > 2 else ""
-    if batch not in ("C", "D"):
-        raise SystemExit("Pass the batch to cut: C or D (approved batches are not rewritten).")
+    if batch not in ("C", "D", "E"):
+        raise SystemExit("Pass the batch to cut: C, D or E (approved batches are not rewritten).")
     cache: dict[str, list[str]] = {}
 
     def board(name: str) -> list[str]:
         if name not in cache:
             cache[name] = drawings(folder, name)
         return cache[name]
+
+    if batch == "E":
+        # Boards 9-13: each board is one 540 x 960 tile, so the whole drawing is the sprite.
+        for name, key in TILES.items():
+            svg = (folder / f"{name}.dc.html").read_text(encoding="utf-8")
+            body = svg[svg.index("<svg") : svg.rindex("</svg>") + len("</svg>")]
+            write(key, '<svg xmlns="http://www.w3.org/2000/svg" width="540" height="960" viewBox="0 0 540 960">' + inner(body) + "</svg>")
+        return
 
     if batch == "D":
         icons = board("Icons")

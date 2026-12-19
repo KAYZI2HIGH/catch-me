@@ -12,9 +12,10 @@ import {
 } from '../../core/state';
 import { TUNING } from '../../core/tuning';
 import { ObstacleLayer } from '../objects/ObstacleLayer';
+import { RoadView } from '../objects/RoadView';
 import { ThiefView } from '../objects/ThiefView';
 import { HEARTBEAT_INTERVAL_S, sfxForEvent } from '../audio';
-import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
+import { DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import { resolveTap } from '../placement';
 import { thiefSkin } from '../thiefPose';
 import { ChaserView } from '../objects/ChaserView';
@@ -31,7 +32,7 @@ export class Game extends Phaser.Scene {
   private pendingCommands: Command[] = [];
   private accumulatorS = 0;
   private gameHud: GameHud | null = null;
-  private road: Phaser.GameObjects.TileSprite | null = null;
+  private road: RoadView | null = null;
   private thief: ThiefView | null = null;
   private obstacleLayer: ObstacleLayer | null = null;
   private chaser: ChaserView | null = null;
@@ -87,7 +88,7 @@ export class Game extends Phaser.Scene {
       return;
     }
 
-    const { width, height } = this.scale;
+    const { width } = this.scale;
     this.simState =
       this.resumeAfterRevive() ??
       // Each run gets its own seed; the sim stays deterministic for a given seed (AGENTS §6.2).
@@ -96,10 +97,7 @@ export class Game extends Phaser.Scene {
     this.shownCoins = this.simState.coins;
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
-    // Downtown road tile (batch A); repeats every 960 px. Other biomes arrive in batch E.
-    this.road = this.add
-      .tileSprite(width / 2, height / 2, width, height, ASSET_KEYS.BG_DOWNTOWN)
-      .setDepth(DEPTHS.ROAD);
+    this.road = new RoadView(this);
 
     const deploymentPointY =
       TUNING.RUNNER_SCREEN_Y - TUNING.OBSTACLE_DEPLOY_DISTANCE_M * TUNING.PIXELS_PER_METER;
@@ -228,11 +226,7 @@ export class Game extends Phaser.Scene {
     this.playSnapshotSounds(state);
     this.chaser?.update(state);
     this.netIcon?.setVisible(state.safetyNetLevel > 0 && !state.safetyNetUsed);
-    if (this.road) {
-      // The world scrolls downward as the Runner advances; modulo keeps the offset small.
-      const tileH = this.road.height;
-      this.road.tilePositionY = -((state.distanceM * TUNING.PIXELS_PER_METER) % tileH);
-    }
+    this.road?.update(state.distanceM);
   }
 
   private playSnapshotSounds(state: SimState): void {

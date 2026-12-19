@@ -231,22 +231,22 @@
       "note": "props baked into the tile"
     },
     "env_downtown_to_harbor": {
-      "manifestKey": null,
+      "manifestKey": "bg_downtown_to_harbor",
       "frame": "540x960",
       "anchor": "0,0",
-      "note": "no manifest row; decide at batch E"
+      "note": "gate tile (batch E, manifest row added 2026-12-19)"
     },
     "env_harbor_to_highway": {
-      "manifestKey": null,
+      "manifestKey": "bg_harbor_to_highway",
       "frame": "540x960",
       "anchor": "0,0",
-      "note": "no manifest row; decide at batch E"
+      "note": "gate tile (batch E, manifest row added 2026-12-19)"
     },
     "env_highway_to_downtown": {
-      "manifestKey": null,
+      "manifestKey": "bg_highway_to_downtown",
       "frame": "540x960",
       "anchor": "0,0",
-      "note": "no manifest row; decide at batch E"
+      "note": "gate tile (batch E, manifest row added 2026-12-19)"
     },
     "ui_btn_primary": {
       "manifestKey": "ui_btn_play",

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
-import { SFX_ASSETS, sfxUrl, SVG_ASSETS, svgUrl } from '../assets';
+import { SFX_ASSETS, sfxUrl, SHEET_ASSETS, SVG_ASSETS, svgUrl } from '../assets';
+import { buildSpriteSheet } from '../spriteSheet';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_FILES, FONT_STACK } from '../ui/theme';
 import { createAppServices, type ScenePayload } from '../services';
@@ -26,6 +27,7 @@ export class Boot extends Phaser.Scene {
   }
 
   create(): void {
+    buildSpriteSheet(this.textures, SHEET_ASSETS);
     const { width, height } = this.scale;
     let cancelled = false;
 
