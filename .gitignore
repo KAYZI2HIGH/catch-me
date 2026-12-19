@@ -27,3 +27,24 @@ blob-report/
 *.njsproj
 *.sln
 *.sw?
+
+# Python caches (scripts/*.py)
+__pycache__/
+*.pyc
+
+# Scratch output: overwritten by every run; kept reports are copied to a named file
+docs/reports/perf-latest.json
+docs/reports/sim-*-experiment.*
+
+# Temporary capture and trace specs
+tests/**/zz_*
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# OS files
+Thumbs.db
+desktop.ini
