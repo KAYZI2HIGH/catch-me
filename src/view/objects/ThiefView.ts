@@ -1,46 +1,61 @@
 import Phaser from 'phaser';
 import type { RunnerState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { ANIM_KEYS, ASSET_KEYS, DEPTHS, PALETTE } from '../keys';
 import {
+  ANIM_KEYS,
+  DEPTHS,
+  PALETTE,
+  THIEF_SKINS,
+  thiefTextureKey,
+  type ThiefPoseSuffix,
+  type ThiefSkin,
+} from '../keys';
+import {
+  laneCenterX,
   THIEF_RUN_BASE_FPS,
   thiefJumpScale,
   thiefPose,
   thiefRunFps,
-  laneCenterX,
+  thiefSlipAngle,
   thiefX,
   type ThiefPose,
 } from '../thiefPose';
 
-const POSE_TEXTURES: Record<Exclude<ThiefPose, 'run'>, string> = {
-  jump: ASSET_KEYS.THIEF_JUMP,
-  switch: ASSET_KEYS.THIEF_SWITCH,
-  stumble: ASSET_KEYS.THIEF_STUMBLE,
+const POSE_TEXTURE: Record<Exclude<ThiefPose, 'run'>, ThiefPoseSuffix> = {
+  jump: 'jump',
+  switch: 'switch',
+  stumble: 'stumble',
+  slip: 'slip',
+  spooked: 'spooked',
+  busted: 'busted',
 };
 
-/** Pip (batch A). Renders the runner snapshot; never feeds back into the simulation. */
+function runAnimKey(skin: ThiefSkin): string {
+  return `${ANIM_KEYS.THIEF_RUN_PREFIX}${skin}`;
+}
+
+/** Pip (batches A and C). Renders the runner snapshot; never feeds back into the simulation. */
 export class ThiefView {
   private readonly sprite: Phaser.GameObjects.Sprite;
   /** Radar (GDD §7.11): marks the lane he intends to take. Placeholder until batch D. */
   private readonly radarArrow: Phaser.GameObjects.Triangle;
   private pose: ThiefPose | null = null;
+  private skin: ThiefSkin = 'classic';
 
   constructor(scene: Phaser.Scene) {
-    if (!scene.anims.exists(ANIM_KEYS.THIEF_RUN)) {
+    for (const skin of THIEF_SKINS) {
+      if (scene.anims.exists(runAnimKey(skin))) continue;
       scene.anims.create({
-        key: ANIM_KEYS.THIEF_RUN,
-        frames: [
-          { key: ASSET_KEYS.THIEF_RUN_01 },
-          { key: ASSET_KEYS.THIEF_RUN_02 },
-          { key: ASSET_KEYS.THIEF_RUN_03 },
-          { key: ASSET_KEYS.THIEF_RUN_04 },
-        ],
+        key: runAnimKey(skin),
+        frames: (['run_01', 'run_02', 'run_03', 'run_04'] as const).map((pose) => ({
+          key: thiefTextureKey(skin, pose),
+        })),
         frameRate: THIEF_RUN_BASE_FPS,
         repeat: -1,
       });
     }
     this.sprite = scene.add
-      .sprite(scene.scale.width / 2, TUNING.RUNNER_SCREEN_Y, ASSET_KEYS.THIEF_RUN_01)
+      .sprite(scene.scale.width / 2, TUNING.RUNNER_SCREEN_Y, thiefTextureKey('classic', 'run_01'))
       .setOrigin(0.5, 0.5)
       .setDepth(DEPTHS.THIEF);
     // Points down at the lane, ahead of him on the road.
@@ -51,18 +66,20 @@ export class ThiefView {
       .setVisible(false);
   }
 
-  update(runner: RunnerState, radarOn: boolean): void {
+  update(runner: RunnerState, radarOn: boolean, skin: ThiefSkin, busted: boolean): void {
     this.radarArrow.setVisible(radarOn);
     if (radarOn) this.radarArrow.setX(laneCenterX(runner.intentLane));
 
-    const pose = thiefPose(runner);
-    if (pose !== this.pose) {
+    const pose = thiefPose(runner, busted);
+    if (pose !== this.pose || skin !== this.skin) {
       this.pose = pose;
+      this.skin = skin;
+      this.sprite.setFlipX(false).setAngle(0);
       if (pose === 'run') {
-        this.sprite.setFlipX(false).play(ANIM_KEYS.THIEF_RUN);
+        this.sprite.play(runAnimKey(skin));
       } else {
         this.sprite.stop();
-        this.sprite.setTexture(POSE_TEXTURES[pose]);
+        this.sprite.setTexture(thiefTextureKey(skin, POSE_TEXTURE[pose]));
       }
     }
     if (pose === 'run') {
@@ -70,6 +87,8 @@ export class ThiefView {
     } else if (pose === 'switch' && runner.switchTargetLane !== null) {
       // The lean art faces right; mirror it for leftward switches.
       this.sprite.setFlipX(runner.switchTargetLane < runner.lane);
+    } else if (pose === 'slip') {
+      this.sprite.setAngle(thiefSlipAngle(runner));
     }
     this.sprite.setX(thiefX(runner)).setScale(thiefJumpScale(runner));
   }

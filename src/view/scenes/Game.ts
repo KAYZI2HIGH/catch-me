@@ -14,8 +14,8 @@ import { ThiefView } from '../objects/ThiefView';
 import { HEARTBEAT_INTERVAL_S, sfxForEvent } from '../audio';
 import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS } from '../keys';
 import { resolveTap } from '../placement';
-import { thiefX } from '../thiefPose';
-import { worldY } from '../worldLayout';
+import { thiefSkin } from '../thiefPose';
+import { ChaserView } from '../objects/ChaserView';
 import { POWER_UP_LOOK } from '../placeholders';
 import type { AppServices, ScenePayload } from '../services';
 import { GameHud } from '../ui/GameHud';
@@ -37,8 +37,7 @@ export class Game extends Phaser.Scene {
   private road: Phaser.GameObjects.TileSprite | null = null;
   private thief: ThiefView | null = null;
   private obstacleLayer: ObstacleLayer | null = null;
-  /** Chef Bruno, placeholder box at the manifest size (112 × 160) until batch C. */
-  private chaser: Phaser.GameObjects.Rectangle | null = null;
+  private chaser: ChaserView | null = null;
   /** GDD §7.5: the tray defaults to the last used obstacle. */
   private selectedType: ObstacleType = 'barrier';
   // Snapshot-driven sounds: compare with the last rendered frame.
@@ -116,11 +115,7 @@ export class Game extends Phaser.Scene {
       .setDepth(DEPTHS.DROP_ZONE);
 
     this.obstacleLayer = new ObstacleLayer(this);
-    this.chaser = this.add
-      .rectangle(0, 0, 112, 160, PALETTE.CHASER_RED)
-      .setStrokeStyle(5, PALETTE.UI_PANEL)
-      .setDepth(DEPTHS.CHASER)
-      .setVisible(false);
+    this.chaser = new ChaserView(this);
     if (!this.simState.unlockedObstacles.includes(this.selectedType)) this.selectedType = 'barrier';
 
     this.thief = new ThiefView(this);
@@ -202,6 +197,8 @@ export class Game extends Phaser.Scene {
       gameHud.holdSlot.showToast(
         event.powerUp === null ? `+${event.coins} coins` : `${POWER_UP_LOOK[event.powerUp].name}!`,
       );
+    } else if (event.kind === 'stumble') {
+      this.obstacleLayer?.noteStumble(event.type);
     } else if (event.kind === 'spooked') {
       this.obstacleLayer?.lingerBark();
     } else if (event.kind === 'powerUpActivated') {
@@ -211,13 +208,15 @@ export class Game extends Phaser.Scene {
 
   private renderSnapshot(state: SimState): void {
     this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state), this.selectedType);
-    this.thief?.update(state.runner, state.activePowerUp === 'radar');
-    if (this.obstacleLayer?.update(state)) this.sound.play(SFX_KEYS.DOG_BARK);
+    this.thief?.update(
+      state.runner,
+      state.activePowerUp === 'radar',
+      thiefSkin(state.busts),
+      state.status === 'bust_hold',
+    );
+    if (this.obstacleLayer?.update(state, this.time.now)) this.sound.play(SFX_KEYS.DOG_BARK);
     this.playSnapshotSounds(state);
-    // GDD §7.1: the Chaser is on screen only when the gap is 8 m or less (an arrow shows her otherwise).
-    this.chaser
-      ?.setVisible(state.status !== 'countdown' && state.gapM <= TUNING.CHASER_VISIBLE_GAP_M)
-      .setPosition(thiefX(state.runner), worldY(-state.gapM));
+    this.chaser?.update(state);
     if (this.road) {
       // The world scrolls downward as the Runner advances; modulo keeps the offset small.
       const tileH = this.road.height;

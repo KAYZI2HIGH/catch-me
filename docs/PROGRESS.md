@@ -3,15 +3,16 @@
 ## Current Phase
 - **Phase 4: AI and Balance** (2026-12-18 → 2026-12-19): gate signed off by the owner 2026-12-19.
 - Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Owner approved batch A art in game (2026-12-18).
-- **Status (2026-12-19):** Phase 4 gate **signed off by the owner**, with all Phase 4 work approved (STYLE.md, batch B sounds, every pending DECISIONS entry). Phase 5 (meta and content) is next: plan to be posted for approval first (AGENTS §12.2).
+- **Status (2026-12-19):** Phase 4 gate signed off. **Phase 5 (meta and content) started**, plan approved 2026-12-19 (DECISIONS). Batch C integrated, awaiting visual approval.
 
 ## Handoff
-- **Waiting on the owner:** confirm the Claude Design commercial-use terms (batch A rows go `final` after that); choose the trap-stumble rule for the Phase 5 mission (review m11); approve the Phase 5 plan.
+- **Waiting on the owner:** visual approval of batch C (`docs/reports/batch-C/`).
 - **Known issues (logged, not fixed):** `Phaser.AUTO` instead of WebGL (Phase 7); AI can jump too early when slowed (review m13, needs a sim rerun); `GameHud.ts` and `sim.ts` near 300 lines; no music yet (batch G); rank unlocks are Phase 5, so non-tutorial runs unlock all six obstacles.
 - **Gotchas:** e2e and perf serve `dist/`, so build first after view changes (`npm run perf` builds itself). Run e2e and perf alone; in parallel they starve each other. Vitest needs the `scripts/vitest.mjs` drive-letter wrapper (`npm test`).
-- **Next command:** `npm run check`, then post the Phase 5 plan.
+- **Next command:** `npm run check`; then core meta work (`src/core/meta/`).
 
 ## Done
+- Phase 5: batch C cut from the canvas (`scripts/extract-design.py`, 50 SVGs incl. 30 skin poses), logged and integrated: ThiefView (skins, slip spin, spooked, busted), ChaserView (Bruno run and grab), ObstacleLayer (all obstacle art, dog run and bark, scooter arrow and horn, broken barrier and dried oil). Captures in `docs/reports/batch-C/`. Awaiting owner visual approval. Next: core meta (missions, rank, economy, applyRun), then the screens, then batches D–G.
 - Phase 4 step 10 (gate evidence): `docs/reports/gate-phase4.md` collects everything. Reviewer pass `review-phase4.md` (0 blockers, 4 majors fixed: bust carry-over, platform audio vs player mute, per-run seed, batch A licence status). Perf `perf-phase4.md` via `npm run perf` (GPU flags; 60 fps, 15-minute memory flat). Sims rerun after the fixes: all §16 targets met. Gate sign-off is the owner's.
 - Phase 4 step 9: batch B sounds. `npm run sfx` (`scripts/gen-sfx.mjs`) writes 23 deterministic 16-bit mono 22.05 kHz WAVs to `assets/audio/` (3–41 KB each, 360 KB total), logged in `LICENSES.md`, manifest status `received`. `src/view/audio.ts` maps sim events to sounds; Game adds coin, countdown "go", dog bark, van horn and the danger heartbeat; buttons tap (`ui_back` for back/menu). Mute = player mute OR platform pause OR platform audio off OR ad showing, applied to Phaser's global sound manager by the services. Verified: all 23 load (HTTP 200) in the browser. `star` and `upgrade_buy` wait for the Phase 5 screens. Owner listening approval pending.
 - Phase 4 step 8: all six obstacles in the tray (selection, cost, cooldown, lock looks) and on the road (placeholder boxes; van across two lanes; dog sliding sideways with a 3 m "WOOF!" tell; scooter telegraph arrow then crossing; barrel rolling), coins and crates on the road, hold slot with power-up use, ring and toasts, Radar arrow. Non-tutorial runs unlock all six until Phase 5 rank unlocks. Verified in a recorded Playwright run (van, oil, dog spook, scooter telegraph and crossing, barrel, crate → Chaos Surge with ring). Note: Playwright e2e serves `dist/`, so run `npm run build` before e2e after view changes.

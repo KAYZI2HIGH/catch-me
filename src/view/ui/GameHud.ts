@@ -280,7 +280,8 @@ export class GameHud {
     this.tray.update(state, selected);
     this.holdSlot.update(state);
 
-    const isStumbling = state.runner.stunRemainingS > 0;
+    // The bust banner owns the moment of a bust, even if he was still stunned.
+    const isStumbling = state.runner.stunRemainingS > 0 && state.status !== 'bust_hold';
     if (this.stumbleText.visible !== isStumbling) {
       this.stumbleText.setVisible(isStumbling);
     }

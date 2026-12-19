@@ -8,7 +8,6 @@ All visual items are currently represented by flat-coloured placeholder geometry
 ## Legend
 - **Method:** `agent-svg` | `ai-image` | `sfx-procedural` | `ai-music` | `cc0` | `owner`
 - **Status:** `placeholder` | `requested` | `received` | `final`
-- Batch A art (`owner` rows marked `received`) is visually approved by the owner (2026-12-18) and becomes `final` once the owner confirms the design tool's commercial-use terms (review-phase4 M4).
 
 ---
 
@@ -16,19 +15,19 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `thief_run_01` | Pip (raccoon thief) run cycle, 4 frames `thief_run_01`–`04` | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m (1 lane) | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
-| `thief_switch` | Pip lane-switch lean pose (flip X for left) | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
-| `thief_jump` | Pip airborne jump pose + ground shadow | 128 × 144 | (0.5, 0.5) | Low-obstacle bypass | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
-| `thief_stumble` | Pip forward-pitch stumble & recovery pose | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | A | owner | received | `LICENSES.md` 2026-12-18 |
-| `thief_slip` | Pip oil-slip arms-spread balance pose | 160 × 160 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `thief_spooked` | Pip dog-spook head-snap & forced shift pose | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `thief_busted` | Pip comic collar-grabbed pose | 220 × 220 | (0.5, 0.5) | n/a (bust hold) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `thief_variant_hat` | Cosmetic thief hat/scarf variant overlays (×3) | 128 × 160 | (0.5, 0.5) | n/a (cosmetic) | §7.9, §13 | C | agent-svg | placeholder | Pending Batch C |
-| `chaser_run_01` | Chef Bruno 4–6 frame pursuit run rig | 112 × 160 | (0.5, 0.5) | 1.2 m × 1.2 m | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `chaser_grab` | Chef Bruno collar-grab contact pose | 112 × 160 | (0.5, 0.5) | n/a (bust hold) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `chaser_satisfied` | Chef Bruno brief satisfied/proud pose | 112 × 160 | (0.5, 0.5) | n/a (bust transition) | §13, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `dog_run_01` | Stray dog energetic run cycle (4–6 frames) | 80 × 112 | (0.5, 0.5) | 1.0 m × 1.0 m (2 m spook) | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `dog_bark` | Stray dog bark/spook lunge pose | 96 × 112 | (0.5, 0.5) | 2.0 m spook radius | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `thief_run_01` | Pip (raccoon thief) run cycle, 4 frames `thief_run_01`–`04` | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m (1 lane) | §13, §13.0.1 | A | owner | final | `LICENSES.md` 2026-12-18 |
+| `thief_switch` | Pip lane-switch lean pose (flip X for left) | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | A | owner | final | `LICENSES.md` 2026-12-18 |
+| `thief_jump` | Pip airborne jump pose + ground shadow | 128 × 144 | (0.5, 0.5) | Low-obstacle bypass | §13, §13.0.1 | A | owner | final | `LICENSES.md` 2026-12-18 |
+| `thief_stumble` | Pip forward-pitch stumble & recovery pose | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | A | owner | final | `LICENSES.md` 2026-12-18 |
+| `thief_slip` | Pip oil-slip arms-spread balance pose | 160 × 160 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `thief_spooked` | Pip dog-spook head-snap & forced shift pose | 128 × 144 | (0.5, 0.5) | 1.0 m × 1.0 m | §13, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `thief_busted` | Pip comic collar-grabbed pose | 220 × 220 | (0.5, 0.5) | n/a (bust hold) | §13, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `thief_variant_hat` | Cosmetic thief hat/scarf variant overlays (×3) | 160 × 204 (slip 204 × 204, busted 220 × 236) | (0.5, 0.5) | n/a (cosmetic) | §7.9, §13 | C | owner | received | `LICENSES.md` 2026-12-19 (`thief_<cone|owl|crown>_<pose>.svg`, 30 files) |
+| `chaser_run_01` | Chef Bruno 4–6 frame pursuit run rig | 120 × 172 (4 frames) | (0.5, 0.5) | 1.2 m × 1.2 m | §13, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `chaser_grab` | Chef Bruno collar-grab contact pose | 120 × 172 | (0.5, 0.5) | n/a (bust hold) | §13, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `chaser_satisfied` | Chef Bruno brief satisfied/proud pose | 120 × 172 | (0.5, 0.5) | n/a (bust transition) | §13, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `dog_run_01` | Stray dog energetic run cycle (4–6 frames) | 80 × 112 | (0.5, 0.5) | 1.0 m × 1.0 m (2 m spook) | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `dog_bark` | Stray dog bark/spook lunge pose | 96 × 112 | (0.5, 0.5) | 2.0 m spook radius | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
 
 ---
 
@@ -36,14 +35,15 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `obs_barrier` | Street sawhorse barrier (low, 1 lane) | 168 × 64 | (0.5, 0.5) | 1 lane × 1.0 m | §7.8, §13 | A | owner | received | `LICENSES.md` 2026-12-18 |
-| `obs_barrier_break` | Barrier break-apart shards | 196 × 88 | (0.5, 0.5) | n/a (FX) | §7.6, §13 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_oil` | Puddle oil slick (low, 1 lane) | 156 × 116 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_oil_dry` | Oil dry-up shrink/puff frame | 184 × 140 | (0.5, 0.5) | n/a (FX) | §13 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_van` | Yellow delivery van (tall, 2 lanes, wheel anim) | 344 × 232 | (0.5, 0.5) | 2 lanes × 2.8 m | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_scooter` | Delivery scooter + rider (tall, crosses 3 lanes) | 92 × 144 | (0.5, 0.5) | 1.4 m × 1.1 m moving | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_scooter_warn` | Scooter lane-edge telegraph arrow & horn badge | 136 × 80 | (0.5, 0.5) | n/a (telegraph) | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
-| `obs_barrel` | Rolling wooden barrel (medium, 1 lane) | 84 × 84 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13.0.1 | C | agent-svg | placeholder | Pending Batch C |
+| `obs_barrier` | Street sawhorse barrier (low, 1 lane) | 168 × 64 | (0.5, 0.5) | 1 lane × 1.0 m | §7.8, §13 | A | owner | final | `LICENSES.md` 2026-12-18 |
+| `obs_barrier_break` | Barrier break-apart shards | 196 × 88 | (0.5, 0.5) | n/a (FX) | §7.6, §13 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_oil` | Puddle oil slick (low, 1 lane) | 156 × 116 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_oil_dry` | Oil dry-up shrink/puff frame | 184 × 140 | (0.5, 0.5) | n/a (FX) | §13 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_van` | Yellow delivery van (tall, 2 lanes, wheel anim) | 344 × 232 | (0.5, 0.5) | 2 lanes × 2.8 m | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_scooter` | Delivery scooter + rider (tall, crosses 3 lanes) | 144 × 92 | (0.5, 0.5) | 1.4 m × 1.1 m moving | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_scooter_warn` | Scooter lane-edge telegraph arrow & horn badge | 136 × 80 | (0.5, 0.5) | n/a (telegraph) | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_scooter_horn` | Scooter telegraph horn badge (pairs with the arrow) | 72 × 56 | (0.5, 0.5) | n/a (telegraph) | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
+| `obs_barrel` | Rolling wooden barrel (medium, 1 lane) | 84 × 84 | (0.5, 0.5) | 1 lane × 1.4 m | §7.8, §13.0.1 | C | owner | received | `LICENSES.md` 2026-12-19 |
 
 ---
 
@@ -51,8 +51,8 @@ All visual items are currently represented by flat-coloured placeholder geometry
 
 | Key | Description | Size (px) | Anchor | Hitbox | GDD Ref | Batch | Method | Status | License Entry |
 |---|---|---|---|---|---|---|---|---|---|
-| `bg_downtown_road` | Tileable 3-lane Downtown road strip + curbs | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | A | owner | received | `LICENSES.md` 2026-12-18 |
-| `bg_downtown_props` | Downtown sidewalk props (hydrants, café tables, bins) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13 | C | agent-svg | placeholder | Pending Batch C |
+| `bg_downtown_road` | Tileable 3-lane Downtown road strip + curbs | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | A | owner | final | `LICENSES.md` 2026-12-18 |
+| `bg_downtown_props` | Downtown sidewalk props (hydrants, café tables, bins) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13 | C | owner | received | n/a: props are part of `bg_downtown_road` (design bakes them into the tile) |
 | `bg_harbor_road` | Tileable 3-lane Harbor boardwalk/pier strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
 | `bg_harbor_props` | Harbor side props (crates, bollards, life buoys) — design bakes props into the road tile | 96 × 96 | (0.5, 0.5) | n/a (side props) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |
 | `bg_highway_road` | Tileable 3-lane Highway asphalt strip | 540 × 960 | (0, 0) | n/a (background) | §13, §13.3 | E | agent-svg | placeholder | Pending Batch E |

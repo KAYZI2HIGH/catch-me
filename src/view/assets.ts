@@ -1,4 +1,12 @@
-import { ASSET_KEYS, SFX_KEYS, type SfxKey } from './keys';
+import {
+  ASSET_KEYS,
+  SFX_KEYS,
+  THIEF_POSE_SUFFIXES,
+  THIEF_SKINS,
+  thiefTextureKey,
+  type SfxKey,
+  type ThiefPoseSuffix,
+} from './keys';
 
 /**
  * Batch A art (design handoff, 2026-12-18), loaded as individual SVG textures and rasterised
@@ -17,16 +25,59 @@ interface SvgAsset {
   height: number;
 }
 
-/** Frame sizes from the design handoff (board 21); anchors are all (0.5, 0.5) except the road tile. */
+/** Thief frames by pose (handoff board 21). Skins use larger frames for the hats (extract-design.py). */
+const THIEF_FRAME: Record<ThiefPoseSuffix, readonly [number, number]> = {
+  run_01: [128, 144],
+  run_02: [128, 144],
+  run_03: [128, 144],
+  run_04: [128, 144],
+  jump: [128, 144],
+  switch: [128, 144],
+  stumble: [128, 144],
+  slip: [160, 160],
+  spooked: [128, 144],
+  busted: [220, 220],
+};
+const SKIN_FRAME: Partial<Record<ThiefPoseSuffix, readonly [number, number]>> = {
+  slip: [204, 204],
+  busted: [220, 236],
+};
+const SKIN_FRAME_DEFAULT = [160, 204] as const;
+
+function thiefAssets(): SvgAsset[] {
+  const out: SvgAsset[] = [];
+  for (const skin of THIEF_SKINS) {
+    for (const pose of THIEF_POSE_SUFFIXES) {
+      const [width, height] =
+        skin === 'classic' ? THIEF_FRAME[pose] : (SKIN_FRAME[pose] ?? SKIN_FRAME_DEFAULT);
+      out.push({ key: thiefTextureKey(skin, pose), width, height });
+    }
+  }
+  return out;
+}
+
+/** Frame sizes from the design handoff (board 21); every anchor is (0.5, 0.5) except the road tile. */
 export const SVG_ASSETS: readonly SvgAsset[] = [
-  { key: ASSET_KEYS.THIEF_RUN_01, width: 128, height: 144 },
-  { key: ASSET_KEYS.THIEF_RUN_02, width: 128, height: 144 },
-  { key: ASSET_KEYS.THIEF_RUN_03, width: 128, height: 144 },
-  { key: ASSET_KEYS.THIEF_RUN_04, width: 128, height: 144 },
-  { key: ASSET_KEYS.THIEF_JUMP, width: 128, height: 144 },
-  { key: ASSET_KEYS.THIEF_SWITCH, width: 128, height: 144 },
-  { key: ASSET_KEYS.THIEF_STUMBLE, width: 128, height: 144 },
+  ...thiefAssets(),
+  // Chef Bruno: 120 x 172 instead of the handoff 112 x 160, which clips his outline and hat.
+  { key: ASSET_KEYS.CHASER_RUN_01, width: 120, height: 172 },
+  { key: ASSET_KEYS.CHASER_RUN_02, width: 120, height: 172 },
+  { key: ASSET_KEYS.CHASER_RUN_03, width: 120, height: 172 },
+  { key: ASSET_KEYS.CHASER_RUN_04, width: 120, height: 172 },
+  { key: ASSET_KEYS.CHASER_GRAB, width: 120, height: 172 },
+  { key: ASSET_KEYS.CHASER_SATISFIED, width: 120, height: 172 },
+  { key: ASSET_KEYS.DOG_RUN_01, width: 80, height: 112 },
+  { key: ASSET_KEYS.DOG_RUN_02, width: 80, height: 112 },
+  { key: ASSET_KEYS.DOG_BARK, width: 96, height: 112 },
   { key: ASSET_KEYS.OBS_BARRIER, width: 168, height: 64 },
+  { key: ASSET_KEYS.OBS_BARRIER_BREAK, width: 196, height: 88 },
+  { key: ASSET_KEYS.OBS_OIL, width: 156, height: 116 },
+  { key: ASSET_KEYS.OBS_OIL_DRY, width: 184, height: 140 },
+  { key: ASSET_KEYS.OBS_VAN, width: 344, height: 232 },
+  { key: ASSET_KEYS.OBS_SCOOTER, width: 144, height: 92 },
+  { key: ASSET_KEYS.OBS_SCOOTER_WARN, width: 136, height: 80 },
+  { key: ASSET_KEYS.OBS_SCOOTER_HORN, width: 72, height: 56 },
+  { key: ASSET_KEYS.OBS_BARREL, width: 84, height: 84 },
   { key: ASSET_KEYS.BG_DOWNTOWN, width: 540, height: 960 },
 ];
 

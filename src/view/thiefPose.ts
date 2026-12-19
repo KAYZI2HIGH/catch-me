@@ -1,8 +1,21 @@
 import type { Lane, RunnerState } from '../core/state';
 import { TUNING } from '../core/tuning';
+import { THIEF_SKINS, type ThiefSkin } from './keys';
 
 /** Visual state only; the simulation timers stay authoritative (GDD §13.0.1). */
-export type ThiefPose = 'run' | 'jump' | 'switch' | 'stumble';
+export type ThiefPose = 'run' | 'jump' | 'switch' | 'stumble' | 'slip' | 'spooked' | 'busted';
+
+/** Each new thief wears the next skin in turn (GDD §7.9); behaviour depends only on heat. */
+export function thiefSkin(busts: number): ThiefSkin {
+  return THIEF_SKINS[Math.max(0, busts) % THIEF_SKINS.length] ?? 'classic';
+}
+
+/** The slip pose spins two full turns over the slip (design board 3, DECISIONS 2026-12-18 #7). */
+export function thiefSlipAngle(runner: RunnerState): number {
+  if (runner.slipRemainingS <= 0) return 0;
+  const t = 1 - runner.slipRemainingS / TUNING.OIL_DURATION_S;
+  return 720 * Math.min(Math.max(t, 0), 1);
+}
 
 export const THIEF_RUN_BASE_FPS = 8;
 export const THIEF_RUN_MAX_FPS = 12;
@@ -17,9 +30,12 @@ export function thiefRunFps(speedMps: number): number {
   return THIEF_RUN_BASE_FPS + t * (THIEF_RUN_MAX_FPS - THIEF_RUN_BASE_FPS);
 }
 
-/** Slip and spook have no art until batch C, so they borrow the stumble pose. */
-export function thiefPose(runner: RunnerState): ThiefPose {
-  if (runner.stunRemainingS > 0 || runner.slipRemainingS > 0) return 'stumble';
+/** `busted` is the bust hold (Bruno has him); a forced dog shift shows `spooked`, not `switch`. */
+export function thiefPose(runner: RunnerState, busted = false): ThiefPose {
+  if (busted) return 'busted';
+  if (runner.stunRemainingS > 0) return 'stumble';
+  if (runner.slipRemainingS > 0) return 'slip';
+  if (runner.spookRemainingS > 0) return 'spooked';
   if (runner.jumpRemainingS > 0) return 'jump';
   if (runner.switchTargetLane !== null && runner.switchRemainingS > 0) return 'switch';
   return 'run';

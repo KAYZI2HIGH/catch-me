@@ -8,7 +8,7 @@ export const OBSTACLE_FRAME_PX: Record<ObstacleType, { w: number; h: number }> =
   oil: { w: 156, h: 116 },
   van: { w: 344, h: 232 },
   dog: { w: 80, h: 112 },
-  scooter: { w: 92, h: 144 },
+  scooter: { w: 144, h: 92 },
   barrel: { w: 84, h: 84 },
 };
 

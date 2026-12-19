@@ -1,5 +1,5 @@
 {
-  "_source": "Claude Design canvas a2f093bf-53b1-4d51-9378-7f4d1121e775, version 1797609564-22d8, handoff boards 21 and 22",
+  "_source": "Claude Design canvas a2f093bf-53b1-4d51-9378-7f4d1121e775, version 1797609564-22d8, handoff boards 21 and 22; batch C cut from version 1797667563-06e7 (boards 3, 5, 6, 7) by scripts/extract-design.py on 2026-12-19",
   "_rule": "Manifest keys (docs/ASSETS.md, src/view/keys.ts) win; design names map onto them. null = no manifest key, not integrated.",
   "map": {
     "thief_run_01": {
@@ -201,10 +201,10 @@
       "note": "arrow part of the telegraph"
     },
     "obs_scooter_horn": {
-      "manifestKey": "obs_scooter_warn",
+      "manifestKey": "obs_scooter_horn",
       "frame": "72x56",
       "anchor": "0.5,0.5",
-      "note": "horn part of the telegraph"
+      "note": "separate telegraph piece (manifest row added 2026-12-19)"
     },
     "obs_barrel_hint": {
       "manifestKey": null,

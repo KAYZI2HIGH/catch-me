@@ -21,19 +21,55 @@ export const ASSET_KEYS = {
   THIEF_JUMP: 'thief_jump',
   THIEF_SWITCH: 'thief_switch',
   THIEF_STUMBLE: 'thief_stumble',
+  THIEF_SLIP: 'thief_slip',
+  THIEF_SPOOKED: 'thief_spooked',
+  THIEF_BUSTED: 'thief_busted',
   CHASER_RUN_01: 'chaser_run_01',
+  CHASER_RUN_02: 'chaser_run_02',
+  CHASER_RUN_03: 'chaser_run_03',
+  CHASER_RUN_04: 'chaser_run_04',
+  CHASER_GRAB: 'chaser_grab',
+  CHASER_SATISFIED: 'chaser_satisfied',
   DOG_RUN_01: 'dog_run_01',
+  DOG_RUN_02: 'dog_run_02',
+  DOG_BARK: 'dog_bark',
   OBS_BARRIER: 'obs_barrier',
+  OBS_BARRIER_BREAK: 'obs_barrier_break',
   OBS_OIL: 'obs_oil',
+  OBS_OIL_DRY: 'obs_oil_dry',
   OBS_VAN: 'obs_van',
-  OBS_DOG: 'obs_dog',
   OBS_SCOOTER: 'obs_scooter',
+  OBS_SCOOTER_WARN: 'obs_scooter_warn',
+  OBS_SCOOTER_HORN: 'obs_scooter_horn',
   OBS_BARREL: 'obs_barrel',
   BG_DOWNTOWN: 'bg_downtown_road',
   BG_HARBOR: 'bg_harbor_road',
   BG_HIGHWAY: 'bg_highway_road',
   UI_BTN_PLAY: 'ui_btn_play',
 } as const;
+
+/** Thief skins (batch C, GDD §7.9 "each new thief has a cosmetic variant"); `classic` is plain Pip. */
+export const THIEF_SKINS = ['classic', 'cone', 'owl', 'crown'] as const;
+export type ThiefSkin = (typeof THIEF_SKINS)[number];
+
+export const THIEF_POSE_SUFFIXES = [
+  'run_01',
+  'run_02',
+  'run_03',
+  'run_04',
+  'jump',
+  'switch',
+  'stumble',
+  'slip',
+  'spooked',
+  'busted',
+] as const;
+export type ThiefPoseSuffix = (typeof THIEF_POSE_SUFFIXES)[number];
+
+/** Texture key of a thief pose in a skin, e.g. `thief_jump` or `thief_cone_jump`. */
+export function thiefTextureKey(skin: ThiefSkin, pose: ThiefPoseSuffix): string {
+  return skin === 'classic' ? `thief_${pose}` : `thief_${skin}_${pose}`;
+}
 
 /** GDD §14 sound effects (batch B, `npm run sfx`). Files are assets/audio/<key>.wav. */
 export const SFX_KEYS = {
@@ -65,7 +101,9 @@ export const SFX_KEYS = {
 export type SfxKey = (typeof SFX_KEYS)[keyof typeof SFX_KEYS];
 
 export const ANIM_KEYS = {
-  THIEF_RUN: 'thief_run',
+  /** One run animation per skin: `thief_run_anim_<skin>`. */
+  THIEF_RUN_PREFIX: 'thief_run_anim_',
+  CHASER_RUN: 'chaser_run',
 } as const;
 
 /** Draw order from the design tokens: road, marker, oil, obstacle, thief, chaser, effects, vignette, HUD, overlay. Loot keeps its own layer above the marker. */

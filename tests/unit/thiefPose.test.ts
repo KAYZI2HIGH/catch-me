@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { createInitialState, type RunnerState } from '../../src/core/state';
 import { TUNING } from '../../src/core/tuning';
-import { thiefJumpScale, thiefPose, thiefRunFps, thiefX } from '../../src/view/thiefPose';
+import {
+  thiefJumpScale,
+  thiefPose,
+  thiefRunFps,
+  thiefSkin,
+  thiefSlipAngle,
+  thiefX,
+} from '../../src/view/thiefPose';
 
 function runner(overrides: Partial<RunnerState> = {}): RunnerState {
   return { ...createInitialState(1).runner, ...overrides };
@@ -16,14 +23,24 @@ describe('thief view helpers (GDD §13.0.1)', () => {
     expect(thiefRunFps(8 * 0.3)).toBe(8); // stumble slowdown never drops below base
   });
 
-  it('picks stumble over jump over switch over run', () => {
+  it('picks busted, stumble, slip, spooked, jump, switch, then run', () => {
     expect(thiefPose(runner())).toBe('run');
     expect(thiefPose(runner({ switchTargetLane: 2, switchRemainingS: 0.1 }))).toBe('switch');
     expect(
       thiefPose(runner({ jumpRemainingS: 0.3, switchTargetLane: 2, switchRemainingS: 0.1 })),
     ).toBe('jump');
     expect(thiefPose(runner({ stunRemainingS: 0.5, jumpRemainingS: 0.3 }))).toBe('stumble');
-    expect(thiefPose(runner({ slipRemainingS: 0.5 }))).toBe('stumble');
+    expect(thiefPose(runner({ slipRemainingS: 0.5 }))).toBe('slip');
+    expect(
+      thiefPose(runner({ spookRemainingS: 0.2, switchTargetLane: 0, switchRemainingS: 0.1 })),
+    ).toBe('spooked');
+    expect(thiefPose(runner({ stunRemainingS: 0.5 }), true)).toBe('busted');
+  });
+
+  it('spins the slip two full turns and rotates skins with each new thief', () => {
+    expect(thiefSlipAngle(runner())).toBe(0);
+    expect(thiefSlipAngle(runner({ slipRemainingS: TUNING.OIL_DURATION_S / 2 }))).toBeCloseTo(360);
+    expect([0, 1, 2, 3, 4].map(thiefSkin)).toEqual(['classic', 'cone', 'owl', 'crown', 'classic']);
   });
 
   it('slides across a lane switch and peaks at 1.15 scale mid-jump', () => {

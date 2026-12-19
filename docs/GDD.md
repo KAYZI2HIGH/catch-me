@@ -258,7 +258,7 @@ After 2 consecutive runs that end before 60 s, chaos regeneration is +25% during
 | Collect N coins in one run [150] | |
 | Use N power-ups in one run [1] | |
 | Reach heat N [3] | |
-| Make N trap stumbles [3] | A trap stumble is a stumble within 1.0 s of a lane change, with both other lanes blocked |
+| Make N trap stumbles [1] | A trap stumble is a stumble within 1.0 s of a lane change, with both other lanes blocked |
 | Stumble the Runner N times with an obstacle type [8] | Type rotates (barrier, oil, van, dog, scooter, barrel) |
 | Finish a run without using Safety Net or revive after N busts [4] | |
 

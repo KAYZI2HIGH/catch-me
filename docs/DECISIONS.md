@@ -195,3 +195,22 @@ Context: gate evidence in `docs/reports/gate-phase4.md`.
 Decision: the owner signed off Phase 4 and approved all Phase 4 work: the tuning and rule choices logged 2026-12-18/19, `docs/STYLE.md` (style lock), and the batch B sounds (now `final`). Still open: the design tool's commercial-use terms for the batch A art (rows stay `received` until confirmed) and the trap-stumble rule for the Phase 5 mission (review m11).
 Impact: Phase 5 may start.
 Approved by: owner, 2026-12-19
+
+## 2026-12-19 — Claude Design Commercial-Use Terms Checked; Phase 5 Plan Approved
+Context: the owner asked the agent to check the design tool's terms online and to decide the open Phase 5 questions, accepting all recommendations.
+Decision:
+1. Commercial use of the owner's Claude Design art is allowed. Anthropic's live Consumer Terms (https://www.anthropic.com/legal/consumer-terms, effective 2025-10-08, covering Free, Pro and Max plans) §4: "Subject to your compliance with our Terms, we assign to you all of our right, title, and interest—if any—in Outputs." No clause restricts commercial use of Outputs (the only "non-commercial" wording covers evaluation access; §3's limits concern competing AI products and reselling the service). The Commercial Terms (Team, Enterprise, API) also give the customer ownership of Outputs. No service-specific terms name Claude Design (https://www.anthropic.com/legal/service-specific-terms, checked 2026-12-19). Caveat: the assignment is "if any" rights, so AI-assisted art may carry limited copyright protection of its own; this does not restrict our use. Batch A moves to `final`.
+2. Batches C–F come from the owner's Claude Design canvas, like batch A; the agent draws only what the canvas lacks (Downtown, Harbor and Highway props, the road crate icon, the drop-zone highlight). Batch G (music) is produced by the owner with an AI music tool from the agent's prompts.
+3. Trap-stumble mission (review m11): keep the trap rule; the mission's base target drops from 3 to 1 (progress persists across runs). GDD §9.2 updated.
+4. The Phase 5 plan is approved: missions, rank and unlocks, economy and shop (upgrades, Score Booster, Safety Net), key revive, Missions/Shop/Results screens, intro cards, double-coins ad; batches C to G one at a time with in-game approval; a balance check with upgrades.
+Approved by: owner, 2026-12-19
+
+## 2026-12-19 — Batch C Integration Choices
+Context: batch C cut from the owner's canvas (DECISIONS 2026-12-19, art source).
+Decision:
+1. Frames bigger than the handoff where the art would clip, anchors unchanged (centre): Chef Bruno 120 × 172 (handoff 112 × 160), thief skins 160 × 204 (slip 204 × 204, busted 220 × 236; handoff 128 × 160). The scooter frame is 144 × 92 as in the handoff (the manifest had it transposed).
+2. Thief skins ("all thief states, parts swap"): every pose gets the skin's scarf, and the skin's hat on top of the pose's own head, so expressions survive. Each new thief wears the next skin: classic, cone, owl, crown.
+3. Chef Bruno shows his grab pose within 1.5 m of the thief and is hidden during the bust hold, where the busted sprite shows him holding Pip. `chaser_satisfied` waits for the Phase 5 results screen.
+4. Broken states: a barrier hit leaves `obs_barrier_break`, an oil slip leaves `obs_oil_dry`, each fading over 0.6 s (handoff). The van, scooter and barrel have broken drawings on the canvas but no manifest rows, so they simply vanish when hit.
+5. `bg_downtown_props` needs no file: the design bakes the props into the approved Downtown tile. A new manifest row `obs_scooter_horn` pairs with the arrow.
+Approved by: pending owner visual approval of batch C
