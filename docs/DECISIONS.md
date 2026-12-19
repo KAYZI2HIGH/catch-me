@@ -257,4 +257,4 @@ Decision:
 4. The road is two recycled strips placed on whole pixels, so no seam shows.
 5. Draw calls: Phase 5's icons had raised them from 24 to 35 per frame (batch breaks between shapes, icons and text). Boot now packs every sprite and icon into one 2048 × 2048 texture at load (`src/view/spriteSheet.ts`, no new dependency) and the tray is drawn in layers: 19 per frame (26 in phone mode, Phase 4: 28). This replaces the atlas packer that AGENTS §10 expected as a build step.
 6. Frame rate under 4× CPU throttle, measured back to back on battery power: 21.8 fps now, 21.6 fps for the Phase 4 build. The 58.6 fps in `perf-phase4.md` was measured in a faster power state; both need a rerun on mains power before the Phase 5 gate.
-Approved by: owner, 2026-12-19 (item 1); items 2–6 pending owner visual approval of batch E
+Approved by: owner, 2026-12-19

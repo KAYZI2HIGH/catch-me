@@ -14,4 +14,4 @@ The road runs Downtown, Harbor, Highway, 1,000 m each, then repeats (GDD §13). 
 
 - [x] Files cut, optimised, logged in `LICENSES.md`, manifest updated (status `received`).
 - [x] Integrated in the game scene.
-- [ ] Owner approves the in-game captures (`docs/reports/batch-E/`).
+- [x] Owner approves the in-game captures (2026-12-19). Batch E closed.
