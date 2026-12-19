@@ -24,4 +24,4 @@ Bruno runs behind the thief when the gap is 8 m or less and reaches out within 1
 
 - [x] Files cut, optimised, logged in `LICENSES.md`, manifest updated (status `received`).
 - [x] Integrated in the game scene.
-- [ ] Owner approves the contact sheet and the in-game captures (`docs/reports/batch-C/`).
+- [x] Owner approves the contact sheet and the in-game captures (2026-12-19). Batch C closed.

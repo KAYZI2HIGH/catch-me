@@ -213,4 +213,4 @@ Decision:
 3. Chef Bruno shows his grab pose within 1.5 m of the thief and is hidden during the bust hold, where the busted sprite shows him holding Pip. `chaser_satisfied` waits for the Phase 5 results screen.
 4. Broken states: a barrier hit leaves `obs_barrier_break`, an oil slip leaves `obs_oil_dry`, each fading over 0.6 s (handoff). The van, scooter and barrel have broken drawings on the canvas but no manifest rows, so they simply vanish when hit.
 5. `bg_downtown_props` needs no file: the design bakes the props into the approved Downtown tile. A new manifest row `obs_scooter_horn` pairs with the arrow.
-Approved by: pending owner visual approval of batch C
+Approved by: owner, 2026-12-19 (batch C visually approved)
