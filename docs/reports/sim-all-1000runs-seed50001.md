@@ -47,11 +47,11 @@ Runs: 1000 (seeds 50001–51000). Runs stopped at the 30 min cap: 0.
 
 | Metric | Value |
 |---|---|
-| Run length p10 / median / p90 / max (s) | 36.0 / 56.0 / 93.9 / 189.2 |
+| Run length p10 / median / p90 / max (s) | 36.0 / 56.0 / 92.9 / 189.2 |
 | Heat median / p90 / max | 0 / 1 / 2 |
 | Stumbles per run (trap stumbles) | 4.7 (0.2) |
 | Crates per run, power-ups used per run | 0.46, 0.46 |
-| Median score | 498 |
+| Median score | 497 |
 
 | Heat band | Attempts | Busts | Median time per bust (s) | Escape chance |
 |---|---|---|---|---|
@@ -76,21 +76,21 @@ Runs: 1000 (seeds 50001–51000). Runs stopped at the 30 min cap: 0.
 
 | Check | Result | Target | Pass |
 |---|---|---|---|
-| Median run length (s) | 121.4 | 90–180 s | yes |
+| Median run length (s) | 126.9 | 90–180 s | yes |
 | Median heat reached | 5.0 | 3–6 | yes |
 
 | Metric | Value |
 |---|---|
-| Run length p10 / median / p90 / max (s) | 54.4 / 121.4 / 229.0 / 428.8 |
-| Heat median / p90 / max | 5 / 6 / 8 |
-| Stumbles per run (trap stumbles) | 59.8 (0.0) |
-| Crates per run, power-ups used per run | 3.34, 3.30 |
-| Median score | 2034 |
+| Run length p10 / median / p90 / max (s) | 56.7 / 126.9 / 236.9 / 471.5 |
+| Heat median / p90 / max | 5 / 6 / 7 |
+| Stumbles per run (trap stumbles) | 64.9 (0.0) |
+| Crates per run, power-ups used per run | 3.61, 3.56 |
+| Median score | 2215 |
 
 | Heat band | Attempts | Busts | Median time per bust (s) | Escape chance |
 |---|---|---|---|---|
-| 0–5 | 4510 | 3857 | 13.9 | 14.5% |
-| 6–9 | 359 | 12 | 31.4 | 96.7% |
+| 0–5 | 4565 | 3909 | 15.6 | 14.4% |
+| 6–9 | 362 | 18 | 36.1 | 95.0% |
 | 10–14 | 0 | 0 | n/a | n/a |
 | 15+ | 0 | 0 | n/a | n/a |
 
@@ -99,14 +99,13 @@ Runs: 1000 (seeds 50001–51000). Runs stopped at the 30 min cap: 0.
 | Heat | Attempts | Busts | Median time per bust (s) | Escape chance |
 |---|---|---|---|---|
 | 0 | 1000 | 818 | 10.9 | 18.2% |
-| 1 | 818 | 817 | 13.0 | 0.1% |
-| 2 | 817 | 814 | 20.7 | 0.4% |
-| 3 | 814 | 549 | 13.2 | 32.6% |
-| 4 | 549 | 512 | 25.2 | 6.7% |
-| 5 | 512 | 347 | 23.2 | 32.2% |
-| 6 | 347 | 11 | 34.6 | 96.8% |
-| 7 | 11 | 1 | 27.2 | 90.9% |
-| 8 | 1 | 0 | n/a | 100.0% |
+| 1 | 818 | 817 | 16.7 | 0.1% |
+| 2 | 817 | 812 | 19.6 | 0.6% |
+| 3 | 812 | 569 | 14.5 | 29.9% |
+| 4 | 569 | 549 | 23.8 | 3.5% |
+| 5 | 549 | 344 | 24.2 | 37.3% |
+| 6 | 344 | 18 | 36.1 | 94.8% |
+| 7 | 18 | 0 | n/a | 100.0% |
 
 </details>
 
@@ -122,10 +121,10 @@ Runs: 1000 (seeds 50001–51000). Runs stopped at the 30 min cap: 0.
 | Heat 0–5: escape chance per attempt | 0.0% | 0–2% | yes |
 | Heat 6–9: median time per bust (s) | 17.4 | 10–20 s | yes |
 | Heat 6–9: escape chance per attempt | 4.5% | 4–7% | yes |
-| Heat 10–14: median time per bust (s) | 15.7 | 12–24 s | yes |
+| Heat 10–14: median time per bust (s) | 15.6 | 12–24 s | yes |
 | Heat 10–14: escape chance per attempt | 17.7% | 10–18% | yes |
 | Heat 15+: median time per bust (s) | 20.5 | 15–28 s | yes |
-| Heat 15+: escape chance per attempt | 38.5% | 25–40% | yes |
+| Heat 15+: escape chance per attempt | 38.6% | 25–40% | yes |
 | Share of runs over 12 min | 0.0% | ≤ 2% | yes |
 | p10 run length (s) | 115.9 | ≥ 60 s | yes |
 
@@ -134,15 +133,15 @@ Runs: 1000 (seeds 50001–51000). Runs stopped at the 30 min cap: 0.
 | Run length p10 / median / p90 / max (s) | 115.9 / 198.7 / 328.9 / 609.9 |
 | Heat median / p90 / max | 12 / 17 / 27 |
 | Stumbles per run (trap stumbles) | 67.4 (0.4) |
-| Crates per run, power-ups used per run | 4.83, 4.82 |
-| Median score | 4648 |
+| Crates per run, power-ups used per run | 4.84, 4.82 |
+| Median score | 4649 |
 
 | Heat band | Attempts | Busts | Median time per bust (s) | Escape chance |
 |---|---|---|---|---|
 | 0–5 | 6000 | 6000 | 8.3 | 0.0% |
 | 6–9 | 3842 | 3670 | 17.4 | 4.5% |
-| 10–14 | 2935 | 2415 | 15.7 | 17.7% |
-| 15+ | 800 | 492 | 20.5 | 38.5% |
+| 10–14 | 2935 | 2416 | 15.6 | 17.7% |
+| 15+ | 801 | 492 | 20.5 | 38.6% |
 
 <details><summary>Per heat level</summary>
 
@@ -158,12 +157,12 @@ Runs: 1000 (seeds 50001–51000). Runs stopped at the 30 min cap: 0.
 | 7 | 964 | 955 | 17.7 | 0.9% |
 | 8 | 955 | 923 | 17.4 | 3.4% |
 | 9 | 923 | 828 | 16.5 | 10.3% |
-| 10 | 828 | 688 | 15.0 | 16.9% |
-| 11 | 688 | 574 | 15.8 | 16.6% |
-| 12 | 574 | 467 | 15.9 | 18.6% |
-| 13 | 467 | 378 | 16.2 | 19.1% |
-| 14 | 378 | 308 | 15.5 | 18.5% |
-| 15 | 308 | 164 | 21.9 | 46.8% |
+| 10 | 828 | 688 | 14.7 | 16.9% |
+| 11 | 688 | 574 | 15.7 | 16.6% |
+| 12 | 574 | 466 | 15.9 | 18.8% |
+| 13 | 466 | 379 | 16.3 | 18.7% |
+| 14 | 379 | 309 | 15.5 | 18.5% |
+| 15 | 309 | 164 | 21.9 | 46.9% |
 | 16 | 164 | 111 | 23.4 | 32.3% |
 | 17 | 111 | 72 | 16.5 | 35.1% |
 | 18 | 72 | 46 | 20.4 | 36.1% |

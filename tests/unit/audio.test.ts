@@ -48,6 +48,15 @@ describe('audio silence rules (AGENTS §9.1)', () => {
     expect(sound.mute).toBe(false);
   });
 
+  it('keeps the player mute when the platform turns audio back on', async () => {
+    const { adapter, services, sound } = await setup();
+    services.setAudioMuted(true);
+    adapter.emitAudioEnabled(false);
+    adapter.emitAudioEnabled(true);
+    expect(sound.mute).toBe(true);
+    expect(services.isAudioMuted()).toBe(true);
+  });
+
   it('stays silent while an ad shows, even if unmuted meanwhile', async () => {
     const { services, sound } = await setup();
     services.setAdShowing(true);

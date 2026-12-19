@@ -66,15 +66,17 @@ export async function createAppServices(
   let audioMuted = !currentSave.soundEnabled;
   let platformPaused = false;
   let adShowing = false;
+  /** The platform's audio signal, kept apart from the player's own mute setting. */
+  let platformAudioOff = false;
   let sound: MuteTarget | null = null;
   const applyMute = (): void => {
-    if (sound) sound.mute = audioMuted || platformPaused || adShowing;
+    if (sound) sound.mute = audioMuted || platformAudioOff || platformPaused || adShowing;
   };
   let sessionRunCount = 0;
   let lastInterstitialAtMs = -Infinity;
 
   adapter.onAudioEnabledChange((enabled) => {
-    audioMuted = !enabled;
+    platformAudioOff = !enabled;
     applyMute();
   });
 
@@ -98,7 +100,7 @@ export async function createAppServices(
       adShowing = showing;
       applyMute();
     },
-    isAudioSilenced: () => audioMuted || platformPaused || adShowing,
+    isAudioSilenced: () => audioMuted || platformAudioOff || platformPaused || adShowing,
     getSave: () => currentSave,
     updateSave: async (next: SaveData) => {
       currentSave = next;

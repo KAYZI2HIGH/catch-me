@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { nextShortRunStreak } from '../../core/assist';
 import type { RunSummary, SimState } from '../../core/state';
+import type { AdResult } from '../../platform/PlatformAdapter';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_STACK } from '../ui/theme';
 import type { AppServices, ScenePayload } from '../services';
@@ -78,16 +79,20 @@ export class GameOver extends Phaser.Scene {
           if (this.adShowing) return;
           this.adShowing = true;
           services.setAdShowing(true);
-          void services.adapter.showRewarded('revive').then((result) => {
-            this.adShowing = false;
-            services.setAdShowing(false);
-            if (!this.scene.isActive()) return;
-            if (result === 'completed') {
-              this.scene.start(SCENE_KEYS.GAME, { services, resumeSimState: simState });
-            } else if (result === 'unavailable') {
-              reviveBtn.setVisible(false);
-            }
-          });
+          // A rejected ad counts as unavailable, so the buttons and audio never stay locked.
+          void services.adapter
+            .showRewarded('revive')
+            .catch((): AdResult => 'unavailable')
+            .then((result) => {
+              this.adShowing = false;
+              services.setAdShowing(false);
+              if (!this.scene.isActive()) return;
+              if (result === 'completed') {
+                this.scene.start(SCENE_KEYS.GAME, { services, resumeSimState: simState });
+              } else if (result === 'unavailable') {
+                reviveBtn.setVisible(false);
+              }
+            });
         },
       );
       y += 84;
@@ -106,13 +111,16 @@ export class GameOver extends Phaser.Scene {
       services.recordInterstitialShown(Date.now());
       // Every AdResult continues to Results; the game never waits on a failed ad.
       services.setAdShowing(true);
-      void services.adapter.showInterstitial().then(() => {
-        this.adShowing = false;
-        services.setAdShowing(false);
-        if (this.scene.isActive()) {
-          this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
-        }
-      });
+      void services.adapter
+        .showInterstitial()
+        .catch((): AdResult => 'unavailable')
+        .then(() => {
+          this.adShowing = false;
+          services.setAdShowing(false);
+          if (this.scene.isActive()) {
+            this.scene.start(SCENE_KEYS.RESULTS, { services, lastRun: summary ?? undefined });
+          }
+        });
     });
 
     createTextButton(this, width / 2, y + 90, 280, 60, 'RUN AGAIN', PALETTE.ROAD, () => {

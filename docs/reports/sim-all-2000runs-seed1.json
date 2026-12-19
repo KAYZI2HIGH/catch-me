@@ -84,7 +84,7 @@
    "seedStart": 1,
    "runS": {
     "p10": 35.99999999999924,
-    "median": 56.733333333331394,
+    "median": 57.64999999999801,
     "p90": 96.0599999999959,
     "max": 214.283333333396
    },
@@ -94,18 +94,18 @@
     "max": 3
    },
    "cappedRuns": 0,
-   "meanStumbles": 4.7025,
+   "meanStumbles": 4.7355,
    "meanTrapStumbles": 0.165,
-   "meanPowerUpsUsed": 0.44,
-   "meanCrates": 0.441,
+   "meanPowerUpsUsed": 0.4445,
+   "meanCrates": 0.4455,
    "medianScore": 501,
    "bands": [
     {
      "label": "0–5",
-     "attempts": 2362,
-     "busts": 362,
-     "medianBustS": 9.550000000000056,
-     "escapeChance": 0.8467400508044031
+     "attempts": 2359,
+     "busts": 359,
+     "medianBustS": 9.683333333333396,
+     "escapeChance": 0.8478168715557439
     },
     {
      "label": "6–9",
@@ -140,20 +140,20 @@
     {
      "label": "1",
      "attempts": 302,
-     "busts": 58,
-     "medianBustS": 7.983333333333686,
-     "escapeChance": 0.8079470198675497
+     "busts": 56,
+     "medianBustS": 9.10000000000035,
+     "escapeChance": 0.8145695364238411
     },
     {
      "label": "2",
-     "attempts": 58,
-     "busts": 2,
-     "medianBustS": 3.699999999999994,
-     "escapeChance": 0.9655172413793104
+     "attempts": 56,
+     "busts": 1,
+     "medianBustS": 3.3666666666664753,
+     "escapeChance": 0.9821428571428571
     },
     {
      "label": "3",
-     "attempts": 2,
+     "attempts": 1,
      "busts": 0,
      "medianBustS": null,
      "escapeChance": 1
@@ -162,7 +162,7 @@
    "checks": [
     {
      "name": "Median run length (s)",
-     "value": 56.733333333331394,
+     "value": 57.64999999999801,
      "target": "45–90 s",
      "pass": true
     },
@@ -179,10 +179,10 @@
    "runs": 2000,
    "seedStart": 1,
    "runS": {
-    "p10": 57.26333333333137,
-    "median": 120.4916666666611,
-    "p90": 234.3600000000787,
-    "max": 422.4666666666111
+    "p10": 56.58666666666474,
+    "median": 123.50833333332761,
+    "p90": 237.3950000000811,
+    "max": 530.5333333331795
    },
    "heat": {
     "median": 5,
@@ -190,25 +190,25 @@
     "max": 7
    },
    "cappedRuns": 0,
-   "meanStumbles": 61.352,
+   "meanStumbles": 62.9745,
    "meanTrapStumbles": 0,
-   "meanPowerUpsUsed": 3.382,
-   "meanCrates": 3.434,
-   "medianScore": 2099,
+   "meanPowerUpsUsed": 3.4735,
+   "meanCrates": 3.524,
+   "medianScore": 2123.5,
    "bands": [
     {
      "label": "0–5",
-     "attempts": 9139,
-     "busts": 7828,
-     "medianBustS": 14.349999999999211,
-     "escapeChance": 0.14345114345114346
+     "attempts": 9054,
+     "busts": 7705,
+     "medianBustS": 15.800000000000367,
+     "escapeChance": 0.14899491937265297
     },
     {
      "label": "6–9",
-     "attempts": 703,
-     "busts": 14,
-     "medianBustS": 26.07500000002075,
-     "escapeChance": 0.9800853485064012
+     "attempts": 668,
+     "busts": 17,
+     "medianBustS": 27.050000000021527,
+     "escapeChance": 0.9745508982035929
     },
     {
      "label": "10–14",
@@ -237,47 +237,47 @@
      "label": "1",
      "attempts": 1643,
      "busts": 1642,
-     "medianBustS": 12.291666666666409,
+     "medianBustS": 16.69166666666626,
      "escapeChance": 0.0006086427267194157
     },
     {
      "label": "2",
      "attempts": 1642,
-     "busts": 1632,
-     "medianBustS": 20.699999999998823,
-     "escapeChance": 0.0060901339829476245
+     "busts": 1638,
+     "medianBustS": 19.349999999998904,
+     "escapeChance": 0.00243605359317905
     },
     {
      "label": "3",
-     "attempts": 1632,
-     "busts": 1147,
-     "medianBustS": 12.666666666665947,
-     "escapeChance": 0.2971813725490196
+     "attempts": 1638,
+     "busts": 1095,
+     "medianBustS": 15.383333333332459,
+     "escapeChance": 0.3315018315018315
     },
     {
      "label": "4",
-     "attempts": 1147,
-     "busts": 1075,
-     "medianBustS": 24.71666666666527,
-     "escapeChance": 0.06277244986922406
+     "attempts": 1095,
+     "busts": 1036,
+     "medianBustS": 23.649999999998656,
+     "escapeChance": 0.053881278538812784
     },
     {
      "label": "5",
-     "attempts": 1075,
-     "busts": 689,
-     "medianBustS": 25.050000000019935,
-     "escapeChance": 0.3590697674418605
+     "attempts": 1036,
+     "busts": 651,
+     "medianBustS": 25.216666666665233,
+     "escapeChance": 0.3716216216216216
     },
     {
      "label": "6",
-     "attempts": 689,
-     "busts": 14,
-     "medianBustS": 26.07500000002075,
-     "escapeChance": 0.9796806966618288
+     "attempts": 651,
+     "busts": 17,
+     "medianBustS": 27.050000000021527,
+     "escapeChance": 0.9738863287250384
     },
     {
      "label": "7",
-     "attempts": 14,
+     "attempts": 17,
      "busts": 0,
      "medianBustS": null,
      "escapeChance": 1
@@ -286,7 +286,7 @@
    "checks": [
     {
      "name": "Median run length (s)",
-     "value": 120.4916666666611,
+     "value": 123.50833333332761,
      "target": "90–180 s",
      "pass": true
     },
@@ -314,11 +314,11 @@
     "max": 28
    },
    "cappedRuns": 0,
-   "meanStumbles": 67.955,
-   "meanTrapStumbles": 0.4045,
-   "meanPowerUpsUsed": 4.8475,
-   "meanCrates": 4.8585,
-   "medianScore": 4661.5,
+   "meanStumbles": 67.9565,
+   "meanTrapStumbles": 0.405,
+   "meanPowerUpsUsed": 4.8465,
+   "meanCrates": 4.858,
+   "medianScore": 4660,
    "bands": [
     {
      "label": "0–5",
@@ -330,23 +330,23 @@
     {
      "label": "6–9",
      "attempts": 7678,
-     "busts": 7340,
-     "medianBustS": 17.16666666666569,
-     "escapeChance": 0.04402188069809846
+     "busts": 7341,
+     "medianBustS": 17.150000000013648,
+     "escapeChance": 0.04389163844751237
     },
     {
      "label": "10–14",
-     "attempts": 6035,
-     "busts": 5040,
+     "attempts": 6037,
+     "busts": 5041,
      "medianBustS": 15.683333333345814,
-     "escapeChance": 0.16487158243579123
+     "escapeChance": 0.16498260725525923
     },
     {
      "label": "15+",
-     "attempts": 1773,
-     "busts": 1107,
-     "medianBustS": 20.03333333333407,
-     "escapeChance": 0.3756345177664975
+     "attempts": 1772,
+     "busts": 1106,
+     "medianBustS": 20.03333333332459,
+     "escapeChance": 0.3758465011286682
     }
    ],
    "perHeat": [
@@ -416,58 +416,58 @@
     {
      "label": "9",
      "attempts": 1854,
-     "busts": 1661,
-     "medianBustS": 17.099999999999028,
-     "escapeChance": 0.10409924487594391
+     "busts": 1662,
+     "medianBustS": 17.07499999999903,
+     "escapeChance": 0.10355987055016182
     },
     {
      "label": "10",
-     "attempts": 1661,
-     "busts": 1416,
-     "medianBustS": 15.49166666667361,
-     "escapeChance": 0.14750150511739915
+     "attempts": 1662,
+     "busts": 1417,
+     "medianBustS": 15.516666666678347,
+     "escapeChance": 0.14741275571600482
     },
     {
      "label": "11",
-     "attempts": 1416,
-     "busts": 1180,
-     "medianBustS": 15.850000000007547,
-     "escapeChance": 0.16666666666666666
+     "attempts": 1417,
+     "busts": 1181,
+     "medianBustS": 15.850000000003675,
+     "escapeChance": 0.16654904728299225
     },
     {
      "label": "12",
-     "attempts": 1180,
+     "attempts": 1181,
      "busts": 977,
      "medianBustS": 15.850000000010837,
-     "escapeChance": 0.17203389830508475
+     "escapeChance": 0.1727349703640982
     },
     {
      "label": "13",
      "attempts": 977,
-     "busts": 801,
+     "busts": 800,
      "medianBustS": 15.600000000012415,
-     "escapeChance": 0.18014329580348004
+     "escapeChance": 0.1811668372569089
     },
     {
      "label": "14",
-     "attempts": 801,
+     "attempts": 800,
      "busts": 666,
      "medianBustS": 15.500000000012335,
-     "escapeChance": 0.16853932584269662
+     "escapeChance": 0.1675
     },
     {
      "label": "15",
      "attempts": 666,
-     "busts": 377,
-     "medianBustS": 20.183333333349395,
-     "escapeChance": 0.4339339339339339
+     "busts": 376,
+     "medianBustS": 20.18333333333665,
+     "escapeChance": 0.43543543543543545
     },
     {
      "label": "16",
-     "attempts": 377,
+     "attempts": 376,
      "busts": 226,
      "medianBustS": 20.066666666657895,
-     "escapeChance": 0.4005305039787798
+     "escapeChance": 0.39893617021276595
     },
     {
      "label": "17",
@@ -581,13 +581,13 @@
     },
     {
      "name": "Heat 6–9: median time per bust (s)",
-     "value": 17.16666666666569,
+     "value": 17.150000000013648,
      "target": "10–20 s",
      "pass": true
     },
     {
      "name": "Heat 6–9: escape chance per attempt",
-     "value": 0.04402188069809846,
+     "value": 0.04389163844751237,
      "target": "4–7%",
      "pass": true
     },
@@ -599,19 +599,19 @@
     },
     {
      "name": "Heat 10–14: escape chance per attempt",
-     "value": 0.16487158243579123,
+     "value": 0.16498260725525923,
      "target": "10–18%",
      "pass": true
     },
     {
      "name": "Heat 15+: median time per bust (s)",
-     "value": 20.03333333333407,
+     "value": 20.03333333332459,
      "target": "15–28 s",
      "pass": true
     },
     {
      "name": "Heat 15+: escape chance per attempt",
-     "value": 0.3756345177664975,
+     "value": 0.3758465011286682,
      "target": "25–40%",
      "pass": true
     },

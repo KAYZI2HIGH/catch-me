@@ -1,7 +1,7 @@
 import { getRunnerSpeed } from './heat';
 import { effectiveMultiplier } from './powerups';
 import { bustPoints } from './scoring';
-import type { SimEvent, SimState } from './state';
+import { createInitialState, type SimEvent, type SimState } from './state';
 import { TUNING } from './tuning';
 
 /** GDD §7.3: hold 0.8 s, then heat +1, road cleared, chaos +50, next thief at the post-bust gap. */
@@ -34,17 +34,10 @@ export function stepBustHold(
     obstacles: [],
     scorePoints,
     score: scorePoints + state.coins,
+    // A new thief: nothing from the busted one (slip, spook, brake, revive slow) carries over.
     runner: {
-      ...state.runner,
-      lane: 1,
-      intentLane: 1,
+      ...createInitialState(state.seed).runner,
       speedMps: getRunnerSpeed(nextHeat, clockS),
-      stunRemainingS: 0,
-      rampRemainingS: 0,
-      immunityRemainingS: 0,
-      jumpRemainingS: 0,
-      switchTargetLane: null,
-      switchRemainingS: 0,
     },
   };
 }

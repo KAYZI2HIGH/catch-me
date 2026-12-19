@@ -227,7 +227,11 @@ export function step(
 
   const scorePoints =
     state.scorePoints +
-    distancePoints(prevDistanceM, distanceM, effectiveMultiplier({ ...state, ...power }));
+    distancePoints(
+      prevDistanceM,
+      distanceM,
+      effectiveMultiplier({ activePowerUp: power.activePowerUp, multiplier: state.multiplier }),
+    );
 
   return {
     state: {

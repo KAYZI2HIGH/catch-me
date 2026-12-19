@@ -13,6 +13,7 @@
     "test": "node scripts/vitest.mjs run",
     "sim": "node scripts/sim.mjs",
     "e2e": "playwright test",
+    "perf": "npm run build && playwright test --config playwright.perf.config.ts",
     "size": "node scripts/size.mjs",
     "licenses": "node scripts/check-licenses.mjs",
     "assets": "node scripts/assets.mjs",

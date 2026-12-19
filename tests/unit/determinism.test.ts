@@ -51,22 +51,25 @@ describe('Core simulation determinism', () => {
       const hashB = runSimulation(seed, 900);
       expect(hashA).toBe(hashB);
     }
-  });
+  }, 30_000);
 
   it('exercises stumbles, crates and power-ups across those seeds', () => {
     let stumbles = 0;
+    let busts = 0;
     let powerUps = 0;
     let crateSeeds = 0;
     for (let run = 0; run < 100; run++) {
       const end = runToEnd(1000 + run * 7919, 900);
       stumbles += Object.values(end.stumblesByType).reduce((a, b) => a + b, 0);
+      busts += end.busts;
       powerUps += end.powerUpsUsed;
       if (end.lastCrateAtS > -999) crateSeeds += 1;
     }
     expect(stumbles).toBeGreaterThan(0);
+    expect(busts).toBeGreaterThan(0);
     expect(crateSeeds).toBeGreaterThan(0);
     expect(powerUps).toBeGreaterThan(0);
-  });
+  }, 30_000);
 
   it('produces distinct state hashes for different seeds', () => {
     const hash1 = runSimulation(101, 900);

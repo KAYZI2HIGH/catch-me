@@ -3,8 +3,16 @@
 ## Current Phase
 - **Phase 4: AI and Balance** (started 2026-12-18). Phase 3 gate signed off by the owner.
 - Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Owner approved batch A art in game (2026-12-18).
+- **Status (2026-12-19):** Phase 4 steps 0–10 done; waiting for the owner's gate sign-off. Do not start Phase 5 work until then.
+
+## Handoff
+- **Waiting on the owner:** playtest the Phase 4 build on a phone with sound; approve `docs/STYLE.md`; confirm the Claude Design commercial-use terms (batch A rows go `final` after that); approve the batch B sounds; review the DECISIONS entries marked "pending owner review" (incl. review follow-ups 6–8: oil lock vs dog spook, revive immunity, trap-stumble rule for the Phase 5 mission).
+- **Known issues (logged, not fixed):** `Phaser.AUTO` instead of WebGL (Phase 7); AI can jump too early when slowed (review m13, needs a sim rerun); `GameHud.ts` and `sim.ts` near 300 lines; no music yet (batch G); rank unlocks are Phase 5, so non-tutorial runs unlock all six obstacles.
+- **Gotchas:** e2e and perf serve `dist/`, so build first after view changes (`npm run perf` builds itself). Run e2e and perf alone; in parallel they starve each other. Vitest needs the `scripts/vitest.mjs` drive-letter wrapper (`npm test`).
+- **Next command:** `npm run check && npm run e2e` (sanity), then wait for the owner's gate decision.
 
 ## Done
+- Phase 4 step 10 (gate evidence): `docs/reports/gate-phase4.md` collects everything. Reviewer pass `review-phase4.md` (0 blockers, 4 majors fixed: bust carry-over, platform audio vs player mute, per-run seed, batch A licence status). Perf `perf-phase4.md` via `npm run perf` (GPU flags; 60 fps, 15-minute memory flat). Sims rerun after the fixes: all §16 targets met. Gate sign-off is the owner's.
 - Phase 4 step 9: batch B sounds. `npm run sfx` (`scripts/gen-sfx.mjs`) writes 23 deterministic 16-bit mono 22.05 kHz WAVs to `assets/audio/` (3–41 KB each, 360 KB total), logged in `LICENSES.md`, manifest status `received`. `src/view/audio.ts` maps sim events to sounds; Game adds coin, countdown "go", dog bark, van horn and the danger heartbeat; buttons tap (`ui_back` for back/menu). Mute = player mute OR platform pause OR platform audio off OR ad showing, applied to Phaser's global sound manager by the services. Verified: all 23 load (HTTP 200) in the browser. `star` and `upgrade_buy` wait for the Phase 5 screens. Owner listening approval pending.
 - Phase 4 step 8: all six obstacles in the tray (selection, cost, cooldown, lock looks) and on the road (placeholder boxes; van across two lanes; dog sliding sideways with a 3 m "WOOF!" tell; scooter telegraph arrow then crossing; barrel rolling), coins and crates on the road, hold slot with power-up use, ring and toasts, Radar arrow. Non-tutorial runs unlock all six until Phase 5 rank unlocks. Verified in a recorded Playwright run (van, oil, dog spook, scooter telegraph and crossing, barrel, crate → Chaos Surge with ring). Note: Playwright e2e serves `dist/`, so run `npm run build` before e2e after view changes.
 - Phase 4 step 7 done: AI tiers start at heat 0/3/6/10/15; NoviceBot revised; tuning pass 2. All GDD §16 targets met (2,000 runs per bot, seeds 1–2000; confirmed on seeds 50001–51000). GDD tables match `tuning.ts`. Heat 10–14 and 15+ escape chances are near the top of their ranges.
@@ -44,7 +52,7 @@
 7. ~~Tune `tuning.ts` to the §16 targets, each change logged in `DECISIONS.md`.~~ Done.
 8. ~~View: tray selection for all six obstacles (placeholder boxes until batch C), power-up slot, radar arrow, dog bark tell at 3 m.~~ Done.
 9. ~~Batch B: procedural SFX generator, `src/view/audio.ts` mapping sim events to sounds, mute/pause/ad silence (§14, AGENTS §9.1).~~ Done (owner listening approval pending).
-10. Phase 4 gate evidence: sim reports against §16, `npm run check`, e2e.
+10. ~~Phase 4 gate evidence: sim reports against §16, `npm run check`, e2e.~~ Done; awaiting owner sign-off.
 
 ## Known Issues
 - Fixed: Vitest failed every file with `Cannot read properties of undefined (reading 'config')` whenever it started from a lower-case drive path (`c:\...`, as VS Code opens the folder), because the runner loaded twice. `npm test` now goes through `scripts/vitest.mjs`, which normalises the drive letter. Run tests via `npm test`, not bare `npx vitest`.

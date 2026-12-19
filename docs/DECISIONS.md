@@ -174,3 +174,18 @@ Decision:
 4. `star` and `upgrade_buy` are generated now but first used on the Phase 5 results and shop screens. Music (two loops, batch G) is not part of this step.
 Impact: `scripts/gen-sfx.mjs`, `assets/audio/`, `src/view/audio.ts`, `src/view/services.ts`, `src/view/scenes/*`, `src/view/ui/button.ts`.
 Approved by: pending owner listening approval
+
+## 2026-12-19 — Phase 4 Review Follow-ups (docs/reports/review-phase4.md)
+Context: independent reviewer pass for the Phase 4 gate: 0 blockers, 4 majors, 16 minors.
+Decision (fixed by the agent):
+1. M1: a busted thief's slip, spook, brake and revive slow no longer carry over to the next thief (`bust.ts`). Sims rerun: all GDD §16 targets still met (seeds 1–2000 and 50001–51000).
+2. M2: the platform's audio signal is kept apart from the player's mute setting; a platform "audio on" no longer unmutes a player who muted (`services.ts`, test added).
+3. M3: each run gets its own seed from the view (`Date.now()`); core stays deterministic for a given seed. Before, every run used seed 1.
+4. M4: batch A art is `received` in the manifest until the owner confirms the design tool's commercial-use terms.
+5. m4: the Chaser is drawn (placeholder box) when the gap is 8 m or less; m6: one whole-state spread per step removed; m7: determinism tests get a 30 s timeout and assert that busts happen; m16: rejected ads count as `unavailable` so buttons and audio never stay locked.
+For owner review (rules the GDD does not state):
+6. m9: the dog's forced shift can move the thief while oil has locked his own lane changes (a forced shift is not his choice). This lets Slip-lock and Herding combine.
+7. m10: a revive gives the 0.6 s post-stumble immunity, so he cannot be hit the instant the run resumes.
+8. m11: the trap-stumble rule (lane change within 1 s and both other lanes threatened) is rarely met (TrapperBot 0.3 per run). The Phase 5 "trap stumbles" mission needs a decision: a looser trap rule or a lower mission target.
+Known, not fixed in Phase 4: m1 `Phaser.AUTO` (pre-dates Phase 4; switch to WebGL in Phase 7 with a no-WebGL message), m13 the AI can jump too early when slowed (AI change, needs a sim rerun), m12 `GameHud.ts`/`sim.ts` near 300 lines (split before adding more), m15 harness bust times include the 0.8 s hold (stated in the perf/gate report).
+Approved by: fixes by agent; items 6–8 pending owner review
