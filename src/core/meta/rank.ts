@@ -21,3 +21,11 @@ export function unlockedObstaclesFor(rank: number): ObstacleType[] {
 export function nextRankBusts(lifetimeBusts: number): number | null {
   return RANK_BUST_THRESHOLDS[rankFor(lifetimeBusts)] ?? null;
 }
+
+/** Share of the way from this rank to the next, 0 to 1 (1 at the top rank). */
+export function rankProgress(lifetimeBusts: number): number {
+  const next = nextRankBusts(lifetimeBusts);
+  if (next === null) return 1;
+  const from = RANK_BUST_THRESHOLDS[rankFor(lifetimeBusts) - 1] ?? 0;
+  return (lifetimeBusts - from) / (next - from);
+}

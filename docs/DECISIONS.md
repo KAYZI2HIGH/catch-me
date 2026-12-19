@@ -233,3 +233,17 @@ Decision:
 3. Heat pips use the flame icon: dim (40%) when off, full when lit, on a gold disc above heat 5 (keeps the approved orange-then-gold rule).
 4. The gap meter shows Bruno's head at 0 m and Pip's head at the current gap; the Radar marker is the arrow icon turned to point down.
 Approved by: owner, 2026-12-19 (batch D visually approved)
+
+## 2026-12-19 — Meta Screens and Run Flow (GDD §9, §10.1, §10.5, §11)
+Context: Phase 5 screens built from the owner's canvas boards 2 to 11 (Menu, Missions, Set complete, Shop, Pre-run, Pause, Game Over, Results, New obstacle, Settings). Agent choices where the GDD and the boards leave a gap, for owner review.
+Decision:
+1. Prices and mission texts follow the GDD (`tuning.ts`), not the mockups (which show 300 / 500 coins and other missions).
+2. Game Over: "Menu" goes through Results, with the paced interstitial on that step (GDD §11). "Run again" goes straight to the next run, so it shows no interstitial. A completed mission set shows its card first either way.
+3. Double coins settles the run: the revive buttons disappear after it. It is hidden when the run earned no coins.
+4. The pre-run strip appears only when the player owns a Score Booster or Safety Net; otherwise PLAY starts the run directly. Items are used up when the run starts.
+5. The new-obstacle card shows at the next run start, closes by itself after 2 s (GDD §9.3) or on "Got it", and appears once per obstacle.
+6. Restart and Quit from Pause bank the run so far (coins, busts, missions). The tutorial run is not banked and starts over.
+7. The "stumble him with X" mission skips the dog: a dog never causes a stumble (GDD §7.8), so it could not be finished. GDD §9.2 still lists the dog in that rotation.
+8. The menu logo is live text until the logo arrives with batch H.
+9. Balance with every permanent upgrade (`npm run sim -- --upgraded`, 1,000 runs): TrapperBot median heat 14 (12 without), median run 213 s (200 s), no run over 12 min. Upgrades help without breaking the curve, so no tuning was changed.
+Approved by: pending owner review

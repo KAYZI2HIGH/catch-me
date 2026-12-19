@@ -12,6 +12,9 @@ export const SCENE_KEYS = {
   GAME_OVER: 'GameOver',
   RESULTS: 'Results',
   PAUSE: 'Pause',
+  SETTINGS: 'Settings',
+  PRE_RUN: 'PreRun',
+  CELEBRATE: 'Celebrate',
 } as const;
 
 /** Manifest keys (docs/ASSETS.md). Design handoff names map onto these in assets/design-handoff-map.json. */
@@ -91,6 +94,12 @@ const POWER_UP_ICON: Record<PowerUpType, string> = {
 export function powerUpIconKey(type: PowerUpType): string {
   return POWER_UP_ICON[type];
 }
+
+/** Menu-size copies of batch C art, rasterised larger so they stay sharp. */
+export const LARGE_KEYS = {
+  THIEF: 'thief_run_01_lg',
+  CHASER: 'chaser_grab_lg',
+} as const;
 
 /** Thief skins (batch C, GDD §7.9 "each new thief has a cosmetic variant"); `classic` is plain Pip. */
 export const THIEF_SKINS = ['classic', 'cone', 'owl', 'crown'] as const;

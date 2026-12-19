@@ -1,78 +1,67 @@
-import Phaser from 'phaser';
-import { DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS } from '../keys';
-import { FONT_STACK } from '../ui/theme';
-import type { AppServices, ScenePayload } from '../services';
-import { createTextButton } from '../ui/button';
+import { toRunSummary } from '../../core/sim';
+import { bankRun, startRun, toggleSound } from '../flow';
+import { PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
+import type { AppServices } from '../services';
+import { button, panel, setScreenName, text, type ButtonOptions } from '../ui/kit';
+import { TYPE } from '../ui/theme';
+import { MetaScene } from './MetaScene';
 
-export class Pause extends Phaser.Scene {
-  private services: AppServices | null = null;
-
+/** Canvas board "7. Pause overlay". */
+export class Pause extends MetaScene {
   constructor() {
     super(SCENE_KEYS.PAUSE);
   }
 
-  init(data?: ScenePayload): void {
-    this.services = data?.services ?? null;
-  }
-
-  create(): void {
-    const services = this.services;
-    if (!services) {
-      this.scene.stop();
-      return;
-    }
-
+  protected build(services: AppServices): void {
     const { width, height } = this.scale;
-
+    const { simState } = this.payload;
+    setScreenName(this, 'Paused');
     this.add
-      .rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL, 0.78)
-      .setDepth(DEPTHS.OVERLAY - 1)
+      .rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL, 0.6)
       .setInteractive();
+    panel(this, 45, 232, 450, 560, { tape: true, stroke: PALETTE.ROAD, radius: 32 });
+    text(this, 270, 308, 'Paused', TYPE.TITLE, undefined, 0.5, { fontSize: '46px' });
 
-    this.add
-      .text(width / 2, 260, 'PAUSED', {
-        fontFamily: FONT_STACK.DISPLAY,
-        fontSize: '44px',
-        color: PALETTE.UI_TEXT_HEX,
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTHS.OVERLAY);
-
-    const resumeBtn = createTextButton(
-      this,
-      width / 2,
-      420,
-      260,
-      68,
-      'RESUME',
-      PALETTE.RUNNER_TEAL,
+    /** A run left early still counts, except the tutorial run, which starts over. */
+    const abandon = (): void => {
+      if (simState && !simState.tutorialActive) bankRun(services, toRunSummary(simState));
+      this.scene.stop(SCENE_KEYS.GAME);
+    };
+    const row = (y: number, h: number, options: ButtonOptions, onTap: () => void): void => {
+      button(this, 270, y, 388, h, options, onTap);
+    };
+    row(418, 92, { label: 'Resume', icon: UI_KEYS.PLAY, fontSize: 32 }, () => {
+      setScreenName(this, 'Game');
+      this.scene.resume(SCENE_KEYS.GAME);
+      this.scene.stop();
+    });
+    row(528, 76, { label: 'Restart', fill: PALETTE.UI_TEXT, fontSize: 26 }, () => {
+      abandon();
+      startRun(this, services);
+    });
+    const muted = services.isAudioMuted();
+    row(
+      628,
+      76,
+      {
+        label: muted ? 'Sound off' : 'Sound on',
+        icon: muted ? UI_KEYS.SOUND_OFF : UI_KEYS.SOUND_ON,
+        fill: PALETTE.UI_TEXT,
+        fontSize: 26,
+      },
       () => {
-        this.scene.resume(SCENE_KEYS.GAME);
-        this.scene.stop();
+        toggleSound(services);
+        this.scene.restart(this.payload);
       },
     );
-    resumeBtn.rect.setDepth(DEPTHS.OVERLAY);
-    resumeBtn.label.setDepth(DEPTHS.OVERLAY + 1);
-
-    const menuBtn = createTextButton(
-      this,
-      width / 2,
-      520,
-      260,
-      64,
-      'MENU',
-      PALETTE.ROAD,
+    row(
+      728,
+      76,
+      { label: 'Quit to menu', fill: PALETTE.CHASER_RED, fontSize: 26, sfx: SFX_KEYS.UI_BACK },
       () => {
-        this.scene.stop(SCENE_KEYS.GAME);
+        abandon();
         this.scene.start(SCENE_KEYS.MENU, { services });
       },
-      SFX_KEYS.UI_BACK,
     );
-    menuBtn.rect.setDepth(DEPTHS.OVERLAY);
-    menuBtn.label.setDepth(DEPTHS.OVERLAY + 1);
-
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.services = null;
-    });
   }
 }

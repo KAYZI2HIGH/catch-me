@@ -1,5 +1,5 @@
 // Headless balance harness (AGENTS §5, GDD §16).
-// Usage: npm run sim -- --bot <NullBot|RandomBot|NoviceBot|TrapperBot|all> --runs <k> --seed <s> [--per-run]
+// Usage: npm run sim -- --bot <NullBot|RandomBot|NoviceBot|TrapperBot|all> --runs <k> --seed <s> [--per-run] [--upgraded]
 // Bundles src/sim-cli/run.ts with Vite's SSR build (no extra dependency), then runs it in Node.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -43,12 +43,13 @@ const { runSim } = await import(pathToFileURL(join(outDir, 'run.mjs')).href);
 const started = process.hrtime.bigint();
 // Repeatable: --set TUNING.CHAOS_REGEN_PER_S=24 --set OBSTACLES.barrier.stunDurationS=1.3
 const overrides = args.flatMap((arg, i) => (arg === '--set' && args[i + 1] ? [args[i + 1]] : []));
-const output = runSim({ bot, runs, seed, overrides }, (line) => console.log(line));
+const upgraded = args.includes('--upgraded');
+const output = runSim({ bot, runs, seed, overrides, upgraded }, (line) => console.log(line));
 const seconds = Number(process.hrtime.bigint() - started) / 1e9;
 
 const reportsDir = join(root, 'docs', 'reports');
 mkdirSync(reportsDir, { recursive: true });
-const stem = `sim-${bot}-${runs}runs-seed${seed}${overrides.length > 0 ? '-experiment' : ''}`;
+const stem = `sim-${bot}-${runs}runs-seed${seed}${upgraded ? '-upgraded' : ''}${overrides.length > 0 ? '-experiment' : ''}`;
 // Per-run rows are large; every run is reproducible from its seed, so they are opt-in.
 const perRun = args.includes('--per-run');
 const runsByBot = perRun

@@ -15,7 +15,10 @@ export class Boot extends Phaser.Scene {
       this.load.font(font.key, font.url, 'woff2', { weight: font.weight });
     }
     for (const asset of SVG_ASSETS) {
-      this.load.svg(asset.key, svgUrl(asset.key), { width: asset.width, height: asset.height });
+      this.load.svg(asset.key, svgUrl(asset.source ?? asset.key), {
+        width: asset.width,
+        height: asset.height,
+      });
     }
     for (const key of SFX_ASSETS) {
       this.load.audio(key, sfxUrl(key));

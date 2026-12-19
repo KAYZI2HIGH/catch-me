@@ -32,6 +32,7 @@ export function sfxForEvent(event: SimEvent): SfxKey | null {
     case 'crateCollected':
       return SFX_KEYS.CRATE;
     case 'powerUpActivated':
+    case 'safetyNetUsed':
       return SFX_KEYS.POWER_UP;
     case 'busted':
       return SFX_KEYS.BUST_JINGLE;

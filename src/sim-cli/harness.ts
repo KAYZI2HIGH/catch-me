@@ -1,5 +1,5 @@
 import { step } from '../core/sim';
-import { createInitialState, type ObstacleType } from '../core/state';
+import { createInitialState, type ObstacleType, type RunOptions } from '../core/state';
 import { TUNING } from '../core/tuning';
 import { createBot } from './bots';
 import type { BotName } from './bots/types';
@@ -7,6 +7,18 @@ import type { BotName } from './bots/types';
 const ALL_OBSTACLES: ObstacleType[] = ['barrier', 'oil', 'van', 'dog', 'scooter', 'barrel'];
 /** Stop a run that never ends; anything past the 12 min hard limit is already a failure. */
 export const MAX_RUN_S = 30 * 60;
+
+/** Every permanent upgrade bought (GDD §9.5); the Safety Net is a per-run item, so it stays off. */
+const MAX_UPGRADES: RunOptions = {
+  chaosRegenLevel: TUNING.CHAOS_REGEN_MAX_LEVEL,
+  chaosMax: TUNING.CHAOS_BASE_MAX + TUNING.CHAOS_CAP_PER_LEVEL * TUNING.CHAOS_CAP_MAX_LEVEL,
+  powerUpLevels: {
+    double_score: TUNING.POWERUP_MAX_LEVEL,
+    chaos_surge: TUNING.POWERUP_MAX_LEVEL,
+    sprint: TUNING.POWERUP_MAX_LEVEL,
+    radar: TUNING.POWERUP_MAX_LEVEL,
+  },
+};
 
 /** One chase of one thief: from the start or the last bust to his bust or escape. */
 export interface Attempt {
@@ -35,9 +47,13 @@ export interface RunRecord {
  * GDD §16: all obstacles unlocked, multiplier 1, no tutorial, no revive or Safety Net.
  * The run ends at the first escape.
  */
-export function runOne(botName: BotName, seed: number): RunRecord {
+export function runOne(botName: BotName, seed: number, upgraded = false): RunRecord {
   const bot = createBot(botName, seed);
-  let state = createInitialState(seed, { unlockedObstacles: ALL_OBSTACLES, aiTierCap: 5 });
+  let state = createInitialState(seed, {
+    unlockedObstacles: ALL_OBSTACLES,
+    aiTierCap: 5,
+    ...(upgraded ? MAX_UPGRADES : {}),
+  });
   const attempts: Attempt[] = [];
   let attemptStartS = 0;
   let cratesDropped = 0;

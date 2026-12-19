@@ -1,10 +1,12 @@
 import Phaser from 'phaser';
 import { step, toRunSummary } from '../../core/sim';
-import { isHiddenAssistDue } from '../../core/assist';
+import { ensureMissions } from '../../core/meta/applyRun';
+import { prepareRun, type Equip } from '../../core/meta/runSetup';
 import {
   createInitialState,
   type Command,
   type ObstacleType,
+  type RunOptions,
   type SimEvent,
   type SimState,
 } from '../../core/state';
@@ -12,24 +14,19 @@ import { TUNING } from '../../core/tuning';
 import { ObstacleLayer } from '../objects/ObstacleLayer';
 import { ThiefView } from '../objects/ThiefView';
 import { HEARTBEAT_INTERVAL_S, sfxForEvent } from '../audio';
-import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS } from '../keys';
+import { ASSET_KEYS, DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import { resolveTap } from '../placement';
 import { thiefSkin } from '../thiefPose';
 import { ChaserView } from '../objects/ChaserView';
 import { POWER_UP_LOOK } from '../placeholders';
 import type { AppServices, ScenePayload } from '../services';
 import { GameHud } from '../ui/GameHud';
-import { TRAY_ORDER } from '../ui/hudLayout';
-
-/**
- * Rank unlocks arrive with the Phase 5 meta work; until then a normal run offers all six
- * obstacles so every mechanic can be played. The tutorial keeps the barrier only.
- */
-const PHASE4_UNLOCKED: ObstacleType[] = [...TRAY_ORDER];
 
 export class Game extends Phaser.Scene {
   private services: AppServices | null = null;
   private resumeSimState: SimState | null = null;
+  private reviveSource: 'ad' | 'key' = 'ad';
+  private equip: Equip = { scoreBooster: false, safetyNet: false };
   private simState: SimState | null = null;
   private pendingCommands: Command[] = [];
   private accumulatorS = 0;
@@ -38,6 +35,7 @@ export class Game extends Phaser.Scene {
   private thief: ThiefView | null = null;
   private obstacleLayer: ObstacleLayer | null = null;
   private chaser: ChaserView | null = null;
+  private netIcon: Phaser.GameObjects.Image | null = null;
   /** GDD §7.5: the tray defaults to the last used obstacle. */
   private selectedType: ObstacleType = 'barrier';
   // Snapshot-driven sounds: compare with the last rendered frame.
@@ -72,6 +70,8 @@ export class Game extends Phaser.Scene {
     this.heartbeatS = 0;
     this.services = data?.services ?? null;
     this.resumeSimState = data?.resumeSimState ?? null;
+    this.reviveSource = data?.reviveSource ?? 'ad';
+    this.equip = data?.equip ?? { scoreBooster: false, safetyNet: false };
     this.pendingCommands = [];
     this.accumulatorS = 0;
     this.obstacleLayer = null;
@@ -88,16 +88,10 @@ export class Game extends Phaser.Scene {
     }
 
     const { width, height } = this.scale;
-    const save = services.getSave();
     this.simState =
-      this.resumeAfterAdRevive() ??
+      this.resumeAfterRevive() ??
       // Each run gets its own seed; the sim stays deterministic for a given seed (AGENTS §6.2).
-      createInitialState(Date.now() >>> 0, {
-        multiplier: save.multiplier,
-        unlockedObstacles: save.tutorialComplete ? PHASE4_UNLOCKED : ['barrier'],
-        tutorialActive: !save.tutorialComplete,
-        hiddenAssist: isHiddenAssistDue(save.consecutiveShortRuns),
-      });
+      createInitialState(Date.now() >>> 0, this.prepare(services));
     this.resumeSimState = null;
     this.shownCoins = this.simState.coins;
 
@@ -120,9 +114,15 @@ export class Game extends Phaser.Scene {
 
     this.thief = new ThiefView(this);
 
+    // Shows while a Safety Net is ready (canvas board "f. Safety Net equipped").
+    this.netIcon = this.add
+      .image(508, 92, UI_KEYS.SAFETY_NET)
+      .setDisplaySize(36, 36)
+      .setDepth(DEPTHS.HUD);
+
     this.gameHud = new GameHud(this, () => {
       this.scene.pause();
-      this.scene.launch(SCENE_KEYS.PAUSE, { services });
+      this.scene.launch(SCENE_KEYS.PAUSE, { services, simState: this.simState ?? undefined });
     });
 
     this.input.on(Phaser.Input.Events.POINTER_DOWN, this.handlePointerDown);
@@ -137,6 +137,7 @@ export class Game extends Phaser.Scene {
       this.thief = null;
       this.obstacleLayer = null;
       this.chaser = null;
+      this.netIcon = null;
     });
   }
 
@@ -170,14 +171,21 @@ export class Game extends Phaser.Scene {
     this.renderSnapshot(this.simState);
   }
 
+  /** Run options from upgrades, rank and equipped items; the items are used up now. */
+  private prepare(services: AppServices): RunOptions {
+    const prepared = prepareRun(ensureMissions(services.getSave()), this.equip);
+    void services.updateSave(prepared.save);
+    return prepared.options;
+  }
+
   /** Core decides whether the revive is legal; an unchanged 'escaped' status means it was refused. */
-  private resumeAfterAdRevive(): SimState | null {
+  private resumeAfterRevive(): SimState | null {
     if (!this.resumeSimState) {
       return null;
     }
     const revived = step(
       this.resumeSimState,
-      [{ kind: 'revive', source: 'ad' }],
+      [{ kind: 'revive', source: this.reviveSource }],
       TUNING.SIM_DT,
     ).state;
     return revived.status === 'escaped' ? null : revived;
@@ -199,6 +207,8 @@ export class Game extends Phaser.Scene {
       );
     } else if (event.kind === 'stumble') {
       this.obstacleLayer?.noteStumble(event.type);
+    } else if (event.kind === 'safetyNetUsed') {
+      gameHud.holdSlot.showToast('Safety Net!');
     } else if (event.kind === 'spooked') {
       this.obstacleLayer?.lingerBark();
     } else if (event.kind === 'powerUpActivated') {
@@ -217,6 +227,7 @@ export class Game extends Phaser.Scene {
     if (this.obstacleLayer?.update(state, this.time.now)) this.sound.play(SFX_KEYS.DOG_BARK);
     this.playSnapshotSounds(state);
     this.chaser?.update(state);
+    this.netIcon?.setVisible(state.safetyNetLevel > 0 && !state.safetyNetUsed);
     if (this.road) {
       // The world scrolls downward as the Runner advances; modulo keeps the offset small.
       const tileH = this.road.height;

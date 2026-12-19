@@ -6,12 +6,13 @@
 - **Status (2026-12-19):** Phase 4 gate signed off. **Phase 5 (meta and content) started**, plan approved 2026-12-19 (DECISIONS). Batch C approved and closed.
 
 ## Handoff
-- **Waiting on the owner:** review of the Phase 5 meta rules (DECISIONS 2026-12-19).
-- **Known issues (logged, not fixed):** `Phaser.AUTO` instead of WebGL (Phase 7); AI can jump too early when slowed (review m13, needs a sim rerun); `GameHud.ts` and `sim.ts` near 300 lines; no music yet (batch G); rank unlocks are Phase 5, so non-tutorial runs unlock all six obstacles.
+- **Waiting on the owner:** review of the Phase 5 meta rules and screen choices (DECISIONS 2026-12-19) and of the screens (`docs/reports/phase5-screens/`).
+- **Known issues (logged, not fixed):** `Phaser.AUTO` instead of WebGL (Phase 7); AI can jump too early when slowed (review m13, needs a sim rerun); `GameHud.ts` and `sim.ts` near 300 lines; no music yet (batch G); a run is lost if the player closes the page on Game Over, because it is banked on leaving (a revive may still continue it).
 - **Gotchas:** e2e and perf serve `dist/`, so build first after view changes (`npm run perf` builds itself). Run e2e and perf alone; in parallel they starve each other. Vitest needs the `scripts/vitest.mjs` drive-letter wrapper (`npm test`).
-- **Next command:** `npm run check`; then batch D and the meta screens.
+- **Next command:** `npm run check`; then asset batch E.
 
 ## Done
+- Phase 5: meta screens from the canvas boards (Menu, Missions, Shop, Settings, pre-run strip, Pause, Game Over with ad and key revive and double coins, set-complete and new-obstacle cards, Results). Shared UI kit in `src/view/ui/kit.ts`, texts in `src/view/copy.ts`, run flow in `src/view/flow.ts`. Runs now use rank unlocks, upgrades and equipped items, and are banked once on leaving. Captures in `docs/reports/phase5-screens/`. Sim with max upgrades: `docs/reports/sim-all-1000runs-seed1-upgraded.md`. Next: batch E (Harbor and Highway), then F (effects), then G (music, owner-made).
 - Phase 5: batch D cut from the canvas (`scripts/extract-design.py <boards> D`, 32 icons + agent-drawn crate), logged and integrated in the HUD, tray, hold slot, road loot and Radar. Captures in `docs/reports/batch-D/`. Owner approved 2026-12-19; batch D closed. Next: meta screens (Menu, Missions, Shop, pre-run, Results, Game Over key revive, unlock card) using these icons.
 - Phase 5: core meta in `src/core/meta/` — `rank.ts`, `missions.ts`, `economy.ts`, `runSetup.ts`, `applyRun.ts`; sim gains chaos regen and power-up duration upgrades and the Safety Net (absorbs one escape). 17 new tests (`tests/unit/meta.test.ts`), save migration test included. Sim targets unchanged (300-run check). Choices logged in DECISIONS (pending review). Next: announce batch D (UI art), then wire Menu/Missions/Shop/pre-run/Results/Game Over and rank unlocks.
 - Phase 5: batch C cut from the canvas (`scripts/extract-design.py`, 50 SVGs incl. 30 skin poses), logged and integrated: ThiefView (skins, slip spin, spooked, busted), ChaserView (Bruno run and grab), ObstacleLayer (all obstacle art, dog run and bark, scooter arrow and horn, broken barrier and dried oil). Captures in `docs/reports/batch-C/`. Owner approved 2026-12-19; batch C closed. Next: core meta (missions, rank, economy, applyRun), then the screens, then batches D–G.

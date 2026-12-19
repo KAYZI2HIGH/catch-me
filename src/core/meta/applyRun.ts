@@ -3,11 +3,15 @@ import type { ObstacleType, RunSummary } from '../state';
 import { TUNING } from '../tuning';
 import { createMissionSet, isSetComplete, progressMissions } from './missions';
 import { rankFor, unlockedObstaclesFor } from './rank';
-import type { SaveData } from './save';
+import type { MissionItemSave, SaveData } from './save';
 
 export interface RunResult {
   save: SaveData;
+  /** This run's set with its final progress, even when the save already moved to the next set. */
+  missionsAfterRun: MissionItemSave[];
   completedMissionSets: number;
+  /** The set was completed at the ×30 cap, so it paid coins instead of a step. */
+  multiplierCapped: boolean;
   coinsEarned: number;
   rankBefore: number;
   rankAfter: number;
@@ -46,11 +50,14 @@ export function applyRunResult(
       : createMissionSet(save.missionSetIndex, unlockedObstaclesFor(rankBefore));
   save = { ...save, missions: progressMissions(current, run) };
 
+  const missionsAfterRun = save.missions;
   let completedMissionSets = 0;
+  let multiplierCapped = false;
   // One run completes at most the current set; the next set starts fresh.
   if (isSetComplete(save.missions)) {
     completedMissionSets = 1;
     const atCap = save.multiplier >= TUNING.PERMANENT_MULTIPLIER_CAP;
+    multiplierCapped = atCap;
     const nextSet = save.missionSetIndex + 1;
     save = {
       ...save,
@@ -64,7 +71,9 @@ export function applyRunResult(
 
   return {
     save,
+    missionsAfterRun,
     completedMissionSets,
+    multiplierCapped,
     coinsEarned,
     rankBefore,
     rankAfter,

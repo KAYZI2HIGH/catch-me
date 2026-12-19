@@ -1,5 +1,6 @@
 import {
   ASSET_KEYS,
+  LARGE_KEYS,
   SFX_KEYS,
   THIEF_POSE_SUFFIXES,
   THIEF_SKINS,
@@ -24,6 +25,8 @@ const SVG_URLS = import.meta.glob<string>('../../assets/svg/*.svg', {
 
 interface SvgAsset {
   key: string;
+  /** File in assets/svg/ when it differs from the key (same art at another size). */
+  source?: string;
   width: number;
   height: number;
 }
@@ -89,6 +92,8 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: ASSET_KEYS.OBS_SCOOTER_HORN, width: 72, height: 56 },
   { key: ASSET_KEYS.OBS_BARREL, width: 84, height: 84 },
   { key: ASSET_KEYS.BG_DOWNTOWN, width: 540, height: 960 },
+  { key: LARGE_KEYS.THIEF, source: ASSET_KEYS.THIEF_RUN_01, width: 192, height: 216 },
+  { key: LARGE_KEYS.CHASER, source: ASSET_KEYS.CHASER_GRAB, width: 174, height: 249 },
   ...ICON_KEYS.map((key) => ({ key, width: 64, height: 64 })),
   { key: UI_KEYS.CRATE, width: 44, height: 44 },
 ];

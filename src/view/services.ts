@@ -1,5 +1,7 @@
 import { createDefaultSave, migrateSave, type SaveData } from '../core/meta/save';
-import type { RunSummary, SimState } from '../core/state';
+import type { RunResult } from '../core/meta/applyRun';
+import type { Equip } from '../core/meta/runSetup';
+import type { ObstacleType, RunSummary, SimState } from '../core/state';
 import { TUNING } from '../core/tuning';
 import { createPlatformAdapter } from '../platform';
 import type { PlatformAdapter } from '../platform/PlatformAdapter';
@@ -34,8 +36,19 @@ export interface ScenePayload {
   lastRun?: RunSummary;
   simState?: SimState;
   resumeSimState?: SimState;
-  coinsDoubled?: boolean;
+  /** How a resumed run was paid for (GDD §7.12). */
+  reviveSource?: 'ad' | 'key';
+  /** Items switched on in the pre-run strip. */
+  equip?: Equip;
+  /** A banked run, for Results and the set-complete card. */
+  result?: RunResult;
+  celebrate?: Celebration;
+  shopTab?: 'boosters' | 'upgrades';
 }
+
+/** Full-screen card: a finished mission set, or a new obstacle (GDD §9.2, §9.3). */
+export type Celebration =
+  { kind: 'set'; then: 'run' | 'results' } | { kind: 'unlock'; type: ObstacleType };
 
 const INIT_TIMEOUT_MS = 5000;
 

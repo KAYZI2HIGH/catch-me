@@ -11,7 +11,7 @@ async function tapLogical(canvas: Locator, logicalX: number, logicalY: number): 
   await page.mouse.click(clientX, clientY);
 }
 
-test('places a barrier, ad-revives once, and reaches GameOver -> Results -> Menu', async ({
+test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> Results -> Menu', async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -41,34 +41,32 @@ test('places a barrier, ad-revives once, and reaches GameOver -> Results -> Menu
 
   await page.waitForTimeout(300);
 
-  await tapLogical(canvas, 270, 520);
-  await page.waitForTimeout(150);
-  await tapLogical(canvas, 270, 850);
-  await page.waitForTimeout(150);
+  const open = async (x: number, y: number, screen: string, timeout = 5_000): Promise<void> => {
+    await tapLogical(canvas, x, y);
+    await expect(canvas).toHaveAttribute('aria-label', `Catch Me: ${screen}`, { timeout });
+    await page.waitForTimeout(150);
+  };
+  await open(125, 908, 'Missions');
+  await open(48, 57, 'Menu');
+  await open(317, 908, 'Shop');
+  await open(396, 149, 'Shop Upgrades');
+  await open(48, 57, 'Menu');
+  await open(463, 908, 'Settings');
+  await open(48, 57, 'Menu');
 
-  await tapLogical(canvas, 270, 608);
-  await page.waitForTimeout(150);
-  await tapLogical(canvas, 270, 850);
-  await page.waitForTimeout(150);
-
-  await tapLogical(canvas, 270, 420);
-  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game');
-  await tapLogical(canvas, 70, 44); // PAUSE
-  await page.waitForTimeout(150);
-  await tapLogical(canvas, 270, 420); // RESUME
-  await page.waitForTimeout(150);
+  await open(270, 805, 'Game'); // PLAY
+  await open(48, 48, 'Paused');
+  await open(270, 418, 'Game'); // Resume
   await page.waitForTimeout(1_200);
   await tapLogical(canvas, 90, 350); // Place a barrier in lane 0.
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 80_000 });
-  await tapLogical(canvas, 270, 390); // REVIVE (AD): mock ad completes, the same run resumes.
-  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game');
+  await page.waitForTimeout(150);
+  await open(270, 660, 'Game Over'); // Key revive without keys: nothing happens.
+  await open(270, 552, 'Game'); // Ad revive: the mock ad completes, the same run resumes.
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 80_000 });
-  await tapLogical(canvas, 270, 390); // CONTINUE: ad revive already used, so the button moved up.
-  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Results');
   await page.waitForTimeout(150);
-  await tapLogical(canvas, 270, 620); // MENU from Results
-  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Menu');
-  await page.waitForTimeout(150);
+  await open(436, 853, 'Results'); // Menu goes through Results.
+  await open(444, 866, 'Menu');
 
   expect(errors).toEqual([]);
 });

@@ -55,13 +55,15 @@ export function createMissionSet(
   setIndex: number,
   unlocked: readonly ObstacleType[],
 ): MissionItemSave[] {
+  // The dog only spooks, never stumbles him (GDD §7.8), so it would be impossible to finish.
+  const tripping = unlocked.filter((type) => type !== 'dog');
   const missions: MissionItemSave[] = [];
   for (let i = 0; i < TUNING.MISSION_SET_SIZE; i++) {
     const kind =
       ROTATION[(setIndex * TUNING.MISSION_SET_SIZE + i) % ROTATION.length] ?? 'busts_in_run';
     const obstacle =
       kind === 'stumbles_by_type'
-        ? (unlocked[setIndex % Math.max(1, unlocked.length)] ?? 'barrier')
+        ? (tripping[setIndex % Math.max(1, tripping.length)] ?? 'barrier')
         : null;
     missions.push({
       id: obstacle ? `${kind}:${obstacle}` : kind,

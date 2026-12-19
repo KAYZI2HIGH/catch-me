@@ -9,6 +9,8 @@ export interface SimRequest {
   bot: string;
   runs: number;
   seed: number;
+  /** Play with every permanent upgrade bought. */
+  upgraded?: boolean;
   /** Dev-only tuning experiments, `PATH=number` (see overrides.ts). */
   overrides?: readonly string[];
 }
@@ -35,7 +37,8 @@ export function runSim(request: SimRequest, onProgress?: (line: string) => void)
   const records: Record<string, RunRecord[]> = {};
   for (const bot of bots) {
     const runs: RunRecord[] = [];
-    for (let i = 0; i < request.runs; i++) runs.push(runOne(bot, request.seed + i));
+    for (let i = 0; i < request.runs; i++)
+      runs.push(runOne(bot, request.seed + i, request.upgraded));
     records[bot] = runs;
     const summary = summarise(bot, request.seed, runs);
     stats.push(summary);
@@ -47,6 +50,9 @@ export function runSim(request: SimRequest, onProgress?: (line: string) => void)
 
   const header =
     `Runs per bot: ${request.runs}. Seeds start at ${request.seed}. All obstacles unlocked, multiplier 1, no tutorial, no revive.` +
+    (request.upgraded
+      ? ' Every permanent upgrade at max level (GDD §16 targets assume none).'
+      : '') +
     (applied.length > 0
       ? `\n\nTuning overrides (experiment, not in tuning.ts): ${applied.join('; ')}.`
       : '');

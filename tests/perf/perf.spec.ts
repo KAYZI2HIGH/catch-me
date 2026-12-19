@@ -17,7 +17,7 @@ async function openGame(page: Page): Promise<Locator> {
   const canvas = page.locator('#game-container canvas');
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Menu');
   await page.waitForTimeout(300);
-  await tap(canvas, 270, 420); // PLAY
+  await tap(canvas, 270, 805); // PLAY
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game');
   return canvas;
 }
@@ -38,7 +38,9 @@ async function playFor(canvas: Locator, ms: number): Promise<number> {
       lastLabel = label;
     }
     if (label === 'Catch Me: Game Over') {
-      await tap(canvas, 270, 564); // RUN AGAIN (ad revive offered, so it sits at y 564)
+      await tap(canvas, 180, 853); // Run again
+    } else if (label === 'Catch Me: Set Complete') {
+      await tap(canvas, 270, 850); // Collect
     } else if (label === 'Catch Me: Game') {
       await tap(canvas, 10 + 88 * (i % 6) + 40, 830);
       await tap(canvas, [90, 270, 450][i % 3] ?? 270, 380);
