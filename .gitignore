@@ -32,9 +32,8 @@ blob-report/
 __pycache__/
 *.pyc
 
-# Scratch output: overwritten by every run; kept reports are copied to a named file
-docs/reports/perf-latest.json
-docs/reports/sim-*-experiment.*
+# Project docs stay on this machine (owner decision 2026-12-19)
+docs/
 
 # Temporary capture and trace specs
 tests/**/zz_*
