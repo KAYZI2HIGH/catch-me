@@ -93,7 +93,7 @@ Decision:
 3. Tier 5 memory holds the last 3 tapped lanes (kept across busts). Each entry makes that lane score 0.15 s less safe (`AI_PATTERN_PENALTY_S`, a new tuning value). Safe lanes are capped at the lookahead horizon so the penalty can split them.
 4. The AI tier cap default rises from 2 (vertical slice) to 5, so heat 12+ reaches tier 5.
 Impact: `src/core/ai/runnerAi.ts`, `src/core/sim.ts`, `src/core/placement.ts`, `src/core/tuning.ts`. Tuning is revisited in step 7 against GDD §16.
-Approved by: pending owner review
+Approved by: owner, 2026-12-19 (Phase 4 sign-off)
 
 ## 2026-12-18 — Crates, Power-ups and Hidden Assist Details (GDD §7.10, §7.11, §7.13, §8)
 Context: Phase 4 step 5. Agent choices where the GDD is silent, for owner review.
@@ -105,7 +105,7 @@ Decision:
 5. Radar's lane is the lane the Runner's latest decision aims for (`runner.intentLane`); the arrow itself is view work in step 8.
 6. The short-run streak for the hidden assist is updated when the player leaves Game Over (after any revive). Power-up duration upgrades and Safety Net arrive with the Phase 5 meta work.
 Impact: `src/core/powerups.ts`, `src/core/contacts.ts`, `src/core/assist.ts`, `src/core/loot.ts`, `src/core/scoring.ts`, `src/core/sim.ts`, `src/view/scenes/Game.ts`, `src/view/scenes/GameOver.ts`.
-Approved by: pending owner review
+Approved by: owner, 2026-12-19 (Phase 4 sign-off)
 
 ## 2026-12-18 — Balance Harness and Bot Definitions (GDD §16)
 Context: Phase 4 step 6. GDD §16 describes the four bots in one line each; these are the agent's concrete readings, for owner review.
@@ -116,7 +116,7 @@ Decision:
 4. NoviceBot uses the cheapest unlocked obstacle only (oil), in the Runner's lane, whenever it is off cooldown.
 5. TrapperBot alternates two patterns (65% pincer, 35% herding) and waits until it can afford the whole pattern. Pincer: barrier in his lane, oil in one neighbour, wait up to 2 s for him to commit to the open lane, then close it with a barrel (else barrier, else van). Herding: dog on one side, then a barrier on the other, so the spook pushes him into it.
 Impact: `scripts/sim.mjs`, `src/sim-cli/`, `tests/unit/simHarness.test.ts`. Baseline: `docs/reports/sim-all-2000runs-seed1.md`.
-Approved by: pending owner review
+Approved by: owner, 2026-12-19 (Phase 4 sign-off)
 
 ## 2026-12-18 — Full-Cost Placement and Slip Protection (GDD §7.5, §7.8)
 Context: Phase 4 step 6 baseline sim: RandomBot (median heat 12) beat TrapperBot (heat 4) because any chaos above zero bought any obstacle, and NoviceBot chained oil slips (200 per run) because oil recharges faster than a slip ends.
@@ -140,7 +140,7 @@ Harness: TrapperBot's pincer now blocks his lane with a barrel (he cannot jump i
 Result (2,000 runs per bot, seeds 1–2000, `docs/reports/sim-all-2000runs-seed1.md`): NullBot 2/2, RandomBot 2/2 (median 66 s, heat 1), TrapperBot 9/12 (median 182 s, heat 12; bust times met in every band), NoviceBot 0/2 (median 51 s, heat 0).
 Open: escape chance by band does not match §16 because §7.4 tiers (6–8, 9–11, 12+) do not line up with the §16 bands (6–9, 10–14, 15+); NoviceBot cannot beat a dodging AI by targeting only his lane. Both raised with the owner.
 Impact: `src/core/tuning.ts`, `src/sim-cli/`. GDD tables §7.2, §7.6, §7.8, §7.9 to be updated once the owner approves these values.
-Approved by: pending owner review
+Approved by: owner, 2026-12-19 (Phase 4 sign-off)
 
 ## 2026-12-18 — AI Tiers Aligned With §16 Bands; NoviceBot Revised; Tuning Pass 2
 Context: tuning pass 1 left TrapperBot escape chances out of range because the §7.4 tiers (6–8, 9–11, 12+) did not match the §16 bands, and NoviceBot could not beat a dodging AI. Owner chose the recommended options.
@@ -163,7 +163,7 @@ Decision:
 5. The dog's "WOOF!" tell shows from 3 m (GDD §13.0.1); since the 3 m → 2 m window lasts only about 0.1 s at run speed, the bubble lingers 0.5 s after the spook (cosmetic only).
 6. Everything except the barrier and Pip is a flat placeholder box at its manifest size until batches C and D. Brake has no pose yet; the slower run cycle shows it.
 Impact: `src/view/` (placement, hudLayout, worldLayout, placeholders, ObstacleTray, HoldSlot, ObstacleLayer, ThiefView, Game).
-Approved by: pending owner review
+Approved by: owner, 2026-12-19 (Phase 4 sign-off)
 
 ## 2026-12-19 — Batch B Sound Effects (GDD §14)
 Context: Phase 4 step 9; owner chose WAV effects (2026-12-18).
@@ -173,7 +173,7 @@ Decision:
 3. One global mute: player setting, platform pause, platform audio signal or an ad on screen each silence the game's sound manager.
 4. `star` and `upgrade_buy` are generated now but first used on the Phase 5 results and shop screens. Music (two loops, batch G) is not part of this step.
 Impact: `scripts/gen-sfx.mjs`, `assets/audio/`, `src/view/audio.ts`, `src/view/services.ts`, `src/view/scenes/*`, `src/view/ui/button.ts`.
-Approved by: pending owner listening approval
+Approved by: owner, 2026-12-19 (Phase 4 sign-off)
 
 ## 2026-12-19 — Phase 4 Review Follow-ups (docs/reports/review-phase4.md)
 Context: independent reviewer pass for the Phase 4 gate: 0 blockers, 4 majors, 16 minors.
@@ -188,4 +188,10 @@ For owner review (rules the GDD does not state):
 7. m10: a revive gives the 0.6 s post-stumble immunity, so he cannot be hit the instant the run resumes.
 8. m11: the trap-stumble rule (lane change within 1 s and both other lanes threatened) is rarely met (TrapperBot 0.3 per run). The Phase 5 "trap stumbles" mission needs a decision: a looser trap rule or a lower mission target.
 Known, not fixed in Phase 4: m1 `Phaser.AUTO` (pre-dates Phase 4; switch to WebGL in Phase 7 with a no-WebGL message), m13 the AI can jump too early when slowed (AI change, needs a sim rerun), m12 `GameHud.ts`/`sim.ts` near 300 lines (split before adding more), m15 harness bust times include the 0.8 s hold (stated in the perf/gate report).
-Approved by: fixes by agent; items 6–8 pending owner review
+Approved by: owner, 2026-12-19 (Phase 4 sign-off), including items 6–8 as written; the trap-stumble choice in item 8 is still open
+
+## 2026-12-19 — Phase 4 Gate Signed Off
+Context: gate evidence in `docs/reports/gate-phase4.md`.
+Decision: the owner signed off Phase 4 and approved all Phase 4 work: the tuning and rule choices logged 2026-12-18/19, `docs/STYLE.md` (style lock), and the batch B sounds (now `final`). Still open: the design tool's commercial-use terms for the batch A art (rows stay `received` until confirmed) and the trap-stumble rule for the Phase 5 mission (review m11).
+Impact: Phase 5 may start.
+Approved by: owner, 2026-12-19

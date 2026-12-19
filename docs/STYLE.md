@@ -1,10 +1,10 @@
 # Catch Me — Style Guide
 
-**Status: draft, awaiting owner approval** (batch A, AGENTS.md §10.1 #7). Until approved, no other art is marked `final` and no later batch starts.
+**Status: approved by the owner, 2026-12-19** (batch A style lock, AGENTS.md §10.1 #7). Later batches follow this guide.
 
 **Source of truth:** the owner's Claude Design canvas `a2f093bf-53b1-4d51-9378-7f4d1121e775` (board *2. Design tokens* and the character, obstacle and environment boards). Values below are copied from it; code constants live in `src/view/keys.ts` (`PALETTE`, `DEPTHS`), `src/view/ui/theme.ts` (`TYPE`) and `src/view/ui/hudLayout.ts`.
 
-## Reference images (proposed for approval)
+## Reference images (approved)
 
 - `docs/reports/batch-A/contact-sheet.png`: Pip's run frames, lane lean, jump and stumble; the barrier; the Downtown tile, all at game scale.
 - `docs/reports/batch-A/in-game-poses.png` and `in-game-full.png`: the same art in a real run.

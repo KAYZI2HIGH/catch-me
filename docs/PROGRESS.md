@@ -1,15 +1,15 @@
 # Catch Me — Progress & Handoff
 
 ## Current Phase
-- **Phase 4: AI and Balance** (started 2026-12-18). Phase 3 gate signed off by the owner.
+- **Phase 4: AI and Balance** (2026-12-18 → 2026-12-19): gate signed off by the owner 2026-12-19.
 - Design handoff import in progress (`docs/DESIGN-IMPORT.md`, decisions in `docs/DECISIONS.md` 2026-12-18): tasks A (tokens, fonts, HUD layout, placement) and B (batch A integration) done. Owner approved batch A art in game (2026-12-18).
-- **Status (2026-12-19):** Phase 4 steps 0–10 done; waiting for the owner's gate sign-off. Do not start Phase 5 work until then.
+- **Status (2026-12-19):** Phase 4 gate **signed off by the owner**, with all Phase 4 work approved (STYLE.md, batch B sounds, every pending DECISIONS entry). Phase 5 (meta and content) is next: plan to be posted for approval first (AGENTS §12.2).
 
 ## Handoff
-- **Waiting on the owner:** playtest the Phase 4 build on a phone with sound; approve `docs/STYLE.md`; confirm the Claude Design commercial-use terms (batch A rows go `final` after that); approve the batch B sounds; review the DECISIONS entries marked "pending owner review" (incl. review follow-ups 6–8: oil lock vs dog spook, revive immunity, trap-stumble rule for the Phase 5 mission).
+- **Waiting on the owner:** confirm the Claude Design commercial-use terms (batch A rows go `final` after that); choose the trap-stumble rule for the Phase 5 mission (review m11); approve the Phase 5 plan.
 - **Known issues (logged, not fixed):** `Phaser.AUTO` instead of WebGL (Phase 7); AI can jump too early when slowed (review m13, needs a sim rerun); `GameHud.ts` and `sim.ts` near 300 lines; no music yet (batch G); rank unlocks are Phase 5, so non-tutorial runs unlock all six obstacles.
 - **Gotchas:** e2e and perf serve `dist/`, so build first after view changes (`npm run perf` builds itself). Run e2e and perf alone; in parallel they starve each other. Vitest needs the `scripts/vitest.mjs` drive-letter wrapper (`npm test`).
-- **Next command:** `npm run check && npm run e2e` (sanity), then wait for the owner's gate decision.
+- **Next command:** `npm run check`, then post the Phase 5 plan.
 
 ## Done
 - Phase 4 step 10 (gate evidence): `docs/reports/gate-phase4.md` collects everything. Reviewer pass `review-phase4.md` (0 blockers, 4 majors fixed: bust carry-over, platform audio vs player mute, per-run seed, batch A licence status). Perf `perf-phase4.md` via `npm run perf` (GPU flags; 60 fps, 15-minute memory flat). Sims rerun after the fixes: all §16 targets met. Gate sign-off is the owner's.
