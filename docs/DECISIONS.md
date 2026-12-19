@@ -232,4 +232,4 @@ Decision:
 2. Buttons, panels, bars, tray slots and the gap meter stay built in code from the design tokens (handoff board 22), so `ui_btn_play`, `ui_gap_bar` and `ui_chaos_bar` have no files.
 3. Heat pips use the flame icon: dim (40%) when off, full when lit, on a gold disc above heat 5 (keeps the approved orange-then-gold rule).
 4. The gap meter shows Bruno's head at 0 m and Pip's head at the current gap; the Radar marker is the arrow icon turned to point down.
-Approved by: pending owner visual approval of batch D
+Approved by: owner, 2026-12-19 (batch D visually approved)

@@ -6,13 +6,13 @@
 - **Status (2026-12-19):** Phase 4 gate signed off. **Phase 5 (meta and content) started**, plan approved 2026-12-19 (DECISIONS). Batch C approved and closed.
 
 ## Handoff
-- **Waiting on the owner:** visual approval of batch D (`docs/reports/batch-D/`); review of the Phase 5 meta rules (DECISIONS 2026-12-19).
+- **Waiting on the owner:** review of the Phase 5 meta rules (DECISIONS 2026-12-19).
 - **Known issues (logged, not fixed):** `Phaser.AUTO` instead of WebGL (Phase 7); AI can jump too early when slowed (review m13, needs a sim rerun); `GameHud.ts` and `sim.ts` near 300 lines; no music yet (batch G); rank unlocks are Phase 5, so non-tutorial runs unlock all six obstacles.
 - **Gotchas:** e2e and perf serve `dist/`, so build first after view changes (`npm run perf` builds itself). Run e2e and perf alone; in parallel they starve each other. Vitest needs the `scripts/vitest.mjs` drive-letter wrapper (`npm test`).
 - **Next command:** `npm run check`; then batch D and the meta screens.
 
 ## Done
-- Phase 5: batch D cut from the canvas (`scripts/extract-design.py <boards> D`, 32 icons + agent-drawn crate), logged and integrated in the HUD, tray, hold slot, road loot and Radar. Captures in `docs/reports/batch-D/`. Awaiting owner visual approval. Next: meta screens (Menu, Missions, Shop, pre-run, Results, Game Over key revive, unlock card) using these icons.
+- Phase 5: batch D cut from the canvas (`scripts/extract-design.py <boards> D`, 32 icons + agent-drawn crate), logged and integrated in the HUD, tray, hold slot, road loot and Radar. Captures in `docs/reports/batch-D/`. Owner approved 2026-12-19; batch D closed. Next: meta screens (Menu, Missions, Shop, pre-run, Results, Game Over key revive, unlock card) using these icons.
 - Phase 5: core meta in `src/core/meta/` — `rank.ts`, `missions.ts`, `economy.ts`, `runSetup.ts`, `applyRun.ts`; sim gains chaos regen and power-up duration upgrades and the Safety Net (absorbs one escape). 17 new tests (`tests/unit/meta.test.ts`), save migration test included. Sim targets unchanged (300-run check). Choices logged in DECISIONS (pending review). Next: announce batch D (UI art), then wire Menu/Missions/Shop/pre-run/Results/Game Over and rank unlocks.
 - Phase 5: batch C cut from the canvas (`scripts/extract-design.py`, 50 SVGs incl. 30 skin poses), logged and integrated: ThiefView (skins, slip spin, spooked, busted), ChaserView (Bruno run and grab), ObstacleLayer (all obstacle art, dog run and bark, scooter arrow and horn, broken barrier and dried oil). Captures in `docs/reports/batch-C/`. Owner approved 2026-12-19; batch C closed. Next: core meta (missions, rank, economy, applyRun), then the screens, then batches D–G.
 - Phase 4 step 10 (gate evidence): `docs/reports/gate-phase4.md` collects everything. Reviewer pass `review-phase4.md` (0 blockers, 4 majors fixed: bust carry-over, platform audio vs player mute, per-run seed, batch A licence status). Perf `perf-phase4.md` via `npm run perf` (GPU flags; 60 fps, 15-minute memory flat). Sims rerun after the fixes: all §16 targets met. Gate sign-off is the owner's.

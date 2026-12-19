@@ -23,4 +23,4 @@ Tray icons and the padlock; power-up icons in the hold slot; pause tile; coin ic
 
 - [x] Files cut, optimised, logged in `LICENSES.md`, manifest updated (status `received`).
 - [x] Integrated in the game scene.
-- [ ] Owner approves the contact sheet and the in-game captures (`docs/reports/batch-D/`).
+- [x] Owner approves the contact sheet and the in-game captures (2026-12-19). Batch D closed.
