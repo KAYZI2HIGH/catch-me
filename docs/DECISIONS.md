@@ -214,3 +214,13 @@ Decision:
 4. Broken states: a barrier hit leaves `obs_barrier_break`, an oil slip leaves `obs_oil_dry`, each fading over 0.6 s (handoff). The van, scooter and barrel have broken drawings on the canvas but no manifest rows, so they simply vanish when hit.
 5. `bg_downtown_props` needs no file: the design bakes the props into the approved Downtown tile. A new manifest row `obs_scooter_horn` pairs with the arrow.
 Approved by: owner, 2026-12-19 (batch C visually approved)
+
+## 2026-12-19 — Phase 5 Meta Rules (GDD §9)
+Context: core meta reducers in `src/core/meta/` (missions, rank, economy, run setup, apply run). Agent choices where the GDD is silent, for owner review.
+Decision:
+1. Mission sets rotate through the GDD §9.2 pool in a fixed order (busts, distance, coins / power-ups, heat, stumbles with a type / trap stumbles, clean run, ...); set n starts at entry 3n. The "stumble with a type" mission uses an obstacle the player has already unlocked, rotating by set.
+2. "In one run" missions keep the best single run; the others add up across runs. The clean-run mission counts a run's busts only if it used no Safety Net or revive.
+3. One run completes at most one set; its rewards are +1 multiplier (cap 30) and +1 key. At the cap the set pays a 250-coin bundle (`MISSION_SET_MAXED_COINS`, a new tuning value: the GDD names a bundle without an amount).
+4. Safety Net strength: the net as bought is strength 1 (gap reset 20 m); the upgrade can be bought twice (16 m, 12 m), so `SAFETY_NET_MAX_LEVEL` is 2 purchases. Score Booster and Safety Net are used up when a run starts with them equipped; an item not owned is ignored.
+5. Applying a run also ends the tutorial and updates the hidden-assist streak (moved from the Game Over screen when the view is wired). Rank-ups report the newly unlocked obstacles for the intro card.
+Approved by: pending owner review

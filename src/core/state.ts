@@ -73,6 +73,8 @@ export interface RunnerState {
   switchCooldownS: number;
   lastLaneChangeAtS: number;
   reviveSlowRemainingS: number;
+  /** Safety Net catch: speed ×0.6 while > 0 (GDD §7.12). */
+  safetyNetSlowRemainingS: number;
   /** Lane his last decision aimed for; Radar shows it (GDD §7.11). */
   intentLane: Lane;
 }
@@ -109,6 +111,13 @@ export interface SimState {
   lastCrateAtS: number;
   /** GDD §7.13: faster chaos regen early in this run. Never shown. */
   hiddenAssist: boolean;
+  /** Chaos regen upgrade: 1 + 0.1 per level (GDD §9.5). */
+  chaosRegenFactor: number;
+  /** Power-up duration upgrade levels: +10% duration each (GDD §7.11, §9.5). */
+  powerUpLevels: Record<PowerUpType, number>;
+  /** Safety Net strength 1–3 when one is equipped, 0 without (GDD §7.12). */
+  safetyNetLevel: number;
+  safetyNetUsed: boolean;
   obstacles: ObstacleEntity[];
   loot: LootEntity[];
   cooldowns: Record<ObstacleType, number>;
@@ -152,6 +161,9 @@ export interface RunOptions {
   tutorialActive?: boolean;
   aiTierCap?: 1 | 2 | 3 | 4 | 5;
   hiddenAssist?: boolean;
+  chaosRegenLevel?: number;
+  powerUpLevels?: Record<PowerUpType, number>;
+  safetyNetLevel?: number;
 }
 
 function createZeroStumbles(): Record<ObstacleType, number> {
@@ -199,6 +211,12 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
     nextEntityId: 1,
     lastCrateAtS: -999,
     hiddenAssist: options.hiddenAssist ?? false,
+    chaosRegenFactor: 1 + TUNING.CHAOS_REGEN_BONUS_PER_LEVEL * (options.chaosRegenLevel ?? 0),
+    powerUpLevels: options.powerUpLevels
+      ? { ...options.powerUpLevels }
+      : { double_score: 0, chaos_surge: 0, sprint: 0, radar: 0 },
+    safetyNetLevel: options.safetyNetLevel ?? 0,
+    safetyNetUsed: false,
     obstacles: [],
     loot: [],
     cooldowns: createZeroStumbles(),
@@ -220,6 +238,7 @@ export function createInitialState(seed: number, options: RunOptions = {}): SimS
       switchCooldownS: 0,
       lastLaneChangeAtS: -999,
       reviveSlowRemainingS: 0,
+      safetyNetSlowRemainingS: 0,
       intentLane: 1,
     },
     trapStumbles: 0,

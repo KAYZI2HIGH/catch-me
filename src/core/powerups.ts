@@ -33,10 +33,10 @@ export function chaserSpeedMps(state: Pick<SimState, 'activePowerUp'>): number {
 
 /** Chaos per second: Chaos Surge doubles it; the hidden assist adds 25% early in the run. */
 export function chaosRegenPerS(
-  state: Pick<SimState, 'activePowerUp' | 'hiddenAssist'>,
+  state: Pick<SimState, 'activePowerUp' | 'hiddenAssist' | 'chaosRegenFactor'>,
   clockS: number,
 ): number {
-  let regen = TUNING.CHAOS_REGEN_PER_S;
+  let regen = TUNING.CHAOS_REGEN_PER_S * state.chaosRegenFactor;
   if (isActive(state, 'chaos_surge')) regen *= 2;
   if (state.hiddenAssist && clockS < TUNING.HIDDEN_ASSIST_DURATION_S) {
     regen *= 1 + TUNING.HIDDEN_ASSIST_CHAOS_BONUS;
@@ -49,6 +49,11 @@ type PowerUpFields = Pick<
   'heldPowerUp' | 'activePowerUp' | 'activePowerUpRemainingS' | 'powerUpsUsed' | 'chaos'
 >;
 
+/** GDD §7.11: each duration upgrade level adds 10%. */
+export function powerUpDurationS(type: PowerUpType, level: number): number {
+  return POWER_UPS[type].durationS * (1 + TUNING.POWERUP_DURATION_BONUS_PER_LEVEL * level);
+}
+
 /**
  * Tap on the hold slot. Ignored when the slot is empty or another power-up is running
  * (they do not stack). Chaos Surge refills the meter on activation.
@@ -56,6 +61,7 @@ type PowerUpFields = Pick<
 export function activateHeldPowerUp(
   fields: PowerUpFields,
   chaosMax: number,
+  levels: Record<PowerUpType, number>,
   events: SimEvent[],
 ): PowerUpFields {
   const type = fields.heldPowerUp;
@@ -64,7 +70,7 @@ export function activateHeldPowerUp(
   return {
     heldPowerUp: null,
     activePowerUp: type,
-    activePowerUpRemainingS: POWER_UPS[type].durationS,
+    activePowerUpRemainingS: powerUpDurationS(type, levels[type]),
     powerUpsUsed: fields.powerUpsUsed + 1,
     chaos: type === 'chaos_surge' ? chaosMax : fields.chaos,
   };
@@ -83,4 +89,28 @@ export function tickActivePowerUp(
     return { activePowerUp: null, activePowerUpRemainingS: 0 };
   }
   return { activePowerUp: active, activePowerUpRemainingS: left };
+}
+
+/** GDD §7.10: each collected crate gives a random power-up into an empty hold slot, else 25 coins. */
+export function payCrates(
+  count: number,
+  held: PowerUpType | null,
+  rngState: number,
+  events: SimEvent[],
+): { heldPowerUp: PowerUpType | null; rngState: number; coins: number } {
+  let heldPowerUp = held;
+  let rng = rngState;
+  let coins = 0;
+  for (let i = 0; i < count; i++) {
+    const roll = rollPowerUp(rng);
+    rng = roll.rngState;
+    if (heldPowerUp === null) {
+      heldPowerUp = roll.type;
+      events.push({ kind: 'crateCollected', powerUp: roll.type, coins: 0 });
+    } else {
+      coins += TUNING.CRATE_FULL_SLOT_COINS;
+      events.push({ kind: 'crateCollected', powerUp: null, coins: TUNING.CRATE_FULL_SLOT_COINS });
+    }
+  }
+  return { heldPowerUp, rngState: rng, coins };
 }

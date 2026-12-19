@@ -5,14 +5,14 @@ import { resolveContacts } from './contacts';
 import { collectPassedLoot, getBustCoins } from './loot';
 import { OBSTACLE_BEHAVIOURS } from './obstacles';
 import { applyPlacements, tickCooldowns } from './placement';
-import { applyRevive } from './revive';
+import { applyRevive, safetyNetGapM } from './revive';
 import { advanceRunnerTimers, computeEffectiveRunnerSpeed } from './runner';
 import {
   activateHeldPowerUp,
   chaosRegenPerS,
   chaserSpeedMps,
   effectiveMultiplier,
-  rollPowerUp,
+  payCrates,
   tickActivePowerUp,
 } from './powerups';
 import { distancePoints } from './scoring';
@@ -87,7 +87,7 @@ export function step(
     chaos,
   };
   if (status === 'running' && commands.some((c) => c.kind === 'usePowerUp')) {
-    power = activateHeldPowerUp(power, state.chaosMax, events);
+    power = activateHeldPowerUp(power, state.chaosMax, state.powerUpLevels, events);
   }
   chaos = power.chaos;
 
@@ -187,6 +187,7 @@ export function step(
   let coins = state.coins;
   let remainingLoot = loot;
   let heldPowerUp = power.heldPowerUp;
+  let safetyNetUsed = state.safetyNetUsed;
 
   if (status === 'running') {
     gapM += (effectiveSpeed - chaserSpeedMps(power)) * dt;
@@ -198,18 +199,10 @@ export function step(
     const collected = collectPassedLoot(remainingLoot, chaserDistanceM, distanceM);
     remainingLoot = collected.remainingLoot;
     coins += collected.collectedCoins;
-    // GDD §7.10: a crate gives a random power-up into the hold slot, or 25 coins if full.
-    for (let i = 0; i < collected.collectedCrates; i++) {
-      const roll = rollPowerUp(rngState);
-      rngState = roll.rngState;
-      if (heldPowerUp === null) {
-        heldPowerUp = roll.type;
-        events.push({ kind: 'crateCollected', powerUp: roll.type, coins: 0 });
-      } else {
-        coins += TUNING.CRATE_FULL_SLOT_COINS;
-        events.push({ kind: 'crateCollected', powerUp: null, coins: TUNING.CRATE_FULL_SLOT_COINS });
-      }
-    }
+    const payout = payCrates(collected.collectedCrates, heldPowerUp, rngState, events);
+    heldPowerUp = payout.heldPowerUp;
+    rngState = payout.rngState;
+    coins += payout.coins;
 
     if (gapM <= 0) {
       gapM = 0;
@@ -218,6 +211,12 @@ export function step(
       const bustCoins = getBustCoins(state.heat);
       coins += bustCoins;
       events.push({ kind: 'lootDropped', coins: bustCoins });
+    } else if (gapM >= TUNING.ESCAPE_GAP_M && state.safetyNetLevel > 0 && !safetyNetUsed) {
+      // GDD §7.12: the Safety Net absorbs one escape per run.
+      safetyNetUsed = true;
+      gapM = safetyNetGapM(state.safetyNetLevel);
+      runner = { ...runner, safetyNetSlowRemainingS: TUNING.SAFETY_NET_SLOW_DURATION_S };
+      events.push({ kind: 'safetyNetUsed' });
     } else if (gapM >= TUNING.ESCAPE_GAP_M) {
       gapM = TUNING.ESCAPE_GAP_M;
       status = 'escaped';
@@ -255,6 +254,8 @@ export function step(
       powerUpsUsed: power.powerUpsUsed,
       nextEntityId,
       lastCrateAtS,
+      safetyNetUsed,
+      usedSafetyNetOrRevive: state.usedSafetyNetOrRevive || safetyNetUsed,
       obstacles,
       recentPlacementLanes: recentLanes,
       loot: remainingLoot,

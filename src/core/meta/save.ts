@@ -1,5 +1,5 @@
 import type { ObstacleType, PowerUpType } from '../state';
-import { TUNING } from '../tuning';
+import { OBSTACLES, TUNING } from '../tuning';
 
 export const SAVE_VERSION = 1;
 
@@ -156,7 +156,9 @@ export function migrateSave(raw: unknown): SaveData {
       typeof raw.tutorialComplete === 'boolean' ? raw.tutorialComplete : defaults.tutorialComplete,
     consecutiveShortRuns: readNonNegInt(raw.consecutiveShortRuns, defaults.consecutiveShortRuns),
     seenObstacles: Array.isArray(raw.seenObstacles)
-      ? raw.seenObstacles.filter((obs): obs is ObstacleType => typeof obs === 'string')
+      ? raw.seenObstacles.filter(
+          (obs): obs is ObstacleType => typeof obs === 'string' && obs in OBSTACLES,
+        )
       : defaults.seenObstacles,
   };
 }

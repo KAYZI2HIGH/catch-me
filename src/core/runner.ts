@@ -60,6 +60,7 @@ export function advanceRunnerTimers(runner: RunnerState, dt: number, clockS: num
     switchCooldownS,
     lastLaneChangeAtS,
     reviveSlowRemainingS: Math.max(0, runner.reviveSlowRemainingS - dt),
+    safetyNetSlowRemainingS: Math.max(0, runner.safetyNetSlowRemainingS - dt),
   };
 }
 
@@ -76,6 +77,9 @@ export function computeEffectiveRunnerSpeed(baseSpeed: number, runner: RunnerSta
   }
   if (runner.slipRemainingS > 0) {
     factor *= TUNING.OIL_SPEED_FACTOR;
+  }
+  if (runner.safetyNetSlowRemainingS > 0) {
+    factor *= TUNING.SAFETY_NET_SLOW_FACTOR;
   }
   if (runner.reviveSlowRemainingS > 0) {
     factor *= TUNING.REVIVE_SLOW_FACTOR;

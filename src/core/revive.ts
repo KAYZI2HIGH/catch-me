@@ -22,6 +22,7 @@ export function applyRevive(state: SimState, source: 'ad' | 'key'): SimState {
     slipRemainingS: 0,
     spookRemainingS: 0,
     brakeRemainingS: 0,
+    safetyNetSlowRemainingS: 0,
     jumpRemainingS: 0,
     switchTargetLane: null,
     switchRemainingS: 0,
@@ -47,4 +48,10 @@ export function applyRevive(state: SimState, source: 'ad' | 'key'): SimState {
 export function getReviveKeyCost(keyRevivesUsed: number): number {
   const index = Math.min(Math.max(0, keyRevivesUsed), TUNING.REVIVE_KEY_PRICES.length - 1);
   return TUNING.REVIVE_KEY_PRICES[index] ?? 8;
+}
+
+/** GDD §7.12 / §9.5: Safety Net strength 1, 2, 3 resets the gap to 20, 16, 12 m. */
+export function safetyNetGapM(strength: number): number {
+  const gaps = TUNING.SAFETY_NET_RESET_GAPS_M;
+  return gaps[Math.min(Math.max(strength, 1), gaps.length) - 1] ?? gaps[0];
 }

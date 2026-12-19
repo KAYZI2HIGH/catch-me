@@ -115,7 +115,8 @@ export const TUNING = {
   SAFETY_NET_RESET_GAPS_M: [20, 16, 12] as const,
   SAFETY_NET_SLOW_FACTOR: 0.6,
   SAFETY_NET_SLOW_DURATION_S: 2.0,
-  SAFETY_NET_MAX_LEVEL: 3,
+  /** Strength upgrades bought (0–2): strength levels 1–3 reset the gap to 20 / 16 / 12 m (GDD §9.5). */
+  SAFETY_NET_MAX_LEVEL: 2,
 
   REVIVE_GAP_M: 10,
   REVIVE_SLOW_FACTOR: 0.5,
@@ -134,6 +135,9 @@ export const TUNING = {
 
   MISSION_SET_SIZE: 3,
   MISSION_SCALE_PER_SET: 0.25,
+  /** GDD §9.2: a set completed at the ×30 cap pays a coin bundle (amount not in the GDD; DECISIONS). */
+  MISSION_SET_MAXED_COINS: 250,
+  MISSION_SET_KEYS: 1,
   SHOP_SCORE_BOOSTER_COST: 120,
   SHOP_SAFETY_NET_COST: 100,
   UPGRADE_COST_BASE: 100,
@@ -262,3 +266,16 @@ export const POWER_UPS: Record<PowerUpType, PowerUpSpec> = {
 };
 
 export const RANK_BUST_THRESHOLDS: readonly number[] = [0, 5, 15, 35, 70, 120];
+
+/** GDD §9.2 mission pool, base targets in brackets; target = round(base × (1 + 0.25 × set)). */
+export const MISSION_BASES = {
+  busts_in_run: 2,
+  distance_in_run: 500,
+  coins_in_run: 150,
+  powerups_in_run: 1,
+  heat_reach: 3,
+  // Lowered from 3 (DECISIONS 2026-12-19, review m11): trap stumbles are rare.
+  trap_stumbles: 1,
+  stumbles_by_type: 8,
+  clean_run_busts: 4,
+} as const;
