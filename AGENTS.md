@@ -270,12 +270,12 @@ Read the official Playgama Bridge documentation (wiki.playgama.com, JS Core for 
 
 Known requirements and behaviours to respect (verify each against the docs and the Playgama QA Tool in Phase 6):
 
-- Integration is through the **Playgama Bridge SDK**. The build must contain the Bridge as the platform requires. Follow the docs on how it is included. If it is loaded as a script from a CDN, that is the one allowed external script (non-negotiable 6), loaded only from `platform/playgama.ts`.
-- Startup order: initialize Bridge → wait until ready → load save data → send the game-ready message → show the menu.
+- Integration is through the **Playgama Bridge SDK**. The build must contain the Bridge as the platform requires. Follow the docs on how it is included. If it is loaded as a script from a CDN, that is the one allowed external script (non-negotiable 6), added only by `platform/playgamaBuild.mjs` (Playgama requires a static tag, first in `<head>`).
+- Startup order: initialize Bridge → wait until ready → load the game, reporting progress → load save data → show the menu → send the game-ready message.
 - Bridge modules include platform, player, device, storage, advertisement, leaderboards and more. **Availability differs by portal.** Check capabilities at runtime and set `Capabilities` accordingly. Missing features degrade gracefully.
 - If the Bridge never arrives (script blocked, portal differences, local dev), the adapter runs in no-op mode: no ads, in-memory save, game still playable.
 - YouTube-related requirements as stated by Playgama: initial size under 30 MB, portrait required (landscape optional, letterboxing is fine).
-- Interstitial pacing: respect Bridge or portal minimum delays in addition to GDD section 11 rules. If they conflict, the stricter rule wins.
+- Interstitial pacing belongs to the Bridge. Never add our own cooldown or minimum run time (Playgama required step 7); the game only decides where an ad fits.
 - Use the Playgama **QA Tool** on a real build before submission and paste the result in `docs/reports/`.
 
 ### 9.3 Adding another publisher later
@@ -290,7 +290,7 @@ Known requirements and behaviours to respect (verify each against the docs and t
 - **Art:** authored as SVG in `assets/svg/`. Use only the palette in GDD section 13. Flat fills, thick dark outline, no gradients, no filters or blur. Run `svgo`. `npm run assets` rasterises to atlases (max 2048 × 2048).
 - **Originality:** all visuals and audio are original. Do not reference or imitate Subway Surfers (or any specific game) assets, characters or UI.
 - **Naming:** `group_name_state` in snake_case, e.g. `thief_run_01`, `obs_barrier`, `ui_btn_play`. Keys mirrored in `view/keys.ts`.
-- **Audio:** effects are procedurally generated (sfxr-style) short WAV files, each < 50 KB (owner decision 2026-12-18: no encoder dependency). Music loops < 1 MB each. Sound keys are listed in GDD section 14.
+- **Audio:** effects are short MP3 files, each < 50 KB, recorded or produced with audio tools. Playgama refuses sound synthesized in code, so the procedural WAV files are placeholders until batch B2 replaces them (owner decision 2026-12-20). Music loops < 1 MB each. Sound keys are listed in GDD section 14.
 - **Licensing:** every file goes into `LICENSES.md` when added (source, license, commercial use allowed, date). CC0 or self-generated only. If an AI tool generated an asset, record the tool and confirm its terms allow commercial use. `npm run check` includes a script that fails if an asset has no `LICENSES.md` entry.
 - **Consistency:** view new art next to existing assets at game scale before reporting done.
 - **Completion standard (mandatory):** never consider an asset complete merely because it has been generated, exported or implemented. An asset is complete only after it is integrated into the game, viewed at its intended gameplay scale in its real scene/context, checked against the approved visual direction, and visually approved by the owner. Until then its manifest status must not be `final`.

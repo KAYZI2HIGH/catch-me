@@ -4,14 +4,18 @@ import { buildSpriteSheet } from '../spriteSheet';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_FILES, FONT_STACK } from '../ui/theme';
 import { MusicPlayer } from '../music';
+import type { PlatformAdapter } from '../../platform/PlatformAdapter';
 import { createAppServices, type ScenePayload } from '../services';
 
 export class Boot extends Phaser.Scene {
-  constructor() {
+  constructor(private readonly adapter: PlatformAdapter) {
     super(SCENE_KEYS.BOOT);
   }
 
   preload(): void {
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) =>
+      this.adapter.setLoadingProgress(Math.round(value * 100)),
+    );
     // Bundled woff2 subsets (public/fonts); a failed font falls back to the system stack.
     for (const font of FONT_FILES) {
       this.load.font(font.key, font.url, 'woff2', { weight: font.weight });
@@ -46,13 +50,17 @@ export class Boot extends Phaser.Scene {
       cancelled = true;
     });
 
-    void createAppServices().then((services) => {
+    void createAppServices(this.adapter).then((services) => {
       if (cancelled) {
         return;
       }
       services.attachSound(this.game.sound);
       services.attachMusic(new MusicPlayer(this.game));
-      services.adapter.gameReady();
+      // The portal drops its loading screen on this signal, so the menu must be drawn first.
+      const { events } = this.game;
+      this.scene.get(SCENE_KEYS.MENU).events.once(Phaser.Scenes.Events.CREATE, () => {
+        events.once(Phaser.Core.Events.POST_RENDER, () => services.adapter.gameReady());
+      });
       const payload: ScenePayload = { services };
       this.scene.start(SCENE_KEYS.MENU, payload);
     });

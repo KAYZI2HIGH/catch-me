@@ -32,6 +32,8 @@ export class Game extends Phaser.Scene {
   private simState: SimState | null = null;
   private pendingCommands: Command[] = [];
   private accumulatorS = 0;
+  /** True while the platform holds the game; see `hold`. */
+  private held = false;
   private gameHud: GameHud | null = null;
   private road: RoadView | null = null;
   private thief: ThiefView | null = null;
@@ -125,6 +127,8 @@ export class Game extends Phaser.Scene {
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.input.off(Phaser.Input.Events.POINTER_DOWN, this.handlePointerDown);
+      // Animations are shared by the whole game, so they must not stay stopped.
+      this.hold(false);
       this.services = null;
       this.simState = null;
       this.pendingCommands = [];
@@ -141,15 +145,10 @@ export class Game extends Phaser.Scene {
 
   update(_time: number, deltaMs: number): void {
     const { gameHud, feedback } = this;
-    if (
-      !this.simState ||
-      !this.services ||
-      !gameHud ||
-      !feedback ||
-      this.services.isPlatformPaused()
-    ) {
-      return;
-    }
+    if (!this.simState || !this.services || !gameHud || !feedback) return;
+
+    this.hold(this.services.isPlatformPaused());
+    if (this.held) return;
 
     if (feedback.frozen) {
       feedback.tick(deltaMs);
@@ -185,6 +184,20 @@ export class Game extends Phaser.Scene {
     }
 
     this.renderSnapshot(this.simState);
+  }
+
+  /** Stops or restarts everything cosmetic, so nobody runs on the spot while the sim stands still. */
+  private hold(held: boolean): void {
+    if (held === this.held) return;
+    this.held = held;
+    this.time.paused = held;
+    if (held) {
+      this.tweens.pauseAll();
+      this.anims.pauseAll();
+    } else {
+      this.tweens.resumeAll();
+      this.anims.resumeAll();
+    }
   }
 
   /** Run options from upgrades, rank and equipped items; the items are used up now. */

@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createDefaultSave } from '../../src/core/meta/save';
 import { MockPlatformAdapter } from '../../src/platform/mock';
-import { PlaygamaPlatformAdapter } from '../../src/platform/playgama';
 
 describe('PlatformAdapter implementations', () => {
   it('supports MockPlatformAdapter lifecycle, save/load, events, and all AdResult outcomes', async () => {
@@ -41,7 +40,7 @@ describe('PlatformAdapter implementations', () => {
     expect(onAudio).toHaveBeenCalledWith(false);
   });
 
-  it('degrades gracefully when capabilities are disabled or in Playgama Phase 2 no-op stub', async () => {
+  it('reports ads as unavailable when the capabilities are off', async () => {
     const disabledMock = new MockPlatformAdapter({
       capabilities: {
         rewardedAds: false,
@@ -52,18 +51,5 @@ describe('PlatformAdapter implementations', () => {
     });
     expect(await disabledMock.showInterstitial()).toBe('unavailable');
     expect(await disabledMock.showRewarded('revive')).toBe('unavailable');
-
-    const stub = new PlaygamaPlatformAdapter();
-    await stub.init();
-    stub.gameReady();
-    expect(stub.id).toBe('playgama');
-    expect(stub.capabilities).toEqual({
-      rewardedAds: false,
-      interstitialAds: false,
-      persistentSave: false,
-      leaderboards: false,
-    });
-    expect(await stub.showInterstitial()).toBe('unavailable');
-    expect(await stub.showRewarded('revive')).toBe('unavailable');
   });
 });

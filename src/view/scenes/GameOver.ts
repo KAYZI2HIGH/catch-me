@@ -171,7 +171,7 @@ export class GameOver extends MetaScene {
         76,
         {
           label: 'Double coins',
-          note: `${formatNumber(run.coins)} becomes ${formatNumber(run.coins * 2)}`,
+          note: `Watch an ad: ${formatNumber(run.coins)} becomes ${formatNumber(run.coins * 2)}`,
           icon: UI_KEYS.AD,
           iconSize: 44,
           fontSize: 26,
@@ -230,8 +230,7 @@ export class GameOver extends MetaScene {
   private leave(services: AppServices, run: RunSummary, then: 'run' | 'results'): void {
     if (this.adShowing || this.leaving) return;
     // Asked before banking: the first-session rule looks at runs finished so far.
-    const interstitial =
-      then === 'results' && services.canShowInterstitial(run.durationS, Date.now());
+    const interstitial = then === 'results' && services.canShowInterstitial();
     const result = bankRun(services, run, { doubleCoins: this.doubled });
     const go = (): void => {
       this.leaving = true;
@@ -248,14 +247,6 @@ export class GameOver extends MetaScene {
       go();
       return;
     }
-    this.showAd(
-      services,
-      () => services.adapter.showInterstitial(),
-      (shown) => {
-        // An ad that never appeared does not start the cooldown.
-        if (shown !== 'unavailable') services.recordInterstitialShown(Date.now());
-        go();
-      },
-    );
+    this.showAd(services, () => services.adapter.showInterstitial(), go);
   }
 }

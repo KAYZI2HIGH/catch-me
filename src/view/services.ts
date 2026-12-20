@@ -2,9 +2,9 @@ import { createDefaultSave, migrateSave, type SaveData } from '../core/meta/save
 import type { RunResult } from '../core/meta/applyRun';
 import type { Equip } from '../core/meta/runSetup';
 import type { ObstacleType, RunSummary, SimState } from '../core/state';
-import { TUNING } from '../core/tuning';
-import { createPlatformAdapter } from '../platform';
+import { PLATFORM_TIMEOUT_MS } from '../platform';
 import type { PlatformAdapter } from '../platform/PlatformAdapter';
+import { withTimeout } from '../platform/timeout';
 import { SILENT_MUSIC, type MusicControl } from './music';
 
 /** The part of Phaser's sound manager the services need; kept minimal so tests can fake it. */
@@ -24,6 +24,7 @@ export interface AppServices {
   /** Audio is silent when the player muted it, the platform paused us, or an ad is up. */
   isAudioSilenced(): boolean;
   getSave(): SaveData;
+  /** Takes effect at once and is written in the background; never rejects. */
   updateSave(next: SaveData): Promise<void>;
   isAudioMuted(): boolean;
   setAudioMuted(muted: boolean): void;
@@ -31,8 +32,8 @@ export interface AppServices {
   setPlatformPaused(paused: boolean): void;
   getSessionRunCount(): number;
   recordRunCompleted(): void;
-  canShowInterstitial(runDurationS: number, nowMs: number): boolean;
-  recordInterstitialShown(nowMs: number): void;
+  /** GDD §11: not after a new player's first run. How often is the platform's business. */
+  canShowInterstitial(): boolean;
 }
 
 export interface ScenePayload {
@@ -54,32 +55,23 @@ export interface ScenePayload {
 export type Celebration =
   { kind: 'set'; then: 'run' | 'results' } | { kind: 'unlock'; type: ObstacleType };
 
-const INIT_TIMEOUT_MS = 5000;
-
-async function initAdapterWithTimeout(adapter: PlatformAdapter): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    await Promise.race([
-      adapter.init(),
-      new Promise<void>((resolve) => {
-        timer = setTimeout(resolve, INIT_TIMEOUT_MS);
-      }),
-    ]);
-  } catch {
-    // Non-blocking per AGENTS.md §9.1: continue in no-op mode on failure.
-  } finally {
-    if (timer !== undefined) {
-      clearTimeout(timer);
+/** Two tries, because starting from zero costs the player a whole session's progress. */
+async function readSave(adapter: PlatformAdapter): Promise<{ save: SaveData; readable: boolean }> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const loaded = await withTimeout(adapter.loadSave(), PLATFORM_TIMEOUT_MS);
+      return { save: loaded ? migrateSave(loaded) : createDefaultSave(), readable: true };
+    } catch {
+      // Try again, then play on without saving.
     }
   }
+  return { save: createDefaultSave(), readable: false };
 }
 
-export async function createAppServices(
-  adapter: PlatformAdapter = createPlatformAdapter(),
-): Promise<AppServices> {
-  await initAdapterWithTimeout(adapter);
-  const loaded = await adapter.loadSave().catch(() => null);
-  let currentSave = loaded ? migrateSave(loaded) : createDefaultSave();
+/** Expects an adapter that `startPlatform` has already started. */
+export async function createAppServices(adapter: PlatformAdapter): Promise<AppServices> {
+  const { save, readable } = await readSave(adapter);
+  let currentSave = save;
   let audioMuted = !currentSave.soundEnabled;
   let platformPaused = false;
   let adShowing = false;
@@ -92,7 +84,21 @@ export async function createAppServices(
     music.setHeld(platformPaused || adShowing);
   };
   let sessionRunCount = 0;
-  let lastInterstitialAtMs = -Infinity;
+  let unsaved = false;
+  let writing: Promise<void> | null = null;
+
+  /** One write at a time, always of the newest save; a failed one is retried by the next change. */
+  const writeSaves = async (): Promise<void> => {
+    while (unsaved) {
+      unsaved = false;
+      try {
+        await withTimeout(adapter.save(currentSave), PLATFORM_TIMEOUT_MS);
+      } catch {
+        // Nothing to undo: the save in memory is still the truth.
+      }
+    }
+    writing = null;
+  };
 
   adapter.onAudioEnabledChange((enabled) => {
     platformAudioOff = !enabled;
@@ -126,9 +132,13 @@ export async function createAppServices(
     },
     isAudioSilenced: () => audioMuted || platformAudioOff || platformPaused || adShowing,
     getSave: () => currentSave,
-    updateSave: async (next: SaveData) => {
+    updateSave: (next: SaveData) => {
       currentSave = next;
-      await adapter.save(next);
+      // After a failed load the real save is still out there; writing now would wipe it.
+      if (!readable) return Promise.resolve();
+      unsaved = true;
+      writing ??= writeSaves();
+      return writing;
     },
     isAudioMuted: () => audioMuted,
     setAudioMuted: (muted: boolean) => {
@@ -144,20 +154,7 @@ export async function createAppServices(
     recordRunCompleted: () => {
       sessionRunCount += 1;
     },
-    canShowInterstitial: (runDurationS: number, nowMs: number) => {
-      if (!adapter.capabilities.interstitialAds) {
-        return false;
-      }
-      if (sessionRunCount === 0 && !currentSave.tutorialComplete) {
-        return false;
-      }
-      if (runDurationS < TUNING.INTERSTITIAL_MIN_RUN_S) {
-        return false;
-      }
-      return nowMs - lastInterstitialAtMs >= TUNING.INTERSTITIAL_COOLDOWN_S * 1000;
-    },
-    recordInterstitialShown: (nowMs: number) => {
-      lastInterstitialAtMs = nowMs;
-    },
+    canShowInterstitial: () =>
+      adapter.capabilities.interstitialAds && (sessionRunCount > 0 || currentSave.tutorialComplete),
   };
 }

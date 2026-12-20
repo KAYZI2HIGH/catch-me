@@ -1,15 +1,5 @@
-import { expect, test, type Locator } from '@playwright/test';
-
-async function tapLogical(canvas: Locator, logicalX: number, logicalY: number): Promise<void> {
-  const box = await canvas.boundingBox();
-  if (!box) {
-    throw new Error('Canvas boundingBox was null');
-  }
-  const page = canvas.page();
-  const clientX = box.x + (logicalX / 540) * box.width;
-  const clientY = box.y + (logicalY / 960) * box.height;
-  await page.mouse.click(clientX, clientY);
-}
+import { expect, test } from '@playwright/test';
+import { gameCanvas, tapLogical } from './helpers/canvas';
 
 test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> Results -> Menu', async ({
   page,
@@ -29,9 +19,9 @@ test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> 
 
   await page.goto('/');
 
-  const canvas = page.locator('#game-container canvas');
+  const canvas = gameCanvas(page);
   await expect(canvas).toBeVisible();
-  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Menu');
+  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Menu', { timeout: 15_000 });
 
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();

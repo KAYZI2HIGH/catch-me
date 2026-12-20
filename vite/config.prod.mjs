@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { playgamaBuild } from '../src/platform/playgamaBuild.mjs';
 
 function resolvePlatform() {
   const raw = process.env.PLATFORM ?? 'mock';
@@ -10,6 +11,7 @@ function resolvePlatform() {
 
 export default defineConfig({
   base: './',
+  plugins: resolvePlatform() === 'playgama' ? [playgamaBuild()] : [],
   logLevel: 'warning',
   define: {
     __PLATFORM__: JSON.stringify(resolvePlatform()),

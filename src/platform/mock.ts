@@ -30,6 +30,10 @@ export class MockPlatformAdapter implements PlatformAdapter {
     return Promise.resolve();
   }
 
+  setLoadingProgress(_percent: number): void {
+    // No-op for local dev and automated tests.
+  }
+
   gameReady(): void {
     // No-op for local dev and automated tests.
   }
