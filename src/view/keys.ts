@@ -53,6 +53,11 @@ export const ASSET_KEYS = {
   BG_DOWNTOWN_TO_HARBOR: 'bg_downtown_to_harbor',
   BG_HARBOR_TO_HIGHWAY: 'bg_harbor_to_highway',
   BG_HIGHWAY_TO_DOWNTOWN: 'bg_highway_to_downtown',
+  FX_DUST: 'fx_dust_puff',
+  FX_HIT_STAR: 'fx_hit_star',
+  FX_BUST_BANNER: 'fx_bust_banner',
+  FX_SPARKLE: 'fx_sparkle',
+  FX_DROP_SHADOW: 'fx_drop_shadow',
   UI_BTN_PLAY: 'ui_btn_play',
 } as const;
 

@@ -11,11 +11,12 @@ import {
   type SimState,
 } from '../../core/state';
 import { TUNING } from '../../core/tuning';
+import { LootLayer } from '../objects/LootLayer';
 import { ObstacleLayer } from '../objects/ObstacleLayer';
 import { RoadView } from '../objects/RoadView';
+import { RunFeedback } from '../objects/RunFeedback';
 import { ThiefView } from '../objects/ThiefView';
-import { HEARTBEAT_INTERVAL_S, sfxForEvent } from '../audio';
-import { DEPTHS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
+import { DEPTHS, PALETTE, SCENE_KEYS, UI_KEYS } from '../keys';
 import { resolveTap } from '../placement';
 import { thiefSkin } from '../thiefPose';
 import { ChaserView } from '../objects/ChaserView';
@@ -34,15 +35,13 @@ export class Game extends Phaser.Scene {
   private gameHud: GameHud | null = null;
   private road: RoadView | null = null;
   private thief: ThiefView | null = null;
+  private feedback: RunFeedback | null = null;
   private obstacleLayer: ObstacleLayer | null = null;
+  private lootLayer: LootLayer | null = null;
   private chaser: ChaserView | null = null;
   private netIcon: Phaser.GameObjects.Image | null = null;
   /** GDD §7.5: the tray defaults to the last used obstacle. */
   private selectedType: ObstacleType = 'barrier';
-  // Snapshot-driven sounds: compare with the last rendered frame.
-  private shownStatus: SimState['status'] | null = null;
-  private shownCoins = 0;
-  private heartbeatS = 0;
   private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
     if (
       !this.simState ||
@@ -66,9 +65,6 @@ export class Game extends Phaser.Scene {
   }
 
   init(data?: ScenePayload): void {
-    this.shownStatus = null;
-    this.shownCoins = 0;
-    this.heartbeatS = 0;
     this.services = data?.services ?? null;
     this.resumeSimState = data?.resumeSimState ?? null;
     this.reviveSource = data?.reviveSource ?? 'ad';
@@ -94,7 +90,6 @@ export class Game extends Phaser.Scene {
       // Each run gets its own seed; the sim stays deterministic for a given seed (AGENTS §6.2).
       createInitialState(Date.now() >>> 0, this.prepare(services));
     this.resumeSimState = null;
-    this.shownCoins = this.simState.coins;
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
     this.road = new RoadView(this);
@@ -106,11 +101,13 @@ export class Game extends Phaser.Scene {
       .setStrokeStyle(2, PALETTE.RUNNER_TEAL, 0.5)
       .setDepth(DEPTHS.DROP_ZONE);
 
+    this.lootLayer = new LootLayer(this);
     this.obstacleLayer = new ObstacleLayer(this);
     this.chaser = new ChaserView(this);
     if (!this.simState.unlockedObstacles.includes(this.selectedType)) this.selectedType = 'barrier';
 
     this.thief = new ThiefView(this);
+    this.feedback = new RunFeedback(this, this.simState.coins);
 
     // Shows while a Safety Net is ready (canvas board "f. Safety Net equipped").
     this.netIcon = this.add
@@ -133,26 +130,46 @@ export class Game extends Phaser.Scene {
       this.gameHud = null;
       this.road = null;
       this.thief = null;
+      this.feedback = null;
       this.obstacleLayer = null;
+      this.lootLayer = null;
       this.chaser = null;
       this.netIcon = null;
     });
   }
 
   update(_time: number, deltaMs: number): void {
-    const gameHud = this.gameHud;
-    if (!this.simState || !this.services || !gameHud || this.services.isPlatformPaused()) {
+    const { gameHud, feedback } = this;
+    if (
+      !this.simState ||
+      !this.services ||
+      !gameHud ||
+      !feedback ||
+      this.services.isPlatformPaused()
+    ) {
+      return;
+    }
+
+    if (feedback.frozen) {
+      feedback.tick(deltaMs);
       return;
     }
 
     this.accumulatorS += Math.min(deltaMs / 1000, TUNING.SIM_DT * TUNING.MAX_FRAME_STEPS);
     let steps = 0;
 
-    while (this.accumulatorS >= TUNING.SIM_DT && steps < TUNING.MAX_FRAME_STEPS) {
+    while (
+      this.accumulatorS >= TUNING.SIM_DT &&
+      steps < TUNING.MAX_FRAME_STEPS &&
+      !feedback.frozen
+    ) {
       const result = step(this.simState, this.pendingCommands, TUNING.SIM_DT);
       this.simState = result.state;
       this.pendingCommands = [];
-      for (const event of result.events) this.onSimEvent(event, gameHud);
+      for (const event of result.events) {
+        feedback.onEvent(event, this.simState);
+        this.onSimEvent(event, gameHud);
+      }
       this.accumulatorS -= TUNING.SIM_DT;
       steps += 1;
 
@@ -189,14 +206,7 @@ export class Game extends Phaser.Scene {
     return revived.status === 'escaped' ? null : revived;
   }
 
-  /** Cosmetic reactions only; sounds join in with batch B (step 9). */
   private onSimEvent(event: SimEvent, gameHud: GameHud): void {
-    const sfx = sfxForEvent(event);
-    if (sfx) this.sound.play(sfx);
-    if (event.kind === 'landed' && event.type === 'van') {
-      // The van honks as it pulls away, just after the landing thud.
-      this.time.delayedCall(150, () => this.sound.play(SFX_KEYS.VAN_HORN));
-    }
     if (event.kind === 'placeRejected') {
       gameHud.shakeReject(this.selectedType);
     } else if (event.kind === 'crateCollected') {
@@ -222,31 +232,12 @@ export class Game extends Phaser.Scene {
       thiefSkin(state.busts),
       state.status === 'bust_hold',
     );
-    if (this.obstacleLayer?.update(state, this.time.now)) this.sound.play(SFX_KEYS.DOG_BARK);
-    this.playSnapshotSounds(state);
+    this.lootLayer?.update(state, this.time.now);
+    const dogBarked = this.obstacleLayer?.update(state, this.time.now) ?? false;
+    this.feedback?.onFrame(state, dogBarked);
     this.chaser?.update(state);
     this.netIcon?.setVisible(state.safetyNetLevel > 0 && !state.safetyNetUsed);
     this.road?.update(state.distanceM);
-  }
-
-  private playSnapshotSounds(state: SimState): void {
-    if (this.shownStatus === 'countdown' && state.status === 'running') {
-      this.sound.play(SFX_KEYS.COUNTDOWN_GO);
-    }
-    this.shownStatus = state.status;
-    // The Chaser picks loot up in batches; one chime per frame is enough.
-    if (state.coins > this.shownCoins) this.sound.play(SFX_KEYS.COIN);
-    this.shownCoins = state.coins;
-
-    if (state.status === 'running' && state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M) {
-      this.heartbeatS -= this.game.loop.delta / 1000;
-      if (this.heartbeatS <= 0) {
-        this.sound.play(SFX_KEYS.HEARTBEAT);
-        this.heartbeatS = HEARTBEAT_INTERVAL_S;
-      }
-    } else {
-      this.heartbeatS = 0;
-    }
   }
 
   private getTutorialPrompt(state: SimState): string {

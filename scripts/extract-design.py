@@ -1,6 +1,6 @@
-"""Batches C to E: cut sprites out of the owner's Claude Design canvas boards (AGENTS §10.1, DECISIONS 2026-12-19).
+"""Batches C to F: cut sprites out of the owner's Claude Design canvas boards (AGENTS §10.1, DECISIONS 2026-12-19).
 
-Usage: python scripts/extract-design.py <folder with the downloaded project/*.dc.html boards> <C|D|E>
+Usage: python scripts/extract-design.py <folder with the downloaded project/*.dc.html boards> <C|D|E|F>
 Then: npx svgo assets/svg/<new files>
 
 Each drawing on a board is an inline <svg> followed by its state caption. Drawings are already at
@@ -37,6 +37,15 @@ SPRITES = [
     ("Obstacles", 7, "obs_van", 344, 232),
     ("Obstacles", 10, "obs_scooter", 144, 92),
     ("Obstacles", 13, "obs_barrel", 84, 84),
+]
+
+# Batch F: board 16 "Effects", a frame per effect with its display transform removed (native size).
+# (drawing index, key, frame w, frame h)
+EFFECTS = [
+    (1, "fx_dust_puff", 96, 64),
+    (5, "fx_hit_star", 128, 120),
+    (17, "fx_bust_banner", 490, 260),
+    (20, "fx_sparkle", 48, 48),
 ]
 
 # Batch E: biome tiles and the gates between them (side props are drawn into the tiles).
@@ -159,14 +168,26 @@ def write(key: str, svg: str) -> None:
 def main() -> None:
     folder = Path(sys.argv[1])
     batch = sys.argv[2] if len(sys.argv) > 2 else ""
-    if batch not in ("C", "D", "E"):
-        raise SystemExit("Pass the batch to cut: C, D or E (approved batches are not rewritten).")
+    if batch not in ("C", "D", "E", "F"):
+        raise SystemExit("Pass the batch to cut: C, D, E or F (approved batches are not rewritten).")
     cache: dict[str, list[str]] = {}
 
     def board(name: str) -> list[str]:
         if name not in cache:
             cache[name] = drawings(folder, name)
         return cache[name]
+
+    if batch == "F":
+        effects = board("Effects")
+        for index, key, w, h in EFFECTS:
+            body = re.sub(r"^\s*<g transform=\"[^\"]*\" opacity=\"1\">", "<g>", inner(effects[index]))
+            write(key, frame(body, w, h))
+        # Landing marker (board 7, drop "0.0 s" frame): the dashed ring. The dark spot grows in code.
+        ring = re.search(r'<ellipse[^>]*stroke-dasharray="14 10"/>', board("Obstacles")[22])
+        if not ring:
+            raise ValueError("drop marker not found")
+        write("fx_drop_shadow", frame(ring.group(0), 152, 64))
+        return
 
     if batch == "E":
         # Boards 9-13: each board is one 540 x 960 tile, so the whole drawing is the sprite.

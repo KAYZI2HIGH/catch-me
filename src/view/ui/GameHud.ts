@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import type { ObstacleType, SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
 import { DEPTHS, PALETTE, UI_KEYS } from '../keys';
+import { DangerVignette } from './DangerVignette';
 import { gapMeterY, heatPips, HUD_LAYOUT, type HeatPip } from './hudLayout';
 import { HoldSlot } from './HoldSlot';
 import { ObstacleTray } from './ObstacleTray';
@@ -31,7 +32,7 @@ export class GameHud {
   private readonly chaosLabel: Phaser.GameObjects.Text;
   private readonly gapRunnerPip: Phaser.GameObjects.Image;
   private readonly chaserArrow: Phaser.GameObjects.Triangle;
-  private readonly dangerVignette: Phaser.GameObjects.Rectangle;
+  private readonly dangerVignette: DangerVignette;
   private readonly tray: ObstacleTray;
   readonly holdSlot: HoldSlot;
   // Last drawn values: text and layout are only rebuilt when these change.
@@ -172,11 +173,7 @@ export class GameHud {
       .setStrokeStyle(4, PALETTE.UI_PANEL)
       .setDepth(DEPTHS.HUD);
 
-    this.dangerVignette = scene.add
-      .rectangle(width / 2, height / 2, width, height, PALETTE.WARNING, 0)
-      .setStrokeStyle(18, PALETTE.WARNING, 0.7)
-      .setDepth(DEPTHS.VIGNETTE)
-      .setVisible(false);
+    this.dangerVignette = new DangerVignette(scene);
 
     this.countdownText = scene.add
       .text(width / 2, 320, '', textStyle(TYPE.BANNER, PALETTE.LANE_MARK_HEX))
@@ -245,8 +242,6 @@ export class GameHud {
 
     if (state.status === 'countdown') {
       this.countdownText.setVisible(true).setText(Math.ceil(state.countdownRemainingS).toString());
-    } else if (state.status === 'bust_hold') {
-      this.countdownText.setVisible(true).setText('BUST!');
     } else {
       this.countdownText.setVisible(false);
     }
@@ -259,11 +254,10 @@ export class GameHud {
       this.chaserArrow.setX(TUNING.LANE_WIDTH_PX * state.runner.lane + TUNING.LANE_WIDTH_PX / 2);
     }
 
-    const inDanger = state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M;
-    this.dangerVignette.setVisible(inDanger);
-    if (inDanger) {
-      this.dangerVignette.setAlpha(0.25 + 0.2 * Math.sin(timeMs * 0.012));
-    }
+    this.dangerVignette.update(
+      state.status === 'running' && state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M,
+      timeMs,
+    );
 
     const chaos = Math.floor(state.chaos);
     if (chaos !== this.shownChaos) {

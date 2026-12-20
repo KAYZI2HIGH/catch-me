@@ -580,16 +580,16 @@
       "note": "not used: fixed 13 m marker (DECISIONS 2026-12-18 #1)"
     },
     "fx_bust_banner": {
-      "manifestKey": null,
+      "manifestKey": "fx_bust_banner",
       "frame": "490x260",
       "anchor": "0.5,0.5",
-      "note": "no manifest row; decide at batch F"
+      "note": "batch F, manifest row added 2026-12-20"
     },
     "fx_sparkle": {
-      "manifestKey": null,
+      "manifestKey": "fx_sparkle",
       "frame": "48x48",
       "anchor": "0.5,0.5",
-      "note": "no manifest row; decide at batch F"
+      "note": "batch F, manifest row added 2026-12-20"
     },
     "prop_golden_donut": {
       "manifestKey": null,

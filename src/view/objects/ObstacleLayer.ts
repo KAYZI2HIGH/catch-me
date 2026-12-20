@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import type { ObstacleEntity, ObstacleType, SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { ASSET_KEYS, DEPTHS, PALETTE, UI_KEYS } from '../keys';
+import { ASSET_KEYS, DEPTHS, PALETTE } from '../keys';
 import { TYPE, textStyle } from '../ui/theme';
 import { isDogBarking, obstacleX, scooterWarnX, worldY } from '../worldLayout';
 import { ObjectPool } from './ObjectPool';
@@ -10,14 +10,14 @@ const OBSTACLE_POOL = 32;
 const WARN_POOL = 4;
 const BARK_POOL = 4;
 const BREAK_POOL = 6;
-const LOOT_POOL = 48;
-const COIN_PX = 28;
-const CRATE_PX = 44;
 /** Handoff board 21: dog run loop 8 fps; scooter warning blinks 3 times in 0.6 s. */
 const DOG_RUN_FPS = 8;
 const WARN_BLINK_HZ = 5;
 /** Handoff: broken states fade out over 0.6 s. */
 const BREAK_FADE_MS = 600;
+/** Board 7: an obstacle falls from 180 px above its landing spot. */
+const DROP_HEIGHT_PX = 180;
+const DROP_POOL = 8;
 
 const IDLE_TEXTURE: Record<ObstacleType, string> = {
   barrier: ASSET_KEYS.OBS_BARRIER,
@@ -39,7 +39,7 @@ const TRACK_MAX = 64;
 
 /**
  * Renders the road from the sim snapshot: obstacles (batch C art), the scooter telegraph, the
- * dog's 3 m bark tell, broken pieces after a hit, coins and crates. Everything is pooled;
+ * dog's 3 m bark tell, landing markers and broken pieces after a hit. Everything is pooled;
  * nothing feeds back into the sim.
  */
 export class ObstacleLayer {
@@ -48,7 +48,8 @@ export class ObstacleLayer {
   private readonly warns: ObjectPool<Phaser.GameObjects.Container>;
   private readonly barks: ObjectPool<Phaser.GameObjects.Text>;
   private readonly breaks: ObjectPool<Phaser.GameObjects.Image>;
-  private readonly loot: ObjectPool<Phaser.GameObjects.Image>;
+  private readonly spots: ObjectPool<Phaser.GameObjects.Ellipse>;
+  private readonly rings: ObjectPool<Phaser.GameObjects.Image>;
   /** The 3 m → 2 m bark window lasts ~0.1 s at run speed, so the bubble lingers after a spook. */
   private readonly lingeringBark: Phaser.GameObjects.Text;
   private lastBarkX = 0;
@@ -92,9 +93,14 @@ export class ObstacleLayer {
       () => scene.add.image(0, 0, ASSET_KEYS.OBS_BARRIER_BREAK).setDepth(DEPTHS.OBSTACLES),
       this.hide,
     );
-    this.loot = new ObjectPool(
-      LOOT_POOL,
-      () => scene.add.image(0, 0, UI_KEYS.COIN).setDepth(DEPTHS.LOOT),
+    this.spots = new ObjectPool(
+      DROP_POOL,
+      () => scene.add.ellipse(0, 0, 140, 48, PALETTE.UI_PANEL, 0.4).setDepth(DEPTHS.DROP_ZONE),
+      this.hide,
+    );
+    this.rings = new ObjectPool(
+      DROP_POOL,
+      () => scene.add.image(0, 0, ASSET_KEYS.FX_DROP_SHADOW).setDepth(DEPTHS.LOOT),
       this.hide,
     );
   }
@@ -110,26 +116,14 @@ export class ObstacleLayer {
     this.obstacles.releaseAll(this.hide);
     this.warns.releaseAll(this.hide);
     this.barks.releaseAll(this.hide);
-    this.loot.releaseAll(this.hide);
+    this.spots.releaseAll(this.hide);
+    this.rings.releaseAll(this.hide);
 
     this.currCount = 0;
     for (const obs of state.obstacles) this.drawObstacle(obs, state, timeMs);
     if (this.pendingBreak !== null) this.spawnBreak(this.pendingBreak);
     this.swapTracking();
 
-    for (const item of state.loot) {
-      const y = worldY(item.distanceM - state.distanceM);
-      if (y < -CRATE_PX || y > TUNING.LOGICAL_HEIGHT_PX + CRATE_PX) continue;
-      const piece = this.loot.acquire();
-      if (!piece) break;
-      const x = TUNING.LANE_WIDTH_PX * item.lane + TUNING.LANE_WIDTH_PX / 2;
-      if (item.crate) {
-        piece.setTexture(UI_KEYS.CRATE).setDisplaySize(CRATE_PX, CRATE_PX);
-      } else {
-        piece.setTexture(UI_KEYS.COIN).setDisplaySize(COIN_PX, COIN_PX);
-      }
-      piece.setPosition(x, y).setVisible(true);
-    }
     return this.barkStarted;
   }
 
@@ -163,9 +157,12 @@ export class ObstacleLayer {
       return;
     }
 
-    // Drop-in: grows from 15% to full size over the 0.30 s drop (GDD §7.5).
+    // Drop-in over 0.30 s (GDD §7.5, board 7): falls 180 px while a spot grows on the target.
+    // Oil has no body to fall, so it splats out from 60%.
     const drop = obs.landed ? 1 : 1 - obs.dropRemainingS / TUNING.DROP_ANIMATION_S;
-    const scale = Math.max(0.15, Math.min(1, drop));
+    const isOil = obs.type === 'oil';
+    const scale = isOil ? 0.6 + 0.4 * drop : 1.25 - 0.25 * drop;
+    const fallY = isOil ? 0 : DROP_HEIGHT_PX * (1 - drop * drop);
     const x = obstacleX(obs);
     const sprite = this.obstacles.acquire();
     if (!sprite) return;
@@ -181,15 +178,22 @@ export class ObstacleLayer {
     }
     sprite
       .setTexture(texture)
-      .setPosition(x, y)
+      .setPosition(x, y - fallY)
       .setScale(scale)
       // The scooter art faces right; mirror it when it crosses leftward (from the right edge).
       .setFlipX(obs.type === 'scooter' && obs.side > 0)
-      .setAlpha(obs.landed ? 1 : 0.55 + 0.45 * scale)
+      .setAlpha(1)
       .setDepth(obs.type === 'oil' ? DEPTHS.OIL : DEPTHS.OBSTACLES)
       .setVisible(true);
     if (barking) this.noteBark(obs.id, x, y - sprite.displayHeight / 2 - 4);
     this.track(obs, x, y);
+    if (obs.landed || isOil) return;
+    this.spots
+      .acquire()
+      ?.setPosition(x, y)
+      .setScale(0.4 + 0.6 * drop)
+      .setVisible(true);
+    this.rings.acquire()?.setPosition(x, y).setVisible(true);
   }
 
   private noteBark(dogId: number, x: number, y: number): void {
