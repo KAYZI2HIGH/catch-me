@@ -1,3 +1,4 @@
+import { TUNING } from '../../core/tuning';
 import {
   buyItem,
   buyUpgrade,
@@ -32,7 +33,7 @@ const ITEMS: readonly { item: ShopItem; name: string; note: string; icon: string
   {
     item: 'scoreBooster',
     name: 'Score Booster',
-    note: 'Start the run with +5 on your multiplier.',
+    note: `Start the run with +${TUNING.SCORE_BOOSTER_BONUS} on your multiplier.`,
     icon: UI_KEYS.BOOSTER,
   },
   {

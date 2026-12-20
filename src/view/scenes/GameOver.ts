@@ -22,6 +22,9 @@ import {
 import { TYPE } from '../ui/theme';
 import { MetaScene } from './MetaScene';
 
+/** Buttons wake up after this, so taps meant for the road do not choose anything. */
+const ARM_MS = 400;
+
 /** Canvas boards "8. Game Over" (GDD §10.5). The run is banked only when the player leaves. */
 export class GameOver extends MetaScene {
   /** Quiet after the escape sting; a revive starts the run music again. */
@@ -46,6 +49,8 @@ export class GameOver extends MetaScene {
       this.scene.start(SCENE_KEYS.MENU, { services });
       return;
     }
+    this.input.enabled = false;
+    this.time.delayedCall(ARM_MS, () => (this.input.enabled = true));
     setScreenName(this, 'Game Over');
     const coinsText = this.buildSummary(services, run);
     this.buildOffers(services, run, simState, coinsText);
@@ -243,7 +248,14 @@ export class GameOver extends MetaScene {
       go();
       return;
     }
-    services.recordInterstitialShown(Date.now());
-    this.showAd(services, () => services.adapter.showInterstitial(), go);
+    this.showAd(
+      services,
+      () => services.adapter.showInterstitial(),
+      (shown) => {
+        // An ad that never appeared does not start the cooldown.
+        if (shown !== 'unavailable') services.recordInterstitialShown(Date.now());
+        go();
+      },
+    );
   }
 }

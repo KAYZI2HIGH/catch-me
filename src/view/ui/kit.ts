@@ -158,7 +158,13 @@ export interface ButtonOptions {
   sfx?: SfxKey;
 }
 
-/** Centred button with an optional icon left of its label. */
+/** Frame of each scene's last tap. A scene change waits for the next frame, so one tap per frame. */
+const lastTapFrame = new WeakMap<Phaser.Scene, number>();
+
+/**
+ * Centred button with an optional icon left of its label. Only a press that began on the button
+ * counts: a finger still down from the previous screen must not press what appears under it.
+ */
 export function button(
   scene: Phaser.Scene,
   x: number,
@@ -198,10 +204,18 @@ export function button(
 
   const root = scene.add.container(x, y, parts);
   box.setInteractive({ useHandCursor: true });
-  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => root.setScale(0.97));
-  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => root.setScale(1));
+  let pressed = false;
+  const setPressed = (down: boolean): void => {
+    pressed = down;
+    root.setScale(down ? 0.97 : 1);
+  };
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => setPressed(true));
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => setPressed(false));
   box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
-    root.setScale(1);
+    const { frame } = scene.game.loop;
+    if (!pressed || lastTapFrame.get(scene) === frame) return;
+    setPressed(false);
+    lastTapFrame.set(scene, frame);
     scene.sound.play(options.sfx ?? SFX_KEYS.UI_TAP);
     onTap();
   });

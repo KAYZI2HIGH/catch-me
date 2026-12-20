@@ -59,11 +59,7 @@ describe('Phase 3 vertical slice core mechanics', () => {
     let { state } = advanceTicks(createInitialState(43), 65);
     state = { ...state, chaos: 0 };
 
-    const result = step(
-      state,
-      [{ kind: 'place', type: 'barrier', lane: 1 }],
-      TUNING.SIM_DT,
-    );
+    const result = step(state, [{ kind: 'place', type: 'barrier', lane: 1 }], TUNING.SIM_DT);
     expect(result.events).toContainEqual({ kind: 'placeRejected', reason: 'chaos' });
     expect(result.state.obstacles).toHaveLength(0);
     expect(result.state.chaos).toBeGreaterThan(0);
@@ -169,7 +165,11 @@ describe('Phase 3 vertical slice core mechanics', () => {
 
     // Second ad revive in same run is rejected (status remains escaped).
     const escapedAgain = { ...revivedAd, status: 'escaped' as const, gapM: 30 };
-    const secondAdAttempt = step(escapedAgain, [{ kind: 'revive', source: 'ad' }], TUNING.SIM_DT).state;
+    const secondAdAttempt = step(
+      escapedAgain,
+      [{ kind: 'revive', source: 'ad' }],
+      TUNING.SIM_DT,
+    ).state;
     expect(secondAdAttempt.status).toBe('escaped');
 
     const keyRevive = step(escapedAgain, [{ kind: 'revive', source: 'key' }], TUNING.SIM_DT).state;

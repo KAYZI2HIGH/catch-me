@@ -1,6 +1,6 @@
 import { ensureMissions } from '../../core/meta/applyRun';
 import { TUNING } from '../../core/tuning';
-import { formatNumber, missionIcon, missionText } from '../copy';
+import { formatNumber, keyCount, missionIcon, missionText } from '../copy';
 import { PALETTE, SCENE_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
 import {
@@ -72,9 +72,10 @@ export class Missions extends MetaScene {
     panel(this, 20, 776, 500, 96, { fill: PALETTE.VAN_YELLOW, stroke: PALETTE.UI_PANEL });
     icon(this, 80, 824, UI_KEYS.KEY, 60);
     flatText(this, 128, 806, 'Finish the set to win', TYPE.SMALL, INK_HEX, 0);
+    const prize = keyCount(TUNING.MISSION_SET_KEYS);
     const reward = maxed
-      ? `1 key and ${TUNING.MISSION_SET_MAXED_COINS} coins`
-      : `1 key and x${save.multiplier + 1}`;
+      ? `${prize} and ${TUNING.MISSION_SET_MAXED_COINS} coins`
+      : `${prize} and x${save.multiplier + 1}`;
     flatText(this, 128, 838, reward, TYPE.BUTTON, INK_HEX, 0);
   }
 }

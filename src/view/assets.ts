@@ -17,7 +17,7 @@ import {
 /**
  * Batch A art (design handoff, 2026-12-18), loaded as individual SVG textures and rasterised
  * by Phaser at the frame size below. `no-inline` keeps every file a real URL rather than a
- * data URI. Texture atlases replace this once an atlas packer is approved (AGENTS.md §2.10).
+ * data URI. Boot then packs them into one shared texture (`spriteSheet.ts`).
  */
 const SVG_URLS = import.meta.glob<string>('../../assets/svg/*.svg', {
   query: '?url&no-inline',

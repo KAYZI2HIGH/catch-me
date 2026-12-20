@@ -1,6 +1,6 @@
 import type { ObstacleType } from '../../core/state';
 import { TUNING } from '../../core/tuning';
-import { OBSTACLE_INTRO, OBSTACLE_NAME } from '../copy';
+import { keyCount, OBSTACLE_INTRO, OBSTACLE_NAME } from '../copy';
 import { startRun } from '../flow';
 import { ASSET_KEYS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
@@ -62,7 +62,8 @@ export class Celebrate extends MetaScene {
     text(this, 270, 375, `x${multiplier}`, TYPE.HERO, undefined, 0.5, { fontSize: '88px' });
     panel(this, 90, 500, 360, 110);
     icon(this, 170, 555, UI_KEYS.KEY, 60);
-    const reward = atCap ? `+1 key, +${TUNING.MISSION_SET_MAXED_COINS}` : '+1 key';
+    const prize = `+${keyCount(TUNING.MISSION_SET_KEYS)}`;
+    const reward = atCap ? `${prize}, +${TUNING.MISSION_SET_MAXED_COINS}` : prize;
     flatText(this, 212, 555, reward, TYPE.BUTTON, undefined, 0);
     this.add.image(200, 700, ASSET_KEYS.THIEF_SPOOKED);
     this.add.image(346, 694, ASSET_KEYS.CHASER_SATISFIED);

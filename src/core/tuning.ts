@@ -87,13 +87,11 @@ export const TUNING = {
   /** Dog's sideways speed toward the Runner's lane (GDD §7.8: 10 m/s). */
   DOG_LATERAL_SPEED_MPS: 10,
 
-  AI_TICK_HZ: 10,
   AI_DECISION_INTERVAL_S: 0.1,
   AI_SWITCH_DURATION_S: 0.25,
   AI_SWITCH_COOLDOWN_S: 0.5,
   AI_JUMP_AIRTIME_S: 0.6,
   AI_JUMP_COOLDOWN_S: 1.2,
-  AI_MIN_REACTION_S: 0.2,
   /** Heat at which tiers 1–5 start (GDD §7.4, aligned with the §16 bands 2026-12-18). */
   AI_TIER_MIN_HEAT: [0, 3, 6, 10, 15] as const,
   /** Tier 5 remembers this many tapped lanes (GDD §7.9 rule 6). */

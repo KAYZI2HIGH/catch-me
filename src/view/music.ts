@@ -126,6 +126,7 @@ export class MusicPlayer implements MusicControl {
   private tick(deltaMs: number): void {
     if (this.held || !this.tapped) return;
     const maxChange = deltaMs / FADE_MS;
+    let baseGain = 0;
     for (const part of this.parts) {
       const current = part.track === this.track;
       const target = current ? partGain(part.index, this.heat, this.ducked) : 0;
@@ -135,8 +136,10 @@ export class MusicPlayer implements MusicControl {
         part.gain += Math.max(-maxChange, Math.min(maxChange, change));
         part.sound.setVolume(part.gain * MUSIC_VOLUME);
       }
-      // A track stops as one, once its base has faded out, so its layers never lose time.
-      if (!current && part.gain === 0 && part.sound.isPlaying) part.sound.stop();
+      // Each track's base comes first in the list. Layers stop with it, so they stay in time
+      // even if the track is asked for again during the fade.
+      if (part.index === 0) baseGain = part.gain;
+      if (!current && baseGain === 0 && part.sound.isPlaying) part.sound.stop();
     }
   }
 

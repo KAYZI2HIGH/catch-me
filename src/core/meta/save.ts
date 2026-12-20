@@ -1,5 +1,6 @@
 import type { ObstacleType, PowerUpType } from '../state';
 import { OBSTACLES, TUNING } from '../tuning';
+import { parseMissionId } from './missions';
 
 export const SAVE_VERSION = 1;
 
@@ -87,6 +88,21 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** A set that cannot be finished would stall progress for good, so a bad one is dealt again. */
+function readMissions(value: unknown): MissionItemSave[] {
+  if (!Array.isArray(value) || value.length !== TUNING.MISSION_SET_SIZE) return [];
+  const valid = value.every(
+    (item: unknown) =>
+      isRecord(item) &&
+      typeof item.id === 'string' &&
+      parseMissionId(item.id) !== null &&
+      Number.isFinite(item.progress) &&
+      Number.isFinite(item.target) &&
+      typeof item.completed === 'boolean',
+  );
+  return valid ? (value as MissionItemSave[]) : [];
+}
+
 export function migrateSave(raw: unknown): SaveData {
   const defaults = createDefaultSave();
   if (!isRecord(raw)) {
@@ -108,16 +124,7 @@ export function migrateSave(raw: unknown): SaveData {
       defaults.multiplier,
     ),
     missionSetIndex: readNonNegInt(raw.missionSetIndex, defaults.missionSetIndex),
-    missions: Array.isArray(raw.missions)
-      ? raw.missions.filter(
-          (item): item is MissionItemSave =>
-            isRecord(item) &&
-            typeof item.id === 'string' &&
-            typeof item.progress === 'number' &&
-            typeof item.target === 'number' &&
-            typeof item.completed === 'boolean',
-        )
-      : defaults.missions,
+    missions: readMissions(raw.missions),
     lifetimeBusts: readNonNegInt(raw.lifetimeBusts, defaults.lifetimeBusts),
     bestScore: readNonNegInt(raw.bestScore, defaults.bestScore),
     bestDistance: readNonNegInt(raw.bestDistance, defaults.bestDistance),

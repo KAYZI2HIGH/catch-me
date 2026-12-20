@@ -17,6 +17,8 @@ const VIBRATE_MS = 20;
 /** Sounds, effects, hit-stop, shake and vibration for a run. Cosmetic; never touches the sim. */
 export class RunFeedback {
   private readonly effects: Effects;
+  /** Phaser scales each axis by the screen's size, so the same pixels need two fractions. */
+  private readonly shake: Phaser.Math.Vector2;
   private freezeMs = 0;
   // What the last frame showed, to notice changes.
   private status: SimState['status'] | null = null;
@@ -29,6 +31,8 @@ export class RunFeedback {
     startCoins: number,
   ) {
     this.effects = new Effects(scene);
+    const { width, height } = scene.scale;
+    this.shake = new Phaser.Math.Vector2(SHAKE_PX / width, SHAKE_PX / height);
     this.coins = startCoins;
   }
 
@@ -109,7 +113,7 @@ export class RunFeedback {
     this.effects.hitStars(thiefX(state.runner), TUNING.RUNNER_SCREEN_Y - 46);
     this.freezeMs = HIT_STOP_MS;
     if (OBSTACLES[type].height === 'tall') {
-      this.scene.cameras.main.shake(SHAKE_MS, SHAKE_PX / this.scene.scale.width);
+      this.scene.cameras.main.shake(SHAKE_MS, this.shake);
     }
     if ('vibrate' in navigator) navigator.vibrate(VIBRATE_MS);
   }

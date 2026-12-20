@@ -25,9 +25,16 @@ export class Pause extends MetaScene {
     text(this, 270, 308, 'Paused', TYPE.TITLE, undefined, 0.5, { fontSize: '46px' });
 
     /** A run left early still counts, except the tutorial run, which starts over. */
-    const abandon = (): void => {
-      if (simState && !simState.tutorialActive) bankRun(services, toRunSummary(simState));
+    const abandon = (then: 'run' | 'results', go: () => void): void => {
       this.scene.stop(SCENE_KEYS.GAME);
+      const result =
+        simState && !simState.tutorialActive ? bankRun(services, toRunSummary(simState)) : null;
+      if (result && result.completedMissionSets > 0) {
+        const celebrate = { kind: 'set', then } as const;
+        this.scene.start(SCENE_KEYS.CELEBRATE, { services, result, celebrate });
+      } else {
+        go();
+      }
     };
     const row = (y: number, h: number, options: ButtonOptions, onTap: () => void): void => {
       button(this, 270, y, 388, h, options, onTap);
@@ -38,8 +45,7 @@ export class Pause extends MetaScene {
       this.scene.stop();
     });
     row(528, 76, { label: 'Restart', fill: PALETTE.UI_TEXT, fontSize: 26 }, () => {
-      abandon();
-      startRun(this, services);
+      abandon('run', () => startRun(this, services));
     });
     const muted = services.isAudioMuted();
     row(
@@ -61,8 +67,7 @@ export class Pause extends MetaScene {
       76,
       { label: 'Quit to menu', fill: PALETTE.CHASER_RED, fontSize: 26, sfx: SFX_KEYS.UI_BACK },
       () => {
-        abandon();
-        this.scene.start(SCENE_KEYS.MENU, { services });
+        abandon('results', () => this.scene.start(SCENE_KEYS.MENU, { services }));
       },
     );
   }

@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { PowerUpType, SimState } from '../../core/state';
-import { POWER_UPS } from '../../core/tuning';
+import { powerUpDurationS } from '../../core/powerups';
 import { DEPTHS, PALETTE, powerUpIconKey } from '../keys';
 import { POWER_UP_LOOK } from '../placeholders';
 import { HUD_LAYOUT } from './hudLayout';
@@ -69,7 +69,11 @@ export class HoldSlot {
     const ringStep =
       active === null
         ? 0
-        : Math.ceil((state.activePowerUpRemainingS / POWER_UPS[active].durationS) * RING_STEPS);
+        : Math.ceil(
+            (state.activePowerUpRemainingS /
+              powerUpDurationS(active, state.powerUpLevels[active])) *
+              RING_STEPS,
+          );
     if (ringStep !== this.shownRingStep) {
       this.shownRingStep = ringStep;
       this.drawRing(active, ringStep / RING_STEPS);

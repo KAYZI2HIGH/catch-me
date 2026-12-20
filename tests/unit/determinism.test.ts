@@ -53,6 +53,32 @@ describe('Core simulation determinism', () => {
     }
   }, 30_000);
 
+  it('holds with upgrades, a Safety Net and a revive', () => {
+    const run = (seed: number): SimState => {
+      let state = createInitialState(seed, {
+        unlockedObstacles: TYPES,
+        chaosRegenLevel: 5,
+        safetyNetLevel: 1,
+        powerUpLevels: { double_score: 5, chaos_surge: 5, sprint: 5, radar: 5 },
+      });
+      const schedule = buildCommandSchedule(seed);
+      for (let tick = 0; tick < 9000; tick++) {
+        const commands: Command[] =
+          state.status === 'escaped'
+            ? [{ kind: 'revive', source: 'ad' }]
+            : (schedule.get(tick) ?? []);
+        state = step(state, commands, TUNING.SIM_DT).state;
+      }
+      return state;
+    };
+    for (const seed of [11, 222, 3333]) {
+      const end = run(seed);
+      expect(end.safetyNetUsed).toBe(true);
+      expect(end.adReviveUsed).toBe(true);
+      expect(hashSimState(run(seed))).toBe(hashSimState(end));
+    }
+  }, 30_000);
+
   it('exercises stumbles, crates and power-ups across those seeds', () => {
     let stumbles = 0;
     let busts = 0;

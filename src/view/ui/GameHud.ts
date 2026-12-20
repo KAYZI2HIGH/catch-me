@@ -12,7 +12,7 @@ import { TYPE, textStyle } from './theme';
 const COIN_ICON_SCALE = 0.4;
 const HEAD_ICON_SCALE = 0.55;
 
-/** Placeholder HUD at final positions (design handoff board 23). Art arrives in batch D. */
+/** In-run HUD (design handoff board 23). */
 export class GameHud {
   private readonly scoreText: Phaser.GameObjects.Text;
   private readonly multiplierChip: Phaser.GameObjects.Rectangle;

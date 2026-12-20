@@ -248,7 +248,7 @@ export class Game extends Phaser.Scene {
     if (!state.tutorialActive) {
       return '';
     }
-    if (state.status === 'bust_hold') {
+    if (state.status === 'bust_hold' && state.busts === 0) {
       return 'Bust! Keep it going.';
     }
     if (state.busts > 0) {

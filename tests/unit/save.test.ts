@@ -42,6 +42,15 @@ describe('SaveData and migrations', () => {
     expect(migrated.upgrades.chaosRegen).toBe(0);
   });
 
+  it('deals a new mission set when a saved one could never be finished', () => {
+    const mission = (id: string) => ({ id, progress: 1, target: 5, completed: false });
+    const good = ['busts_in_run', 'stumbles_by_type:oil', 'trap_stumbles'].map(mission);
+    expect(migrateSave({ missions: good }).missions).toEqual(good);
+    expect(migrateSave({ missions: good.slice(0, 2) }).missions).toEqual([]);
+    const unknown = [...good.slice(0, 2), mission('removed_mission')];
+    expect(migrateSave({ missions: unknown }).missions).toEqual([]);
+  });
+
   it('clamps multiplier and negative numbers during migration', () => {
     const dirty = {
       version: 1,

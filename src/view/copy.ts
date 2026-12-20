@@ -35,6 +35,11 @@ const STUMBLE_MISSION: Record<ObstacleType, (n: number) => string> = {
 
 const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 
+/** "1 key", "2 keys". */
+export function keyCount(keys: number): string {
+  return `${keys} ${keys === 1 ? 'key' : 'keys'}`;
+}
+
 export function formatNumber(n: number): string {
   return Math.floor(n).toLocaleString('en-US');
 }

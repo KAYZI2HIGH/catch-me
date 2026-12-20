@@ -60,11 +60,19 @@ test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> 
   await page.waitForTimeout(1_200);
   await tapLogical(canvas, 90, 350); // Place a barrier in lane 0.
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 80_000 });
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(600); // Game Over ignores taps for its first moments.
   await open(270, 660, 'Game Over'); // Key revive without keys: nothing happens.
   await open(270, 552, 'Game'); // Ad revive: the mock ad completes, the same run resumes.
+  // A finger still down when he escapes lands on "Run again", which must not react to it.
+  if (box) {
+    await page.mouse.move(box.x + box.width / 3, box.y + (853 / 960) * box.height);
+    await page.mouse.down();
+  }
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 80_000 });
-  await page.waitForTimeout(150);
+  await page.waitForTimeout(600);
+  await page.mouse.up();
+  await page.waitForTimeout(300);
+  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over');
   await open(436, 853, 'Results'); // Menu goes through Results.
   await open(444, 866, 'Menu');
 
