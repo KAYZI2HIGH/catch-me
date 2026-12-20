@@ -1,5 +1,10 @@
 import type Phaser from 'phaser';
-import { applyRunResult, ensureMissions, type RunResult } from '../core/meta/applyRun';
+import {
+  applyRunResult,
+  ensureMissions,
+  type RunEndOptions,
+  type RunResult,
+} from '../core/meta/applyRun';
 import { rankFor, unlockedObstaclesFor } from '../core/meta/rank';
 import type { SaveData } from '../core/meta/save';
 import type { ObstacleType, RunSummary } from '../core/state';
@@ -32,9 +37,13 @@ export function startRun(scene: Phaser.Scene, services: AppServices): void {
 }
 
 /** Applies a finished run to the save. Call exactly once per run. */
-export function bankRun(services: AppServices, run: RunSummary, doubleCoins = false): RunResult {
+export function bankRun(
+  services: AppServices,
+  run: RunSummary,
+  options: RunEndOptions = {},
+): RunResult {
   services.recordRunCompleted();
-  const result = applyRunResult(ensureMissions(services.getSave()), run, { doubleCoins });
+  const result = applyRunResult(ensureMissions(services.getSave()), run, options);
   void services.updateSave(result.save);
   return result;
 }

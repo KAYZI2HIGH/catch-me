@@ -19,6 +19,12 @@ export interface RunResult {
   newBestScore: boolean;
 }
 
+export interface RunEndOptions {
+  doubleCoins?: boolean;
+  /** Left through Pause: it says nothing about skill, so the hidden assist ignores it (GDD §7.13). */
+  abandoned?: boolean;
+}
+
 /**
  * GDD §9: bank coins (doubled by the rewarded ad), lifetime busts and bests; progress missions;
  * each completed set raises the multiplier by 1 (cap 30; a coin bundle at the cap) and gives a key,
@@ -27,7 +33,7 @@ export interface RunResult {
 export function applyRunResult(
   input: SaveData,
   run: RunSummary,
-  options: { doubleCoins?: boolean } = {},
+  options: RunEndOptions = {},
 ): RunResult {
   const coinsEarned = run.coins * (options.doubleCoins ? 2 : 1);
   const lifetimeBusts = input.lifetimeBusts + run.busts;
@@ -42,7 +48,9 @@ export function applyRunResult(
     bestScore: Math.max(input.bestScore, run.score),
     bestDistance: Math.max(input.bestDistance, Math.floor(run.distanceM)),
     tutorialComplete: true,
-    consecutiveShortRuns: nextShortRunStreak(input.consecutiveShortRuns, run.durationS),
+    consecutiveShortRuns: options.abandoned
+      ? input.consecutiveShortRuns
+      : nextShortRunStreak(input.consecutiveShortRuns, run.durationS),
   };
   const current =
     save.missions.length > 0

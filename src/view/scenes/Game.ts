@@ -254,7 +254,8 @@ export class Game extends Phaser.Scene {
     if (state.busts > 0) {
       return '';
     }
-    if (state.gapM >= TUNING.DANGER_VIGNETTE_GAP_M) {
+    // Once Bruno is on screen.
+    if (state.gapM <= TUNING.CHASER_VISIBLE_GAP_M) {
       return 'Chef Bruno is closing in!';
     }
     if (state.clockS <= 5) {

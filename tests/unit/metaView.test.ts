@@ -45,7 +45,7 @@ describe('run flow', () => {
   it('banks a run into the save, doubled by the ad', async () => {
     const services = await createAppServices(new MockPlatformAdapter());
     const run = { ...toRunSummary(createInitialState(1)), coins: 40, busts: 6, durationS: 90 };
-    const result = bankRun(services, run, true);
+    const result = bankRun(services, run, { doubleCoins: true });
     expect(result.newlyUnlocked).toEqual(['oil']);
     expect(services.getSave()).toMatchObject({ coins: 80, lifetimeBusts: 6 });
     expect(services.getSessionRunCount()).toBe(1);

@@ -127,6 +127,15 @@ describe('Missions (GDD §9.2)', () => {
 });
 
 describe('Applying a run (GDD §9)', () => {
+  it('leaves the hidden-assist streak alone for a run left through Pause (GDD §7.13)', () => {
+    const start = save({ consecutiveShortRuns: 1 });
+    const streak = (durationS: number, abandoned: boolean) =>
+      applyRunResult(start, summary({ durationS }), { abandoned }).save.consecutiveShortRuns;
+    expect(streak(20, false)).toBe(2);
+    expect(streak(20, true)).toBe(1);
+    expect(streak(200, true)).toBe(1);
+  });
+
   it('banks coins (doubled by the ad), busts and bests, and ends the tutorial', () => {
     const r = applyRunResult(save({ tutorialComplete: false, coins: 10 }), summary({ busts: 3 }), {
       doubleCoins: true,

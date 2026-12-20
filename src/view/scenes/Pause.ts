@@ -28,7 +28,9 @@ export class Pause extends MetaScene {
     const abandon = (then: 'run' | 'results', go: () => void): void => {
       this.scene.stop(SCENE_KEYS.GAME);
       const result =
-        simState && !simState.tutorialActive ? bankRun(services, toRunSummary(simState)) : null;
+        simState && !simState.tutorialActive
+          ? bankRun(services, toRunSummary(simState), { abandoned: true })
+          : null;
       if (result && result.completedMissionSets > 0) {
         const celebrate = { kind: 'set', then } as const;
         this.scene.start(SCENE_KEYS.CELEBRATE, { services, result, celebrate });

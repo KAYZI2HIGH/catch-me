@@ -232,7 +232,7 @@ export class GameOver extends MetaScene {
     // Asked before banking: the first-session rule looks at runs finished so far.
     const interstitial =
       then === 'results' && services.canShowInterstitial(run.durationS, Date.now());
-    const result = bankRun(services, run, this.doubled);
+    const result = bankRun(services, run, { doubleCoins: this.doubled });
     const go = (): void => {
       this.leaving = true;
       if (result.completedMissionSets > 0) {
