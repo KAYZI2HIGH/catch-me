@@ -47,3 +47,7 @@ tests/**/zz_*
 # OS files
 Thumbs.db
 desktop.ini
+
+# Licence proofs for music: may show account details
+assets/incoming/G/plan.*
+assets/incoming/G/terms.*
