@@ -1,6 +1,7 @@
 import {
   ASSET_KEYS,
   LARGE_KEYS,
+  MUSIC_KEYS,
   SFX_KEYS,
   THIEF_POSE_SUFFIXES,
   THIEF_SKINS,
@@ -8,6 +9,7 @@ import {
   powerUpIconKey,
   trayIconKey,
   UI_KEYS,
+  type MusicKey,
   type SfxKey,
   type ThiefPoseSuffix,
 } from './keys';
@@ -119,7 +121,7 @@ export function svgUrl(key: string): string {
   return url;
 }
 
-const SFX_URLS = import.meta.glob<string>('../../assets/audio/*.wav', {
+const AUDIO_URLS = import.meta.glob<string>('../../assets/audio/*.{wav,mp3}', {
   query: '?url&no-inline',
   import: 'default',
   eager: true,
@@ -127,8 +129,11 @@ const SFX_URLS = import.meta.glob<string>('../../assets/audio/*.wav', {
 
 export const SFX_ASSETS: readonly SfxKey[] = Object.values(SFX_KEYS);
 
-export function sfxUrl(key: SfxKey): string {
-  const url = SFX_URLS[`../../assets/audio/${key}.wav`];
+export const MUSIC_ASSETS: readonly MusicKey[] = Object.values(MUSIC_KEYS);
+
+export function audioUrl(key: SfxKey | MusicKey): string {
+  const path = `../../assets/audio/${key}`;
+  const url = AUDIO_URLS[`${path}.wav`] ?? AUDIO_URLS[`${path}.mp3`];
   if (!url) {
     throw new Error(`Missing sound ${key} in assets/audio/ (run npm run sfx)`);
   }

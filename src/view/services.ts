@@ -5,6 +5,7 @@ import type { ObstacleType, RunSummary, SimState } from '../core/state';
 import { TUNING } from '../core/tuning';
 import { createPlatformAdapter } from '../platform';
 import type { PlatformAdapter } from '../platform/PlatformAdapter';
+import { SILENT_MUSIC, type MusicControl } from './music';
 
 /** The part of Phaser's sound manager the services need; kept minimal so tests can fake it. */
 export interface MuteTarget {
@@ -15,6 +16,9 @@ export interface AppServices {
   readonly adapter: PlatformAdapter;
   /** Boot hands over the game's sound manager once; its mute then follows the flags below. */
   attachSound(sound: MuteTarget): void;
+  /** Boot hands over the music player once; it then holds still during ads and platform pauses. */
+  attachMusic(music: MusicControl): void;
+  getMusic(): MusicControl;
   /** True while a platform ad is on screen (AGENTS §9.1: silence audio during ads). */
   setAdShowing(showing: boolean): void;
   /** Audio is silent when the player muted it, the platform paused us, or an ad is up. */
@@ -82,8 +86,10 @@ export async function createAppServices(
   /** The platform's audio signal, kept apart from the player's own mute setting. */
   let platformAudioOff = false;
   let sound: MuteTarget | null = null;
+  let music: MusicControl = SILENT_MUSIC;
   const applyMute = (): void => {
     if (sound) sound.mute = audioMuted || platformAudioOff || platformPaused || adShowing;
+    music.setHeld(platformPaused || adShowing);
   };
   let sessionRunCount = 0;
   let lastInterstitialAtMs = -Infinity;
@@ -109,6 +115,11 @@ export async function createAppServices(
       sound = target;
       applyMute();
     },
+    attachMusic: (player: MusicControl) => {
+      music = player;
+      applyMute();
+    },
+    getMusic: () => music,
     setAdShowing: (showing: boolean) => {
       adShowing = showing;
       applyMute();

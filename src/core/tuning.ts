@@ -118,6 +118,9 @@ export const TUNING = {
   /** Strength upgrades bought (0–2): strength levels 1–3 reset the gap to 20 / 16 / 12 m (GDD §9.5). */
   SAFETY_NET_MAX_LEVEL: 2,
 
+  /** The run music gains a layer at each of these heats (GDD §14). */
+  MUSIC_LAYER_HEATS: [6, 12] as const,
+
   REVIVE_GAP_M: 10,
   REVIVE_SLOW_FACTOR: 0.5,
   REVIVE_SLOW_DURATION_S: 4.0,

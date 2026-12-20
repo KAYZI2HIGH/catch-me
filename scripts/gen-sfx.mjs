@@ -4,6 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toWav } from './wav.mjs';
 
 const RATE = 22050;
 const MAX_BYTES = 50 * 1024;
@@ -55,26 +56,6 @@ function render(lengthS, voices) {
   for (const s of buf) peak = Math.max(peak, Math.abs(s));
   const gain = peak > 0 ? 0.7 / peak : 0;
   return buf.map((s) => s * gain);
-}
-
-function toWav(samples) {
-  const data = Buffer.alloc(samples.length * 2);
-  samples.forEach((s, i) => data.writeInt16LE(Math.round(Math.max(-1, Math.min(1, s)) * 32767), i * 2));
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0);
-  header.writeUInt32LE(36 + data.length, 4);
-  header.write('WAVE', 8);
-  header.write('fmt ', 12);
-  header.writeUInt32LE(16, 16); // PCM chunk size
-  header.writeUInt16LE(1, 20); // PCM
-  header.writeUInt16LE(1, 22); // mono
-  header.writeUInt32LE(RATE, 24);
-  header.writeUInt32LE(RATE * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36);
-  header.writeUInt32LE(data.length, 40);
-  return Buffer.concat([header, data]);
 }
 
 const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, EB5 = 622.25, G4 = 392.0, C4 = 261.63;
@@ -160,7 +141,7 @@ const SOUNDS = {
 mkdirSync(OUT_DIR, { recursive: true });
 let failed = false;
 for (const [key, [lengthS, voices]] of Object.entries(SOUNDS)) {
-  const wav = toWav(render(lengthS, voices));
+  const wav = toWav(render(lengthS, voices), RATE);
   writeFileSync(join(OUT_DIR, `${key}.wav`), wav);
   const ok = wav.length < MAX_BYTES;
   if (!ok) failed = true;

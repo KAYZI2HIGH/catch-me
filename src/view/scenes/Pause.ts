@@ -8,6 +8,8 @@ import { MetaScene } from './MetaScene';
 
 /** Canvas board "7. Pause overlay". */
 export class Pause extends MetaScene {
+  protected override readonly music = undefined;
+
   constructor() {
     super(SCENE_KEYS.PAUSE);
   }

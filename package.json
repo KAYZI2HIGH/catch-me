@@ -17,7 +17,7 @@
     "size": "node scripts/size.mjs",
     "licenses": "node scripts/check-licenses.mjs",
     "assets": "node scripts/assets.mjs",
-    "sfx": "node scripts/gen-sfx.mjs",
+    "sfx": "node scripts/gen-sfx.mjs && node scripts/gen-music-layers.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run licenses && npm run build && npm run size"
   },
   "devDependencies": {

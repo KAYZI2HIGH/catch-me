@@ -48,6 +48,7 @@ tests/**/zz_*
 Thumbs.db
 desktop.ini
 
-# Licence proofs for music: may show account details
+# Owner music drops (the trimmed loops are in assets/audio) and licence proofs, which may show account details
+assets/incoming/G/*.mp3
 assets/incoming/G/plan.*
 assets/incoming/G/terms.*

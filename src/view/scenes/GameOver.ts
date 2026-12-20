@@ -24,6 +24,9 @@ import { MetaScene } from './MetaScene';
 
 /** Canvas boards "8. Game Over" (GDD §10.5). The run is banked only when the player leaves. */
 export class GameOver extends MetaScene {
+  /** Quiet after the escape sting; a revive starts the run music again. */
+  protected override readonly music = null;
+
   /** True while an ad is on screen; all buttons ignore taps (AGENTS.md §9.1). */
   private adShowing = false;
   /** True once a button has taken the player away, so a run is never banked twice. */

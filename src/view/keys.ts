@@ -159,6 +159,15 @@ export const SFX_KEYS = {
   HEARTBEAT: 'heartbeat',
 } as const;
 
+export const MUSIC_KEYS = {
+  MENU: 'bgm_menu',
+  RUN_BASE: 'bgm_run_base',
+  RUN_HEAT6: 'bgm_run_heat6',
+  RUN_HEAT12: 'bgm_run_heat12',
+} as const;
+
+export type MusicKey = (typeof MUSIC_KEYS)[keyof typeof MUSIC_KEYS];
+
 export type SfxKey = (typeof SFX_KEYS)[keyof typeof SFX_KEYS];
 
 export const ANIM_KEYS = {

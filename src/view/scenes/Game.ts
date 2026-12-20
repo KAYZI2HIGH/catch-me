@@ -92,6 +92,7 @@ export class Game extends Phaser.Scene {
     this.resumeSimState = null;
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
+    services.getMusic().play('run');
     this.road = new RoadView(this);
 
     const deploymentPointY =
@@ -238,6 +239,9 @@ export class Game extends Phaser.Scene {
     this.chaser?.update(state);
     this.netIcon?.setVisible(state.safetyNetLevel > 0 && !state.safetyNetUsed);
     this.road?.update(state.distanceM);
+    const music = this.services?.getMusic();
+    music?.setHeat(state.heat);
+    music?.setDucked(state.runner.stunRemainingS > 0);
   }
 
   private getTutorialPrompt(state: SimState): string {
