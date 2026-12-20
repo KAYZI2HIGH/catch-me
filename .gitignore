@@ -10,6 +10,7 @@ lerna-debug.log*
 node_modules
 dist
 dist-playgama
+catch-me-playgama.zip
 dist-ssr
 *.local
 
@@ -53,3 +54,6 @@ desktop.ini
 assets/incoming/G/*.mp3
 assets/incoming/G/plan.*
 assets/incoming/G/terms.*
+
+# Full-length source recordings for `npm run sfx`; LICENSES.md says where each one comes from
+assets/incoming/B2/

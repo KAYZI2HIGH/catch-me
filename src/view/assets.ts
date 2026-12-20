@@ -121,7 +121,7 @@ export function svgUrl(key: string): string {
   return url;
 }
 
-const AUDIO_URLS = import.meta.glob<string>('../../assets/audio/*.{wav,mp3}', {
+const AUDIO_URLS = import.meta.glob<string>('../../assets/audio/*.mp3', {
   query: '?url&no-inline',
   import: 'default',
   eager: true,
@@ -132,8 +132,7 @@ export const SFX_ASSETS: readonly SfxKey[] = Object.values(SFX_KEYS);
 export const MUSIC_ASSETS: readonly MusicKey[] = Object.values(MUSIC_KEYS);
 
 export function audioUrl(key: SfxKey | MusicKey): string {
-  const path = `../../assets/audio/${key}`;
-  const url = AUDIO_URLS[`${path}.wav`] ?? AUDIO_URLS[`${path}.mp3`];
+  const url = AUDIO_URLS[`../../assets/audio/${key}.mp3`];
   if (!url) {
     throw new Error(`Missing sound ${key} in assets/audio/ (run npm run sfx)`);
   }

@@ -29,13 +29,16 @@ const FADE_MS = 300;
 /** Overlap that hides the join of a loop. */
 const SEAM_S = 0.04;
 
-/** Bars are exact: the menu is 100 BPM, the run 130 BPM. `startS` is where the loop begins in the file. */
-const RUN_BAR_S = (4 * 60) / 130;
+/** Bars are exact: the menu is 85 BPM, the run 125 BPM. */
+const MENU_BAR_S = (4 * 60) / 85;
+const RUN_BAR_S = (4 * 60) / 125;
+/** Where every loop begins in its file; measured by `npm run sfx`. */
+const LOOP_START_S = 0.162;
 const LOOPS: Record<MusicKey, { startS: number; lengthS: number }> = {
-  [MUSIC_KEYS.MENU]: { startS: 0.1975, lengthS: 38.4 },
-  [MUSIC_KEYS.RUN_BASE]: { startS: 0.2136, lengthS: 20 * RUN_BAR_S },
-  [MUSIC_KEYS.RUN_HEAT6]: { startS: 0, lengthS: 2 * RUN_BAR_S },
-  [MUSIC_KEYS.RUN_HEAT12]: { startS: 0, lengthS: 2 * RUN_BAR_S },
+  [MUSIC_KEYS.MENU]: { startS: LOOP_START_S, lengthS: 12 * MENU_BAR_S },
+  [MUSIC_KEYS.RUN_BASE]: { startS: LOOP_START_S, lengthS: 20 * RUN_BAR_S },
+  [MUSIC_KEYS.RUN_HEAT6]: { startS: LOOP_START_S, lengthS: 2 * RUN_BAR_S },
+  [MUSIC_KEYS.RUN_HEAT12]: { startS: LOOP_START_S, lengthS: 2 * RUN_BAR_S },
 };
 
 const TRACKS: Record<MusicTrack, readonly MusicKey[]> = {

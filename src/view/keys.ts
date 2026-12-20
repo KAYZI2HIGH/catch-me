@@ -132,7 +132,7 @@ export function thiefTextureKey(skin: ThiefSkin, pose: ThiefPoseSuffix): string 
   return skin === 'classic' ? `thief_${pose}` : `thief_${skin}_${pose}`;
 }
 
-/** GDD §14 sound effects (batch B, `npm run sfx`). Files are assets/audio/<key>.wav. */
+/** GDD §14 sound effects (batch B2, `npm run sfx`). Files are assets/audio/<key>.mp3. */
 export const SFX_KEYS = {
   UI_TAP: 'ui_tap',
   UI_BACK: 'ui_back',
