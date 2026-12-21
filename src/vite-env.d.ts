@@ -1,3 +1,3 @@
 /// <reference types="vite/client" />
 
-declare const __PLATFORM__: 'mock';
+declare const __PLATFORM__: 'mock' | 'web';
