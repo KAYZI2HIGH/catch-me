@@ -8,6 +8,8 @@ const ASSET_ROOTS = [
   join(ROOT, 'assets', 'svg'),
   join(ROOT, 'assets', 'audio'),
   join(ROOT, 'assets', 'build'),
+  // Store covers: not in the game bundle, but still need a licence entry.
+  join(ROOT, 'assets', 'store'),
 ];
 const IGNORED_FILES = new Set(['.gitkeep', 'style.css']);
 
