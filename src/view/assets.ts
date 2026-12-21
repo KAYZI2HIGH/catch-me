@@ -37,6 +37,7 @@ const OWN_SIZE_KEYS: ReadonlySet<string> = new Set([
   UI_KEYS.CRATE,
   UI_KEYS.BOLT,
   UI_KEYS.CHASER_ARROW,
+  UI_KEYS.TUTORIAL_HAND,
 ]);
 
 /** Batch D 64 × 64 icons (board 15). */
@@ -117,6 +118,7 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: UI_KEYS.CRATE, width: 44, height: 44 },
   { key: UI_KEYS.BOLT, width: 38, height: 38 },
   { key: UI_KEYS.CHASER_ARROW, width: 44, height: 44 },
+  { key: UI_KEYS.TUTORIAL_HAND, width: 96, height: 144 },
 ];
 
 /** Everything except the full-screen road tiles goes on the shared sprite sheet. */

@@ -24,6 +24,7 @@ import type { AppServices, ScenePayload } from '../services';
 import { frameScene, onReframe } from '../stage';
 import { GameHud } from '../ui/GameHud';
 import { hudLayout } from '../ui/hudLayout';
+import { tutorialPrompt, tutorialStep } from '../tutorial';
 
 export class Game extends Phaser.Scene {
   private services: AppServices | null = null;
@@ -248,7 +249,9 @@ export class Game extends Phaser.Scene {
     // Lets the smoke tests wait for the countdown to end, whatever the machine's frame rate.
     if (this.game.canvas.dataset.run !== state.status) this.game.canvas.dataset.run = state.status;
     this.gameHud?.hints.setLaneKeys(controls.laneKeyLook(state.tutorialActive));
-    this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state), controls.selected);
+    const step = tutorialStep(state);
+    const prompt = tutorialPrompt(step, controls.dropPrompt());
+    this.gameHud?.update(state, this.time.now, step, prompt, controls.selected);
     this.thief?.update(
       state.runner,
       state.activePowerUp === 'radar',
@@ -264,28 +267,5 @@ export class Game extends Phaser.Scene {
     const music = this.services?.getMusic();
     music?.setHeat(state.heat);
     music?.setDucked(state.runner.stunRemainingS > 0);
-  }
-
-  private getTutorialPrompt(state: SimState): string {
-    if (!state.tutorialActive) {
-      return '';
-    }
-    if (state.status === 'bust_hold' && state.busts === 0) {
-      return 'Bust! Keep it going.';
-    }
-    if (state.busts > 0) {
-      return '';
-    }
-    // Once Bruno is on screen.
-    if (state.gapM <= TUNING.CHASER_VISIBLE_GAP_M) {
-      return 'Chef Bruno is closing in!';
-    }
-    if (state.clockS <= 5) {
-      return this.controls.dropPrompt();
-    }
-    if (state.clockS <= 15) {
-      return 'Block his lane!';
-    }
-    return '';
   }
 }

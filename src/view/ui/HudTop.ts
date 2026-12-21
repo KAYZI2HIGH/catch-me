@@ -9,7 +9,9 @@ import { displayStyle, TYPE, textStyle } from './theme';
 const INK = PALETTE.UI_PANEL;
 const INK_HEX = PALETTE.UI_PANEL_HEX;
 const FLAME_PX = 28;
-const FLAME_STEP = 32;
+const FLAME_STEP = 30;
+/** Centre of the heat number, from the pill's right end. */
+const HEAT_NUMBER_INSET = 30;
 const OFF_ALPHA = 0.3;
 
 /** Score, multiplier, heat meter, coins, pause button and Safety Net badge. */
@@ -24,6 +26,7 @@ export class HudTop {
   private readonly discs: Phaser.GameObjects.Arc[] = [];
   private readonly flames: Phaser.GameObjects.Image[] = [];
   private readonly pips: HeatPip[] = [];
+  private readonly heatNumber: Phaser.GameObjects.Text;
   private readonly net: readonly Phaser.GameObjects.Components.Visible[];
   private shownScore = -1;
   private shownMultiplier = -1;
@@ -78,7 +81,7 @@ export class HudTop {
         .setDepth(DEPTHS.HUD),
     );
     for (let i = 0; i < HEAT_PIPS; i++) {
-      const x = HEAT.x + 26 + FLAME_STEP * i;
+      const x = HEAT.x + 24 + FLAME_STEP * i;
       this.discs.push(
         parts.add(add.circle(x, heatCy, 15, PALETTE.VAN_YELLOW).setDepth(DEPTHS.HUD)),
       );
@@ -91,6 +94,12 @@ export class HudTop {
         ),
       );
     }
+    this.heatNumber = parts.add(
+      add
+        .text(HEAT.x + HEAT.w - HEAT_NUMBER_INSET, heatCy, '0', displayStyle(24))
+        .setOrigin(0.5)
+        .setDepth(DEPTHS.HUD + 2),
+    );
 
     const coinsCy = COINS.y + COINS.h / 2;
     this.coinsChip = parts.add(
@@ -154,6 +163,7 @@ export class HudTop {
     if (state.heat !== this.shownHeat) {
       this.shownHeat = state.heat;
       heatPips(state.heat, this.pips);
+      this.heatNumber.setText(state.heat.toString());
       this.discs.forEach((disc, i) => disc.setVisible(this.pips[i] === 'gold'));
       this.flames.forEach((flame, i) => flame.setAlpha(this.pips[i] === 'off' ? OFF_ALPHA : 1));
     }

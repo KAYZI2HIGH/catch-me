@@ -44,7 +44,8 @@ export function hudLayout(frame: ViewFrame): HudLayout {
     frame,
     PAUSE: { x: wide ? -100 : 8, y: top + 8, w: 80, h: 80 },
     SCORE: { cx: wide ? 174 : 270, cy: top + 40 },
-    HEAT: wide ? { x: 346, y: top + 20, w: 180, h: 40 } : { x: 180, y: top + 72, w: 180, h: 40 },
+    // Five flames, then the heat number inside the same pill.
+    HEAT: wide ? { x: 330, y: top + 20, w: 220, h: 40 } : { x: 160, y: top + 72, w: 220, h: 40 },
     COINS: { x: wide ? ROAD_W + 20 : 432, y: top + 18, w: 100, h: 44 },
     NET: wide ? { cx: ROAD_W + 70, cy: top + 100, size: 52 } : { cx: 92, cy: 142, size: 52 },
     GAP_METER: { x: meterX, y: 143, w: 30, h: 414 },

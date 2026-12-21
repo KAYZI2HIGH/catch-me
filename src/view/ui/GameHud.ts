@@ -10,12 +10,12 @@ import { HoldSlot } from './HoldSlot';
 import { CHASER_ARROW, type HudLayout } from './hudLayout';
 import { HudTop } from './HudTop';
 import { ObstacleTray } from './ObstacleTray';
+import type { TutorialStep } from '../tutorial';
 import { RunHints, type RejectEvent } from './RunHints';
-import { displayStyle, TYPE, textStyle } from './theme';
+import { TYPE, textStyle } from './theme';
+import { TutorialCoach } from './TutorialCoach';
 
 const ROAD_CX = TUNING.LOGICAL_WIDTH_PX / 2;
-/** Tutorial prompt, just above Pip (design board "Tutorial"). */
-const PROMPT = { w: 460, h: 84, cy: 530 } as const;
 
 /** In-run HUD. Built for one window shape; Game replaces it when the shape changes. */
 export class GameHud {
@@ -26,13 +26,11 @@ export class GameHud {
   private readonly tray: ObstacleTray;
   private readonly vignette: DangerVignette;
   private readonly countdown: Phaser.GameObjects.Text;
-  private readonly promptBox: Phaser.GameObjects.Rectangle;
-  private readonly prompt: Phaser.GameObjects.Text;
+  private readonly coach: TutorialCoach;
   private readonly stumble: Phaser.GameObjects.Text;
   private readonly chaserArrow: Phaser.GameObjects.Image;
   readonly holdSlot: HoldSlot;
   readonly hints: RunHints;
-  private shownPrompt = '';
 
   constructor(
     scene: Phaser.Scene,
@@ -61,21 +59,7 @@ export class GameHud {
         .setOrigin(0.5)
         .setDepth(DEPTHS.HUD + 5),
     );
-    this.promptBox = parts.add(
-      add
-        .rectangle(ROAD_CX, PROMPT.cy, PROMPT.w - 6, PROMPT.h - 6, PALETTE.UI_TEXT)
-        .setRounded(25)
-        .setStrokeStyle(6, PALETTE.UI_PANEL)
-        .setDepth(DEPTHS.HUD + 5)
-        .setVisible(false),
-    );
-    this.prompt = parts.add(
-      add
-        .text(ROAD_CX, PROMPT.cy, '', displayStyle(28, PALETTE.UI_PANEL_HEX))
-        .setOrigin(0.5)
-        .setDepth(DEPTHS.HUD + 6)
-        .setVisible(false),
-    );
+    this.coach = new TutorialCoach(scene, layout, parts);
     this.stumble = parts.add(
       add
         .text(
@@ -95,7 +79,13 @@ export class GameHud {
     this.parts.destroy();
   }
 
-  update(state: SimState, timeMs: number, prompt: string, selected: ObstacleType): void {
+  update(
+    state: SimState,
+    timeMs: number,
+    tutorialStep: TutorialStep,
+    prompt: string,
+    selected: ObstacleType,
+  ): void {
     this.top.update(state);
     this.gap.update(state.gapM);
     this.chaos.update(state);
@@ -120,11 +110,7 @@ export class GameHud {
     // The bust banner owns the moment of a bust, even if he was still stunned.
     this.stumble.setVisible(state.runner.stunRemainingS > 0 && state.status !== 'bust_hold');
 
-    if (prompt !== this.shownPrompt) {
-      this.shownPrompt = prompt;
-      this.prompt.setText(prompt).setVisible(prompt.length > 0);
-      this.promptBox.setVisible(prompt.length > 0);
-    }
+    this.coach.update(state, tutorialStep, prompt);
   }
 
   /** A drop was refused: the slot shakes, and a ring shows what is missing. */

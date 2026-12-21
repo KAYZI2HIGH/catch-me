@@ -88,6 +88,7 @@ export const UI_KEYS = {
   CRATE: 'ui_icon_crate',
   BOLT: 'ui_icon_bolt',
   CHASER_ARROW: 'ui_icon_chaser_arrow',
+  TUTORIAL_HAND: 'ui_tutorial_hand',
 } as const;
 
 export function trayIconKey(type: ObstacleType): string {
