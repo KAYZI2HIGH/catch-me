@@ -4,7 +4,7 @@ import { OBSTACLES, TUNING } from '../../core/tuning';
 import { HEARTBEAT_INTERVAL_S, sfxForEvent } from '../audio';
 import { SFX_KEYS } from '../keys';
 import { thiefX } from '../thiefPose';
-import { BOTTOM_HUD_TOP_Y } from '../ui/hudLayout';
+import { BOTTOM_HUD_TOP_Y, type HudLayout } from '../ui/hudLayout';
 import { OBSTACLE_FRAME_PX, obstacleX, worldY } from '../worldLayout';
 import { Effects } from './Effects';
 
@@ -18,7 +18,7 @@ const VIBRATE_MS = 20;
 export class RunFeedback {
   private readonly effects: Effects;
   /** Phaser scales each axis by the screen's size, so the same pixels need two fractions. */
-  private readonly shake: Phaser.Math.Vector2;
+  private readonly shake = new Phaser.Math.Vector2();
   private freezeMs = 0;
   // What the last frame showed, to notice changes.
   private status: SimState['status'] | null = null;
@@ -31,9 +31,14 @@ export class RunFeedback {
     startCoins: number,
   ) {
     this.effects = new Effects(scene);
-    const { width, height } = scene.scale;
-    this.shake = new Phaser.Math.Vector2(SHAKE_PX / width, SHAKE_PX / height);
     this.coins = startCoins;
+  }
+
+  /** Call whenever the window changes shape. */
+  setLayout(layout: HudLayout): void {
+    const { width, height } = layout.frame;
+    this.shake.set(SHAKE_PX / width, SHAKE_PX / height);
+    this.effects.setLayout(layout);
   }
 
   /** True while a hit-stop holds the picture still. */

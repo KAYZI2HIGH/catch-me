@@ -1,7 +1,14 @@
 import type { SaveData } from '../core/meta/save';
 import { AdSlot } from './adSlot';
 import type { BridgeSdk } from './bridgeTypes';
-import type { AdResult, Capabilities, PlatformAdapter, RewardedReason } from './PlatformAdapter';
+import { guessDeviceType } from './device';
+import type {
+  AdResult,
+  Capabilities,
+  DeviceType,
+  PlatformAdapter,
+  RewardedReason,
+} from './PlatformAdapter';
 
 const SAVE_KEY = 'save';
 const INTERSTITIAL_PLACEMENT = 'game_over';
@@ -38,6 +45,10 @@ export class PlaygamaPlatformAdapter implements PlatformAdapter {
       persistentSave: this.sdk !== null,
       leaderboards: false,
     };
+  }
+
+  get deviceType(): DeviceType {
+    return this.sdk?.device.type ?? guessDeviceType();
   }
 
   async init(): Promise<void> {

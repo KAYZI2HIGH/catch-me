@@ -1,60 +1,79 @@
 import type { Equip } from '../../core/meta/runSetup';
 import { ASSET_KEYS, PALETTE, SCENE_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
+import { columns, contentArea } from '../ui/columns';
+import { backButton } from '../ui/header';
 import { button, CREAM_HEX, panel, setScreenName, text } from '../ui/kit';
 import { TYPE } from '../ui/theme';
-import { MetaScene } from './MetaScene';
+import type { ViewFrame } from '../viewport';
+import { LIGHT_COVER, MetaScene } from './MetaScene';
 
-/** Canvas board "5. Pre-run strip" (GDD §9.4): switch owned items on for this run. */
+const PANEL_H = 268;
+const ROAD_CX = 270;
+
+/** Design boards "Ready / B, D, E": switch owned items on, then go. The panel stays on the road. */
 export class PreRun extends MetaScene {
+  private equip: Equip = { scoreBooster: false, safetyNet: false };
+
   constructor() {
     super(SCENE_KEYS.PRE_RUN);
   }
 
-  protected build(services: AppServices): void {
-    const { width, height } = this.scale;
-    const { inventory } = services.getSave();
-    const equip: Equip = this.payload.equip ?? { scoreBooster: false, safetyNet: false };
-    setScreenName(this, 'Ready');
-    this.add.image(width / 2, height / 2, ASSET_KEYS.BG_DOWNTOWN);
-    this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL, 0.4);
-    text(this, width / 2, 180, 'READY?', TYPE.HERO);
-    this.add.image(width / 2, 620, ASSET_KEYS.THIEF_RUN_01);
+  protected override enter(): void {
+    this.equip = { scoreBooster: false, safetyNet: false };
+  }
 
-    panel(this, 16, 684, 508, 264, { tape: true });
-    const item = (
-      key: keyof Equip,
-      label: string,
-      iconKey: string,
-      owned: number,
-      x: number,
-    ): void => {
-      const on = equip[key];
-      const state = owned === 0 ? 'None owned' : `${on ? 'On' : 'Off'}, ${owned} owned`;
-      button(
-        this,
-        x,
-        774,
-        234,
-        112,
-        {
-          label,
-          note: state,
-          icon: iconKey,
-          iconSize: 56,
-          fontSize: 20,
-          fill: on ? PALETTE.VAN_YELLOW : PALETTE.ROAD,
-          ...(on ? {} : { color: CREAM_HEX }),
-        },
-        () => {
-          if (owned > 0) this.scene.restart({ services, equip: { ...equip, [key]: !on } });
-        },
-      );
-    };
-    item('scoreBooster', 'Booster', UI_KEYS.BOOSTER, inventory.scoreBoosters, 147);
-    item('safetyNet', 'Safety Net', UI_KEYS.SAFETY_NET, inventory.safetyNets, 393);
-    button(this, width / 2, 888, 476, 80, { label: 'GO!', fontSize: 34 }, () =>
-      this.scene.start(SCENE_KEYS.GAME, { services, equip }),
+  protected draw(services: AppServices, frame: ViewFrame): void {
+    const { inventory } = services.getSave();
+    setScreenName(this, 'Ready');
+    this.backdrop(frame, LIGHT_COVER);
+    const safeTop = frame.top + frame.safeTop;
+    backButton(this, columns(frame).leftX, safeTop + 56, () => this.goBack(services));
+    text(this, ROAD_CX, safeTop + 180, 'READY?', TYPE.HERO);
+    const y = contentArea(frame, 0).bottom - PANEL_H;
+    this.add.image(ROAD_CX, y - 66, ASSET_KEYS.THIEF_RUN_01);
+
+    panel(this, 16, y, 508, PANEL_H, { tape: true });
+    this.item('scoreBooster', 'Booster', UI_KEYS.BOOSTER, inventory.scoreBoosters, 146, y + 90);
+    this.item('safetyNet', 'Safety Net', UI_KEYS.SAFETY_NET, inventory.safetyNets, 394, y + 90);
+    button(this, ROAD_CX, y + 208, 484, 84, { label: 'GO!', fontSize: 36, focusFirst: true }, () =>
+      this.scene.start(SCENE_KEYS.GAME, { services, equip: this.equip }),
+    );
+  }
+
+  protected override goBack(services: AppServices): void {
+    this.scene.start(SCENE_KEYS.MENU, { services });
+  }
+
+  private item(
+    key: keyof Equip,
+    label: string,
+    icon: string,
+    owned: number,
+    x: number,
+    cy: number,
+  ): void {
+    const on = this.equip[key];
+    button(
+      this,
+      x,
+      cy,
+      236,
+      112,
+      {
+        label,
+        note: owned === 0 ? 'None owned' : `${on ? 'On' : 'Off'}, ${owned}`,
+        icon,
+        iconSize: 52,
+        fontSize: 21,
+        fill: on ? PALETTE.VAN_YELLOW : PALETTE.ROAD,
+        ...(on ? {} : { color: CREAM_HEX }),
+      },
+      () => {
+        if (owned === 0) return;
+        this.equip = { ...this.equip, [key]: !on };
+        this.redraw();
+      },
     );
   }
 }

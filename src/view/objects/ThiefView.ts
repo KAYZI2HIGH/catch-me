@@ -55,7 +55,11 @@ export class ThiefView {
       });
     }
     this.sprite = scene.add
-      .sprite(scene.scale.width / 2, TUNING.RUNNER_SCREEN_Y, thiefTextureKey('classic', 'run_01'))
+      .sprite(
+        TUNING.LOGICAL_WIDTH_PX / 2,
+        TUNING.RUNNER_SCREEN_Y,
+        thiefTextureKey('classic', 'run_01'),
+      )
       .setOrigin(0.5, 0.5)
       .setDepth(DEPTHS.THIEF);
     // The batch D arrow points up; turned to point down at the lane.

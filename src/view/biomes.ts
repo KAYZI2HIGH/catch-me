@@ -33,3 +33,35 @@ export function stripTexture(index: number): string {
   const passed = nearest > 0 && gateStrip(nearest) > index ? nearest - 1 : nearest;
   return BIOMES[passed % BIOMES.length] ?? BIOMES[0];
 }
+
+export type RoadSide = 'left' | 'right';
+
+/** Side scenery for a road strip: `bg_harbor_road` goes with `side_harbor_left` and `_right`. */
+export function sideTexture(roadKey: string, side: RoadSide): string {
+  return `${roadKey.replace(/^bg_/, 'side_').replace(/_road$/, '')}_${side}`;
+}
+
+/** Every side strip, for loading. */
+export const SIDE_STRIP_KEYS: readonly string[] = [...BIOMES, ...GATES].flatMap((key) => [
+  sideTexture(key, 'left'),
+  sideTexture(key, 'right'),
+]);
+
+const PASSAGES = [
+  { left: 'side_passage_downtown', right: 'side_passage_downtown' },
+  { left: 'side_passage_harbor_left', right: 'side_passage_harbor_right' },
+  { left: 'side_passage_highway', right: 'side_passage_highway' },
+] as const;
+
+/** The opening a scooter comes out of, in the district at `distanceM`. */
+export function passageTexture(distanceM: number, side: RoadSide): string {
+  const px = distanceM * TUNING.PIXELS_PER_METER + RUNNER_OFFSET_PX;
+  const index = Math.floor(px / STRIP_PX);
+  const nearest = Math.round((index * STRIP_PX) / BIOME_PX);
+  const gate = nearest > 0 && gateStrip(nearest) === index;
+  // A gate strip is half old district (below), half new one (above).
+  const aboveGate = px - index * STRIP_PX > STRIP_PX / 2;
+  const key = gate ? null : stripTexture(index);
+  const biome = key ? BIOMES.findIndex((b) => b === key) : aboveGate ? nearest : nearest - 1;
+  return (PASSAGES[biome % PASSAGES.length] ?? PASSAGES[0])[side];
+}

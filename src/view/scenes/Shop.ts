@@ -11,21 +11,16 @@ import {
 } from '../../core/meta/economy';
 import type { SaveData } from '../../core/meta/save';
 import { formatNumber, UPGRADE_ROWS } from '../copy';
-import { PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
+import { ASSET_KEYS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
-import {
-  button,
-  CREAM_HEX,
-  flatText,
-  GOLD_HEX,
-  icon,
-  panel,
-  roadBackdrop,
-  screenHeader,
-  setScreenName,
-} from '../ui/kit';
+import { columns, contentArea, drawStack, type Block } from '../ui/columns';
+import { button, CREAM_HEX, flatText, GOLD_HEX, icon, panel, setScreenName } from '../ui/kit';
+import { screenHeader } from '../ui/header';
 import { TYPE } from '../ui/theme';
-import { MetaScene } from './MetaScene';
+import type { ViewFrame } from '../viewport';
+import { LIST_COVER, MetaScene } from './MetaScene';
+
+const HINT = 'Use one of each per run.\nSwitch them on before you start.';
 
 type Tab = 'boosters' | 'upgrades';
 
@@ -50,75 +45,123 @@ export class Shop extends MetaScene {
     super(SCENE_KEYS.SHOP);
   }
 
-  protected build(services: AppServices): void {
+  protected override goBack(services: AppServices): void {
+    this.scene.start(SCENE_KEYS.MENU, { services });
+  }
+
+  protected draw(services: AppServices, frame: ViewFrame): void {
     const save = services.getSave();
     const tab: Tab = this.payload.shopTab ?? 'boosters';
     setScreenName(this, tab === 'boosters' ? 'Shop' : 'Shop Upgrades');
-    roadBackdrop(this);
-    screenHeader(
-      this,
-      'Shop',
-      () => this.scene.start(SCENE_KEYS.MENU, { services }),
-      formatNumber(save.coins),
+    this.backdrop(frame, LIST_COVER);
+    const back = (): void => this.goBack(services);
+    screenHeader(this, frame, 'Shop', back, formatNumber(save.coins));
+
+    const { two, leftX, rightX } = columns(frame);
+    const { top, bottom } = contentArea(frame, 104);
+    const tabs: Block = { h: 80, draw: (x, y) => this.tabs(services, tab, x, y + 40) };
+    if (tab === 'boosters') {
+      const items: Block[] = ITEMS.map((item) => ({
+        h: 220,
+        draw: (x, y) => this.itemCard(services, save, item, x, y),
+      }));
+      const hint: Block = {
+        h: 56,
+        draw: (x, y) =>
+          flatText(this, x + 250, y + 28, HINT, TYPE.BODY)
+            .setAlign('center')
+            .setLineSpacing(4),
+      };
+      const pip: Block = {
+        h: 150,
+        draw: (x, y) => this.add.image(x + 250, y + 75, ASSET_KEYS.THIEF_RUN_01),
+      };
+      if (two) {
+        drawStack([tabs, hint, pip], leftX, top, bottom, 24);
+        drawStack(items, rightX, top, bottom, 24);
+      } else {
+        drawStack([tabs, ...items, hint, pip], leftX, top, bottom, 24);
+      }
+      return;
+    }
+    const rows: Block[] = UPGRADE_ROWS.map((row) => ({
+      h: 100,
+      draw: (x, y) => this.upgradeRow(services, save, row, x, y),
+    }));
+    if (two) {
+      tabs.draw(20, top + 8);
+      drawStack(rows.slice(0, 4), leftX, top + 104, bottom, 12);
+      drawStack(rows.slice(4), rightX, top + 104, bottom - 112, 12);
+    } else {
+      drawStack([tabs, ...rows], leftX, top, bottom, 16);
+    }
+  }
+
+  private tabs(services: AppServices, tab: Tab, x: number, cy: number): void {
+    const add = (own: Tab, label: string, cx: number): void => {
+      const fill = tab === own ? PALETTE.VAN_YELLOW : PALETTE.UI_TEXT;
+      button(this, cx, cy, 246, 80, { label, fill, fontSize: 25 }, () => {
+        if (tab !== own) this.scene.restart({ services, shopTab: own });
+      });
+    };
+    add('boosters', 'Boosters', x + 123);
+    add('upgrades', 'Upgrades', x + 377);
+  }
+
+  private itemCard(
+    services: AppServices,
+    save: SaveData,
+    { item, name, note, icon: key }: (typeof ITEMS)[number],
+    x: number,
+    y: number,
+  ): void {
+    panel(this, x, y, 500, 220, { tape: true });
+    panel(this, x + 18, y + 36, 104, 104, { fill: PALETTE.ROAD, radius: 24 });
+    icon(this, x + 70, y + 88, key, 80);
+    flatText(this, x + 140, y + 52, name, TYPE.BUTTON, CREAM_HEX, 0);
+    flatText(this, x + 140, y + 74, note, TYPE.BODY, CREAM_HEX, 0)
+      .setOrigin(0, 0)
+      .setWordWrapWidth(340);
+    const owned =
+      item === 'scoreBooster' ? save.inventory.scoreBoosters : save.inventory.safetyNets;
+    flatText(this, x + 20, y + 172, `${owned} owned`, TYPE.LABEL, GOLD_HEX, 0);
+    this.priceButton(services, x + 394, y + 162, 176, itemCost(item), save, 'boosters', () =>
+      buyItem(services.getSave(), item),
     );
-    this.tabButton(services, tab, 'boosters', 'Boosters', 142);
-    this.tabButton(services, tab, 'upgrades', 'Upgrades', 396);
-    if (tab === 'boosters') this.buildItems(services, save);
-    else this.buildUpgrades(services, save);
   }
 
-  private tabButton(services: AppServices, tab: Tab, own: Tab, label: string, x: number): void {
-    const fill = tab === own ? PALETTE.VAN_YELLOW : PALETTE.UI_TEXT;
-    button(this, x, 149, 240, 74, { label, fill, fontSize: 26 }, () => {
-      if (tab !== own) this.scene.restart({ services, shopTab: own });
-    });
-  }
-
-  private buildItems(services: AppServices, save: SaveData): void {
-    ITEMS.forEach(({ item, name, note, icon: key }, i) => {
-      const y = 212 + i * 232;
-      panel(this, 20, y, 500, 214, { tape: true });
-      panel(this, 38, y + 36, 104, 104, { fill: PALETTE.ROAD, radius: 24 });
-      icon(this, 90, y + 88, key, 76);
-      flatText(this, 160, y + 54, name, TYPE.BUTTON, CREAM_HEX, 0);
-      flatText(this, 160, y + 90, note, TYPE.SMALL, CREAM_HEX, 0);
-      const owned =
-        item === 'scoreBooster' ? save.inventory.scoreBoosters : save.inventory.safetyNets;
-      flatText(this, 40, y + 170, `${owned} owned`, TYPE.LABEL, GOLD_HEX, 0);
-      this.priceButton(services, 414, y + 158, 168, itemCost(item), save, 'boosters', () =>
-        buyItem(services.getSave(), item),
+  private upgradeRow(
+    services: AppServices,
+    save: SaveData,
+    { id, name, note, icon: key }: (typeof UPGRADE_ROWS)[number],
+    x: number,
+    y: number,
+  ): void {
+    const level = upgradeLevel(save, id);
+    const max = upgradeMax(id);
+    panel(this, x, y, 500, 100, { radius: 24 });
+    panel(this, x + 10, y + 14, 72, 72, { fill: PALETTE.ROAD, radius: 18 });
+    icon(this, x + 46, y + 50, key, 56);
+    flatText(this, x + 94, y + 23, name, TYPE.LABEL, CREAM_HEX, 0, 21);
+    flatText(this, x + 94, y + 50, note, TYPE.BODY, CREAM_HEX, 0);
+    for (let pip = 0; pip < max; pip++) {
+      this.add
+        .rectangle(x + 101 + pip * 20, y + 77, 13, 13, PALETTE.RUNNER_TEAL, pip < level ? 1 : 0)
+        .setRounded(5)
+        .setStrokeStyle(2, pip < level ? PALETTE.RUNNER_TEAL : PALETTE.UI_TEXT);
+    }
+    if (level >= max) {
+      panel(this, x + 354, y + 12, 134, 76, { fill: PALETTE.UI_PANEL, radius: 18 }).setStrokeStyle(
+        4,
+        PALETTE.GO,
       );
-    });
-    const hint = 'Use one of each per run.\nSwitch them on before you start.';
-    flatText(this, 270, 718, hint, TYPE.BODY).setAlign('center');
-  }
-
-  private buildUpgrades(services: AppServices, save: SaveData): void {
-    UPGRADE_ROWS.forEach(({ id, name, note, icon: key }, i) => {
-      const y = 204 + i * 106;
-      const level = upgradeLevel(save, id);
-      const max = upgradeMax(id);
-      panel(this, 20, y, 500, 98, { radius: 24 });
-      panel(this, 32, y + 13, 72, 72, { fill: PALETTE.ROAD, radius: 18 });
-      icon(this, 68, y + 49, key, 54);
-      flatText(this, 116, y + 24, name, TYPE.LABEL, CREAM_HEX, 0);
-      flatText(this, 116, y + 49, note, TYPE.SMALL, CREAM_HEX, 0);
-      for (let pip = 0; pip < max; pip++) {
-        this.add
-          .rectangle(123 + pip * 20, y + 76, 13, 13, PALETTE.RUNNER_TEAL, pip < level ? 1 : 0)
-          .setRounded(5)
-          .setStrokeStyle(2, pip < level ? PALETTE.RUNNER_TEAL : PALETTE.UI_TEXT);
-      }
-      if (level >= max) {
-        panel(this, 376, y + 16, 130, 66, { fill: PALETTE.ROAD, radius: 20, stroke: PALETTE.GO });
-        icon(this, 410, y + 49, UI_KEYS.CHECK, 34);
-        flatText(this, 462, y + 49, 'Max', TYPE.LABEL);
-        return;
-      }
-      this.priceButton(services, 441, y + 49, 130, upgradeCost(level), save, 'upgrades', () =>
-        buyUpgrade(services.getSave(), id),
-      );
-    });
+      icon(this, x + 396, y + 50, UI_KEYS.CHECK, 30);
+      flatText(this, x + 440, y + 50, 'Max', TYPE.LABEL);
+      return;
+    }
+    this.priceButton(services, x + 421, y + 50, 138, upgradeCost(level), save, 'upgrades', () =>
+      buyUpgrade(services.getSave(), id),
+    );
   }
 
   /** Yellow when affordable; dark with a red edge, and a buzz on tap, when not. */
@@ -138,12 +181,13 @@ export class Shop extends MetaScene {
       x,
       y,
       w,
-      66,
+      80,
       {
         label: formatNumber(cost),
         icon: UI_KEYS.COIN,
         iconSize: 30,
-        fontSize: 22,
+        fontSize: 20,
+        radius: 20,
         fill: affordable ? PALETTE.VAN_YELLOW : PALETTE.ROAD,
         stroke: affordable ? PALETTE.UI_PANEL : PALETTE.WARNING,
         ...(affordable ? {} : { color: CREAM_HEX }),

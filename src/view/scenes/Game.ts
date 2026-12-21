@@ -4,8 +4,6 @@ import { ensureMissions } from '../../core/meta/applyRun';
 import { prepareRun, type Equip } from '../../core/meta/runSetup';
 import {
   createInitialState,
-  type Command,
-  type ObstacleType,
   type RunOptions,
   type SimEvent,
   type SimState,
@@ -13,16 +11,19 @@ import {
 import { TUNING } from '../../core/tuning';
 import { LootLayer } from '../objects/LootLayer';
 import { ObstacleLayer } from '../objects/ObstacleLayer';
-import { RoadView } from '../objects/RoadView';
 import { RunFeedback } from '../objects/RunFeedback';
+import { ScooterPassages } from '../objects/ScooterPassages';
+import { StreetView } from '../objects/StreetView';
 import { ThiefView } from '../objects/ThiefView';
-import { DEPTHS, PALETTE, SCENE_KEYS, UI_KEYS } from '../keys';
-import { resolveTap } from '../placement';
+import { RunControls } from '../input/RunControls';
+import { DEPTHS, PALETTE, SCENE_KEYS } from '../keys';
 import { thiefSkin } from '../thiefPose';
 import { ChaserView } from '../objects/ChaserView';
 import { POWER_UP_LOOK } from '../placeholders';
 import type { AppServices, ScenePayload } from '../services';
+import { frameScene, onReframe } from '../stage';
 import { GameHud } from '../ui/GameHud';
+import { hudLayout } from '../ui/hudLayout';
 
 export class Game extends Phaser.Scene {
   private services: AppServices | null = null;
@@ -30,37 +31,18 @@ export class Game extends Phaser.Scene {
   private reviveSource: 'ad' | 'key' = 'ad';
   private equip: Equip = { scoreBooster: false, safetyNet: false };
   private simState: SimState | null = null;
-  private pendingCommands: Command[] = [];
   private accumulatorS = 0;
   /** True while the platform holds the game; see `hold`. */
   private held = false;
   private gameHud: GameHud | null = null;
-  private road: RoadView | null = null;
+  private street: StreetView | null = null;
+  private passages: ScooterPassages | null = null;
   private thief: ThiefView | null = null;
   private feedback: RunFeedback | null = null;
   private obstacleLayer: ObstacleLayer | null = null;
   private lootLayer: LootLayer | null = null;
   private chaser: ChaserView | null = null;
-  private netIcon: Phaser.GameObjects.Image | null = null;
-  /** GDD §7.5: the tray defaults to the last used obstacle. */
-  private selectedType: ObstacleType = 'barrier';
-  private readonly handlePointerDown = (pointer: Phaser.Input.Pointer): void => {
-    if (
-      !this.simState ||
-      this.simState.status !== 'running' ||
-      !this.services ||
-      this.services.isPlatformPaused()
-    ) {
-      return;
-    }
-
-    const action = resolveTap(pointer.x, pointer.y, this.selectedType);
-    if (action.kind === 'select') {
-      if (this.simState.unlockedObstacles.includes(action.type)) this.selectedType = action.type;
-    } else if (action.kind === 'command') {
-      this.pendingCommands.push(action.command);
-    }
-  };
+  private readonly controls = new RunControls(this);
 
   constructor() {
     super(SCENE_KEYS.GAME);
@@ -71,11 +53,10 @@ export class Game extends Phaser.Scene {
     this.resumeSimState = data?.resumeSimState ?? null;
     this.reviveSource = data?.reviveSource ?? 'ad';
     this.equip = data?.equip ?? { scoreBooster: false, safetyNet: false };
-    this.pendingCommands = [];
     this.accumulatorS = 0;
     this.obstacleLayer = null;
     this.gameHud = null;
-    this.road = null;
+    this.street = null;
     this.thief = null;
   }
 
@@ -86,7 +67,6 @@ export class Game extends Phaser.Scene {
       return;
     }
 
-    const { width } = this.scale;
     this.simState =
       this.resumeAfterRevive() ??
       // Each run gets its own seed; the sim stays deterministic for a given seed (AGENTS §6.2).
@@ -95,52 +75,75 @@ export class Game extends Phaser.Scene {
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
     services.getMusic().play('run');
-    this.road = new RoadView(this);
 
     const deploymentPointY =
       TUNING.RUNNER_SCREEN_Y - TUNING.OBSTACLE_DEPLOY_DISTANCE_M * TUNING.PIXELS_PER_METER;
     this.add
-      .rectangle(width / 2, deploymentPointY, width - 16, 8, PALETTE.RUNNER_TEAL, 0.28)
+      .rectangle(
+        TUNING.LOGICAL_WIDTH_PX / 2,
+        deploymentPointY,
+        TUNING.LOGICAL_WIDTH_PX - 16,
+        8,
+        PALETTE.RUNNER_TEAL,
+        0.28,
+      )
       .setStrokeStyle(2, PALETTE.RUNNER_TEAL, 0.5)
       .setDepth(DEPTHS.DROP_ZONE);
 
     this.lootLayer = new LootLayer(this);
     this.obstacleLayer = new ObstacleLayer(this);
+    this.passages = new ScooterPassages(this);
     this.chaser = new ChaserView(this);
-    if (!this.simState.unlockedObstacles.includes(this.selectedType)) this.selectedType = 'barrier';
+    const { controls } = this;
+    if (!this.simState.unlockedObstacles.includes(controls.selected)) controls.selected = 'barrier';
 
     this.thief = new ThiefView(this);
     this.feedback = new RunFeedback(this, this.simState.coins);
 
-    // Shows while a Safety Net is ready (canvas board "f. Safety Net equipped").
-    this.netIcon = this.add
-      .image(508, 92, UI_KEYS.SAFETY_NET)
-      .setDisplaySize(36, 36)
-      .setDepth(DEPTHS.HUD);
+    this.fitWindow();
+    onReframe(this, () => this.fitWindow());
 
-    this.gameHud = new GameHud(this, () => {
-      this.scene.pause();
-      this.scene.launch(SCENE_KEYS.PAUSE, { services, simState: this.simState ?? undefined });
+    controls.attach({
+      services,
+      state: () => this.simState,
+      hud: () => this.gameHud,
+      pause: () => this.openPause(),
     });
 
-    this.input.on(Phaser.Input.Events.POINTER_DOWN, this.handlePointerDown);
-
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.input.off(Phaser.Input.Events.POINTER_DOWN, this.handlePointerDown);
+      controls.detach();
       // Animations are shared by the whole game, so they must not stay stopped.
       this.hold(false);
       this.services = null;
       this.simState = null;
-      this.pendingCommands = [];
       this.gameHud = null;
-      this.road = null;
+      this.street = null;
+      this.passages = null;
       this.thief = null;
       this.feedback = null;
       this.obstacleLayer = null;
       this.lootLayer = null;
       this.chaser = null;
-      this.netIcon = null;
     });
+  }
+
+  /** Builds what depends on the window's shape: the street beside the road and the HUD. */
+  private fitWindow(): void {
+    const layout = hudLayout(frameScene(this));
+    this.street?.destroy();
+    this.street = new StreetView(this, layout.frame);
+    this.gameHud?.destroy();
+    const computer = this.services?.adapter.deviceType === 'desktop';
+    this.gameHud = new GameHud(this, layout, () => this.openPause(), computer);
+    this.feedback?.setLayout(layout);
+    if (this.simState) this.renderSnapshot(this.simState);
+  }
+
+  private openPause(): void {
+    const { services, simState } = this;
+    if (!services) return;
+    this.scene.pause();
+    this.scene.launch(SCENE_KEYS.PAUSE, { services, simState: simState ?? undefined });
   }
 
   update(_time: number, deltaMs: number): void {
@@ -163,13 +166,13 @@ export class Game extends Phaser.Scene {
       steps < TUNING.MAX_FRAME_STEPS &&
       !feedback.frozen
     ) {
-      const result = step(this.simState, this.pendingCommands, TUNING.SIM_DT);
+      const result = step(this.simState, this.controls.take(), TUNING.SIM_DT);
       this.simState = result.state;
-      this.pendingCommands = [];
       for (const event of result.events) {
         feedback.onEvent(event, this.simState);
         this.onSimEvent(event, gameHud);
       }
+      this.controls.afterStep(result.events);
       this.accumulatorS -= TUNING.SIM_DT;
       steps += 1;
 
@@ -222,7 +225,7 @@ export class Game extends Phaser.Scene {
 
   private onSimEvent(event: SimEvent, gameHud: GameHud): void {
     if (event.kind === 'placeRejected') {
-      gameHud.shakeReject(this.selectedType);
+      gameHud.reject(event, this.controls.selected);
     } else if (event.kind === 'crateCollected') {
       gameHud.holdSlot.showToast(
         event.powerUp === null ? `+${event.coins} coins` : `${POWER_UP_LOOK[event.powerUp].name}!`,
@@ -239,19 +242,25 @@ export class Game extends Phaser.Scene {
   }
 
   private renderSnapshot(state: SimState): void {
-    this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state), this.selectedType);
+    const frame = this.gameHud?.layout.frame;
+    if (!frame) return;
+    const { controls } = this;
+    // Lets the smoke tests wait for the countdown to end, whatever the machine's frame rate.
+    if (this.game.canvas.dataset.run !== state.status) this.game.canvas.dataset.run = state.status;
+    this.gameHud?.hints.setLaneKeys(controls.laneKeyLook(state.tutorialActive));
+    this.gameHud?.update(state, this.time.now, this.getTutorialPrompt(state), controls.selected);
     this.thief?.update(
       state.runner,
       state.activePowerUp === 'radar',
       thiefSkin(state.busts),
       state.status === 'bust_hold',
     );
-    this.lootLayer?.update(state, this.time.now);
+    this.lootLayer?.update(state, this.time.now, frame.top < 0);
     const dogBarked = this.obstacleLayer?.update(state, this.time.now) ?? false;
     this.feedback?.onFrame(state, dogBarked);
-    this.chaser?.update(state);
-    this.netIcon?.setVisible(state.safetyNetLevel > 0 && !state.safetyNetUsed);
-    this.road?.update(state.distanceM);
+    this.passages?.update(state, this.time.now, frame);
+    this.chaser?.update(state, this.time.now, frame.bottom);
+    this.street?.update(state.distanceM);
     const music = this.services?.getMusic();
     music?.setHeat(state.heat);
     music?.setDucked(state.runner.stunRemainingS > 0);
@@ -272,7 +281,7 @@ export class Game extends Phaser.Scene {
       return 'Chef Bruno is closing in!';
     }
     if (state.clockS <= 5) {
-      return 'Tap the road to drop.';
+      return this.controls.dropPrompt();
     }
     if (state.clockS <= 15) {
       return 'Block his lane!';

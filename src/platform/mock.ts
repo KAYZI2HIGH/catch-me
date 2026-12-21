@@ -1,14 +1,23 @@
 import type { SaveData } from '../core/meta/save';
-import type { AdResult, Capabilities, PlatformAdapter, RewardedReason } from './PlatformAdapter';
+import { guessDeviceType } from './device';
+import type {
+  AdResult,
+  Capabilities,
+  DeviceType,
+  PlatformAdapter,
+  RewardedReason,
+} from './PlatformAdapter';
 
 export interface MockPlatformOptions {
   capabilities?: Capabilities;
   initialSave?: SaveData | null;
+  deviceType?: DeviceType;
 }
 
 export class MockPlatformAdapter implements PlatformAdapter {
   readonly id = 'mock';
   readonly capabilities: Capabilities;
+  readonly deviceType: DeviceType;
 
   private memorySave: SaveData | null;
   private nextAdResult: AdResult = 'completed';
@@ -23,6 +32,7 @@ export class MockPlatformAdapter implements PlatformAdapter {
       persistentSave: true,
       leaderboards: false,
     };
+    this.deviceType = options.deviceType ?? guessDeviceType();
     this.memorySave = options.initialSave ?? null;
   }
 

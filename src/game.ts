@@ -20,8 +20,8 @@ export function startGame(parent: string, adapter: PlatformAdapter): Phaser.Game
     disableContextMenu: true,
     backgroundColor: PALETTE.UI_PANEL_HEX,
     scale: {
-      mode: Phaser.Scale.FIT,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
+      // Fills the window: 540 units wide or 960 high, and more of the other.
+      mode: Phaser.Scale.EXPAND,
       width: LOGICAL_WIDTH,
       height: LOGICAL_HEIGHT,
     },

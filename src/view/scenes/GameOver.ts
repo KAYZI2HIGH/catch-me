@@ -3,10 +3,11 @@ import { getReviveKeyCost } from '../../core/revive';
 import type { RunSummary, SimState } from '../../core/state';
 import { TUNING } from '../../core/tuning';
 import type { AdResult } from '../../platform/PlatformAdapter';
-import { formatNumber } from '../copy';
+import { formatNumber, keyCount } from '../copy';
 import { bankRun, startRun } from '../flow';
 import { ASSET_KEYS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
+import { columns, contentArea, drawStack, type Block } from '../ui/columns';
 import {
   button,
   CREAM_HEX,
@@ -14,13 +15,14 @@ import {
   GOLD_HEX,
   INK_HEX,
   panel,
-  roadBackdrop,
   setScreenName,
   text,
-  type UiButton,
+  type ButtonOptions,
 } from '../ui/kit';
+import { drawKeyPrices } from '../ui/keyPrices';
 import { TYPE } from '../ui/theme';
-import { MetaScene } from './MetaScene';
+import type { ViewFrame } from '../viewport';
+import { LIST_COVER, MetaScene } from './MetaScene';
 
 /** Buttons wake up after this, so taps meant for the road do not choose anything. */
 const ARM_MS = 400;
@@ -35,164 +37,208 @@ export class GameOver extends MetaScene {
   /** True once a button has taken the player away, so a run is never banked twice. */
   private leaving = false;
   private doubled = false;
+  /** An ad that could not be shown takes its offer away. */
+  private noRevive = false;
+  private noDouble = false;
 
   constructor() {
     super(SCENE_KEYS.GAME_OVER);
   }
 
-  protected build(services: AppServices): void {
-    const { lastRun: run, simState } = this.payload;
+  protected override enter(services: AppServices): boolean {
+    const { lastRun, simState } = this.payload;
     this.adShowing = false;
     this.leaving = false;
     this.doubled = false;
-    if (!run || !simState) {
+    this.noRevive = false;
+    this.noDouble = false;
+    if (!lastRun || !simState) {
       this.scene.start(SCENE_KEYS.MENU, { services });
-      return;
+      return false;
     }
     this.input.enabled = false;
     this.time.delayedCall(ARM_MS, () => (this.input.enabled = true));
-    setScreenName(this, 'Game Over');
-    const coinsText = this.buildSummary(services, run);
-    this.buildOffers(services, run, simState, coinsText);
-
-    button(this, 180, 853, 320, 84, { label: 'Run again', fill: PALETTE.UI_TEXT }, () =>
-      this.leave(services, run, 'run'),
-    );
-    button(
-      this,
-      436,
-      853,
-      168,
-      84,
-      { label: 'Menu', fill: PALETTE.UI_TEXT, fontSize: 24, sfx: SFX_KEYS.UI_BACK },
-      () => this.leave(services, run, 'results'),
-    );
+    return true;
   }
 
-  private buildSummary(services: AppServices, run: RunSummary): Phaser.GameObjects.Text {
+  protected draw(services: AppServices, frame: ViewFrame): void {
+    const { lastRun: run, simState } = this.payload;
+    if (!run || !simState) return;
+    setScreenName(this, 'Game Over');
+    this.backdrop(frame, LIST_COVER);
+    const summary: Block[] = [
+      { h: 140, draw: (x, y) => this.title(x, y) },
+      { h: 290, draw: (x, y) => this.scoreCard(services, run, x, y) },
+    ];
+    const offers = [...this.offers(services, run, simState), this.exits(services, run)];
+    const { two, leftX, rightX } = columns(frame);
+    const { top, bottom } = contentArea(frame, 20);
+    if (two) {
+      drawStack(summary, leftX, top, bottom, 24);
+      drawStack(offers, rightX, top, bottom, 24);
+    } else {
+      drawStack([...summary, ...offers], leftX, top, bottom, 24);
+    }
+  }
+
+  private title(x: number, y: number): void {
+    this.add.image(x + 70, y + 70, ASSET_KEYS.THIEF_JUMP);
+    text(this, x + 152, y + 54, 'He got away!', TYPE.TITLE, CREAM_HEX, 0);
+    const line = `The gap hit ${TUNING.ESCAPE_GAP_M} m.`;
+    flatText(this, x + 152, y + 94, line, TYPE.SMALL, CREAM_HEX, 0);
+  }
+
+  private scoreCard(services: AppServices, run: RunSummary, x: number, y: number): void {
     const { bestScore } = services.getSave();
     const newBest = run.score > bestScore;
-    const { width, height } = this.scale;
-    roadBackdrop(this);
-    this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL, 0.5);
-    this.add.image(94, 108, ASSET_KEYS.THIEF_JUMP);
-    text(this, 176, 82, 'He got away!', TYPE.TITLE, CREAM_HEX, 0);
-    flatText(this, 178, 128, `The gap hit ${TUNING.ESCAPE_GAP_M} m.`, TYPE.BODY, CREAM_HEX, 0);
-
-    panel(this, 20, 196, 500, 286, { tape: true });
-    flatText(this, 270, 239, 'Score', TYPE.BODY);
+    const cx = x + 250;
+    panel(this, x, y, 500, 290, { tape: true });
+    flatText(this, cx, y + 42, 'Score', TYPE.SMALL);
     const color = newBest ? GOLD_HEX : CREAM_HEX;
-    flatText(this, 270, 292, formatNumber(run.score), TYPE.HERO, color, 0.5, 60);
+    flatText(this, cx, y + 98, formatNumber(run.score), TYPE.HERO, color);
     const best = `${newBest ? 'Old best' : 'Best'} ${formatNumber(bestScore)}`;
-    flatText(this, 270, 345, best, TYPE.BODY);
+    flatText(this, cx, y + 150, best, TYPE.SMALL);
     if (newBest) {
-      panel(this, 366, 222, 132, 38, { fill: PALETTE.GO, radius: 10 }).setAngle(6);
-      flatText(this, 432, 241, 'NEW BEST', TYPE.COST, INK_HEX).setAngle(6);
+      panel(this, x + 342, y + 28, 142, 42, { fill: PALETTE.GO, radius: 10 }).setAngle(6);
+      flatText(this, x + 413, y + 49, 'NEW BEST', TYPE.LABEL, INK_HEX).setAngle(6);
     }
-    const tile = (x: number, value: string, label: string): Phaser.GameObjects.Text => {
-      panel(this, x, 372, 150, 92, { fill: PALETTE.ROAD, radius: 20 });
-      flatText(this, x + 75, 438, label, TYPE.SMALL);
-      return flatText(this, x + 75, 406, value, TYPE.BUTTON);
+    const tile = (
+      i: number,
+      value: string,
+      label: string,
+      valueColor: string = CREAM_HEX,
+    ): void => {
+      const left = x + 16 + i * 159;
+      panel(this, left, y + 178, 151, 96, { fill: PALETTE.ROAD, radius: 20 });
+      flatText(this, left + 75, y + 212, value, TYPE.BUTTON, valueColor);
+      flatText(this, left + 75, y + 246, label, TYPE.SMALL);
     };
-    tile(37, `${formatNumber(run.distanceM)} m`, 'Distance');
-    tile(195, `${run.busts}`, 'Busts');
-    return tile(353, formatNumber(run.coins), 'Coins');
+    tile(0, `${formatNumber(run.distanceM)} m`, 'Distance');
+    tile(1, `${run.busts}`, 'Busts');
+    const coins = run.coins * (this.doubled ? 2 : 1);
+    tile(2, formatNumber(coins), 'Coins', this.doubled ? GOLD_HEX : CREAM_HEX);
   }
 
-  private buildOffers(
-    services: AppServices,
-    run: RunSummary,
-    simState: SimState,
-    coinsText: Phaser.GameObjects.Text,
-  ): void {
+  /** GDD §10.5 order. Offers that do not apply are left out, so the stack closes up. */
+  private offers(services: AppServices, run: RunSummary, simState: SimState): Block[] {
+    // Doubling settles the run, so it can no longer be revived.
+    if (this.doubled) return [];
     const ads = services.adapter.capabilities.rewardedAds;
-    const offers: UiButton[] = [];
-    const hideAll = (): void => offers.forEach((offer) => offer.setVisible(false));
-
-    if (ads && !simState.adReviveUsed) {
-      const offer = button(
-        this,
-        270,
-        552,
-        488,
-        92,
-        {
-          label: 'Revive',
-          note: 'Watch an ad, free',
-          icon: UI_KEYS.AD,
-          iconSize: 52,
-          fontSize: 34,
-        },
-        () => {
+    const out: Block[] = [];
+    const adRevive = ads && !simState.adReviveUsed && !this.noRevive;
+    if (adRevive) {
+      const look = {
+        label: 'Revive',
+        note: 'Watch an ad, free',
+        icon: UI_KEYS.AD,
+        iconSize: 56,
+        fontSize: 34,
+      };
+      out.push(
+        this.offer(104, look, () => {
           this.rewarded(services, 'revive', (result) => {
             if (result === 'completed') this.revive(services, simState, 'ad');
-            else if (result === 'unavailable') offer.setVisible(false);
+            else if (result === 'unavailable') this.noRevive = this.redrawn();
           });
-        },
+        }),
       );
-      offers.push(offer);
     }
-
-    const { keys } = services.getSave();
-    const cost = getReviveKeyCost(simState.keyRevivesUsed);
-    const canPay = keys >= cost;
-    offers.push(
-      button(
-        this,
-        270,
-        660,
-        488,
-        80,
-        {
-          label: `Revive: ${cost} ${cost === 1 ? 'key' : 'keys'}`,
-          note: `You have ${keys} ${keys === 1 ? 'key' : 'keys'}`,
-          icon: UI_KEYS.KEY,
-          iconSize: 50,
-          fontSize: 26,
-          fill: canPay ? PALETTE.RUNNER_TEAL : PALETTE.ROAD,
-          ...(canPay ? {} : { color: CREAM_HEX, sfx: SFX_KEYS.UI_BUZZ }),
-        },
-        () => {
-          if (this.adShowing || this.leaving) return;
-          const paid = payKeyRevive(services.getSave(), simState.keyRevivesUsed);
-          if (!paid.ok) return;
-          void services.updateSave(paid.save);
-          this.revive(services, simState, 'key');
-        },
-      ),
-    );
-
-    if (ads && run.coins > 0) {
-      const offer = button(
-        this,
-        270,
-        754,
-        488,
-        76,
-        {
-          label: 'Double coins',
-          note: `Watch an ad: ${formatNumber(run.coins)} becomes ${formatNumber(run.coins * 2)}`,
-          icon: UI_KEYS.AD,
-          iconSize: 44,
-          fontSize: 26,
-          fill: PALETTE.UI_TEXT,
-        },
-        () => {
+    out.push(this.keyOffer(services, simState, !adRevive));
+    if (ads && run.coins > 0 && !this.noDouble) {
+      const look = {
+        label: 'Double coins',
+        note: `Watch an ad: ${formatNumber(run.coins)} becomes ${formatNumber(run.coins * 2)}`,
+        icon: UI_KEYS.AD,
+        iconSize: 46,
+        fontSize: 26,
+        fill: PALETTE.UI_TEXT,
+      };
+      out.push(
+        this.offer(96, look, () => {
           this.rewarded(services, 'double_coins', (result) => {
             if (result === 'completed') {
-              // Doubling settles the run, so it can no longer be revived.
-              this.doubled = true;
-              coinsText.setText(formatNumber(run.coins * 2)).setColor(GOLD_HEX);
               this.sound.play(SFX_KEYS.COIN);
-              hideAll();
+              this.doubled = this.redrawn();
             } else if (result === 'unavailable') {
-              offer.setVisible(false);
+              this.noDouble = this.redrawn();
             }
           });
-        },
+        }),
       );
-      offers.push(offer);
     }
+    return out;
+  }
+
+  private offer(h: number, look: ButtonOptions, onTap: () => void): Block {
+    return { h, draw: (x, y) => button(this, x + 250, y + h / 2, 500, h, look, onTap) };
+  }
+
+  /** Revive with keys; the big yellow button when there is no ad to offer. */
+  private keyOffer(services: AppServices, simState: SimState, primary: boolean): Block {
+    const { keys } = services.getSave();
+    const used = simState.keyRevivesUsed;
+    const cost = getReviveKeyCost(used);
+    const canPay = keys >= cost;
+    const ready = primary ? PALETTE.VAN_YELLOW : PALETTE.RUNNER_TEAL;
+    const color = canPay ? INK_HEX : CREAM_HEX;
+    const h = primary ? 104 : 96;
+    const offer = this.offer(
+      h,
+      {
+        label: 'Revive',
+        note: `You have ${keyCount(keys)}`,
+        icon: UI_KEYS.KEY,
+        iconSize: 48,
+        fontSize: primary ? 32 : 28,
+        fill: canPay ? ready : PALETTE.ROAD,
+        alignLeft: true,
+        color,
+        ...(canPay ? {} : { sfx: SFX_KEYS.UI_BUZZ }),
+      },
+      () => {
+        if (this.adShowing || this.leaving) return;
+        const paid = payKeyRevive(services.getSave(), used);
+        if (!paid.ok) return;
+        void services.updateSave(paid.save);
+        this.revive(services, simState, 'key');
+      },
+    );
+    return {
+      h,
+      draw: (x, y) => {
+        offer.draw(x, y);
+        drawKeyPrices(this, used, color, x + 352, y + h / 2);
+      },
+    };
+  }
+
+  private exits(services: AppServices, run: RunSummary): Block {
+    return {
+      h: 88,
+      draw: (x, y) => {
+        // Never an offer: a stray key must not start an ad or spend keys (GDD §10.6).
+        const again = {
+          label: 'Run again',
+          fill: PALETTE.UI_TEXT,
+          fontSize: 29,
+          focusFirst: true,
+        };
+        button(this, x + 159, y + 44, 318, 88, again, () => this.leave(services, run, 'run'));
+        const menu = {
+          label: 'Menu',
+          fill: PALETTE.UI_TEXT,
+          fontSize: 26,
+          sfx: SFX_KEYS.UI_BACK,
+        };
+        button(this, x + 415, y + 44, 170, 88, menu, () => this.leave(services, run, 'results'));
+      },
+    };
+  }
+
+  /** Draws again on the next frame, once the caller has stored what changed. */
+  private redrawn(): true {
+    this.time.delayedCall(0, () => this.redraw());
+    return true;
   }
 
   private revive(services: AppServices, simState: SimState, reviveSource: 'ad' | 'key'): void {

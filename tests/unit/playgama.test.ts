@@ -65,6 +65,14 @@ describe('Playgama startup', () => {
     expect(sdk.platform.sendMessage).toHaveBeenCalledExactlyOnceWith('game_ready');
   });
 
+  it('takes the device type from the SDK, and treats an unknown device as touch', async () => {
+    const { sdk } = createFakeBridge();
+    const adapter = new PlaygamaPlatformAdapter(sdk);
+    expect(adapter.deviceType).toBe('mobile');
+    await startPlatform(adapter);
+    expect(adapter.deviceType).toBe('desktop');
+  });
+
   it('reports progress, and game_ready only once', async () => {
     const { sdk, adapter } = await started();
     adapter.setLoadingProgress(40);

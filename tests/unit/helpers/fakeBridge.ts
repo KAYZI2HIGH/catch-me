@@ -54,6 +54,7 @@ export function createFakeBridge() {
     initialize: vi.fn(() => Promise.resolve()),
     setGameLoadingProgress: vi.fn(),
     platform,
+    device: { type: 'desktop' as const },
     advertisement,
     storage,
   } satisfies BridgeSdk;

@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
 import { audioUrl, MUSIC_ASSETS, SFX_ASSETS, SHEET_ASSETS, SVG_ASSETS, svgUrl } from '../assets';
+import { queueSideArt } from '../sideArt';
+import { frameScene } from '../stage';
+import { viewFrame } from '../viewport';
 import { buildSpriteSheet } from '../spriteSheet';
 import { PALETTE, SCENE_KEYS } from '../keys';
 import { FONT_FILES, FONT_STACK } from '../ui/theme';
@@ -26,6 +29,7 @@ export class Boot extends Phaser.Scene {
         height: asset.height,
       });
     }
+    if (viewFrame(this.scale.width, this.scale.height).side > 0) queueSideArt(this);
     for (const key of [...SFX_ASSETS, ...MUSIC_ASSETS]) {
       this.load.audio(key, audioUrl(key));
     }
@@ -33,12 +37,14 @@ export class Boot extends Phaser.Scene {
 
   create(): void {
     buildSpriteSheet(this.textures, SHEET_ASSETS);
-    const { width, height } = this.scale;
+    const { width, height, left, top } = frameScene(this);
+    const cx = left + width / 2;
+    const cy = top + height / 2;
     let cancelled = false;
 
-    this.add.rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL);
+    this.add.rectangle(cx, cy, width, height, PALETTE.UI_PANEL);
     this.add
-      .text(width / 2, height / 2, 'CATCH ME\nLoading...', {
+      .text(cx, cy, 'CATCH ME\nLoading...', {
         fontFamily: FONT_STACK.DISPLAY,
         fontSize: '32px',
         color: PALETTE.UI_TEXT_HEX,

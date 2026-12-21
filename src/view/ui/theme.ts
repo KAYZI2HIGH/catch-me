@@ -32,7 +32,10 @@ interface TypeToken {
   stroke: number;
 }
 
-/** Type scale from the design handoff (board "2. Design tokens"). */
+/**
+ * Type scale from the design handoff (board "2. Design tokens"). Nothing a player must read is
+ * under 20 units, which is 12 px on the smallest phone (DECISIONS 2026-12-20).
+ */
 export const TYPE = {
   BANNER: { family: FONT_FAMILIES.DISPLAY, size: 88, stroke: 8 },
   HERO: { family: FONT_FAMILIES.DISPLAY, size: 72, stroke: 8 },
@@ -42,8 +45,8 @@ export const TYPE = {
   BUTTON: { family: FONT_FAMILIES.DISPLAY, size: 28, stroke: 0 },
   LABEL: { family: FONT_FAMILIES.DISPLAY, size: 20, stroke: 0 },
   COST: { family: FONT_FAMILIES.DISPLAY, size: 16, stroke: 0 },
-  BODY: { family: FONT_FAMILIES.BODY, size: 18, stroke: 0 },
-  SMALL: { family: FONT_FAMILIES.BODY_BOLD, size: 16, stroke: 0 },
+  BODY: { family: FONT_FAMILIES.BODY, size: 20, stroke: 0 },
+  SMALL: { family: FONT_FAMILIES.BODY_BOLD, size: 20, stroke: 0 },
 } as const satisfies Record<string, TypeToken>;
 
 export function textStyle(
@@ -58,4 +61,12 @@ export function textStyle(
     ...(token.stroke > 0 ? { stroke: PALETTE.UI_PANEL_HEX, strokeThickness: token.stroke } : {}),
     ...extra,
   };
+}
+
+/** Display type without an outline, for text on chips, tiles and buttons. */
+export function displayStyle(
+  size: number,
+  color: string = PALETTE.UI_TEXT_HEX,
+): Phaser.Types.GameObjects.Text.TextStyle {
+  return textStyle({ family: FONT_FAMILIES.DISPLAY, size, stroke: 0 }, color);
 }

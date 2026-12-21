@@ -17,6 +17,7 @@ export interface BridgeSdk {
       listener: (value: boolean) => void,
     ): unknown;
   };
+  readonly device: { readonly type: 'desktop' | 'mobile' | 'tablet' | 'tv' };
   readonly advertisement: {
     readonly isInterstitialSupported: boolean;
     readonly isRewardedSupported: boolean;

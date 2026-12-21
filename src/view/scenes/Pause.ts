@@ -2,11 +2,18 @@ import { toRunSummary } from '../../core/sim';
 import { bankRun, startRun, toggleSound } from '../flow';
 import { PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
+import { drawPauseControls, PAUSE_CONTROLS } from '../ui/ControlsList';
 import { button, panel, setScreenName, text, type ButtonOptions } from '../ui/kit';
 import { TYPE } from '../ui/theme';
+import type { ViewFrame } from '../viewport';
 import { MetaScene } from './MetaScene';
 
-/** Canvas board "7. Pause overlay". */
+const PANEL_W = 466;
+const PANEL_H = 566;
+const PANEL_GAP = 12;
+const BOTH_PANELS_FROM_W = 948;
+
+/** Design boards "Pause / B, D, E", over the dimmed run. */
 export class Pause extends MetaScene {
   protected override readonly music = undefined;
 
@@ -14,63 +21,79 @@ export class Pause extends MetaScene {
     super(SCENE_KEYS.PAUSE);
   }
 
-  protected build(services: AppServices): void {
-    const { width, height } = this.scale;
-    const { simState } = this.payload;
+  protected draw(services: AppServices, frame: ViewFrame): void {
     setScreenName(this, 'Paused');
-    this.add
-      .rectangle(width / 2, height / 2, width, height, PALETTE.UI_PANEL, 0.6)
-      .setInteractive();
-    panel(this, 45, 232, 450, 560, { tape: true, stroke: PALETTE.ROAD, radius: 32 });
-    text(this, 270, 308, 'Paused', TYPE.TITLE, undefined, 0.5, { fontSize: '46px' });
+    this.cover(frame, 0.6).setInteractive();
+    // On a computer with room for both, the key list stands beside the panel.
+    const keys = services.adapter.deviceType === 'desktop' && frame.width >= BOTH_PANELS_FROM_W;
+    const cx = keys ? 270 - (PAUSE_CONTROLS.w + PANEL_GAP) / 2 : 270;
+    const x = cx - PANEL_W / 2;
+    const y = Math.round((frame.top + frame.bottom - PANEL_H) / 2);
+    if (keys) drawPauseControls(this, x + PANEL_W + PANEL_GAP, y);
+    panel(this, x, y, PANEL_W, PANEL_H, { tape: true, stroke: PALETTE.ROAD });
+    text(this, cx, y + 78, 'Paused', TYPE.TITLE, undefined, 0.5, { fontSize: '46px' });
 
-    /** A run left early still counts, except the tutorial run, which starts over. */
-    const abandon = (then: 'run' | 'results', go: () => void): void => {
-      this.scene.stop(SCENE_KEYS.GAME);
-      const result =
-        simState && !simState.tutorialActive
-          ? bankRun(services, toRunSummary(simState), { abandoned: true })
-          : null;
-      if (result && result.completedMissionSets > 0) {
-        const celebrate = { kind: 'set', then } as const;
-        this.scene.start(SCENE_KEYS.CELEBRATE, { services, result, celebrate });
-      } else {
-        go();
-      }
+    const row = (cy: number, h: number, options: ButtonOptions, onTap: () => void): void => {
+      button(this, cx, y + cy, 400, h, options, onTap);
     };
-    const row = (y: number, h: number, options: ButtonOptions, onTap: () => void): void => {
-      button(this, 270, y, 388, h, options, onTap);
-    };
-    row(418, 92, { label: 'Resume', icon: UI_KEYS.PLAY, fontSize: 32 }, () => {
-      setScreenName(this, 'Game');
-      this.scene.resume(SCENE_KEYS.GAME);
-      this.scene.stop();
-    });
-    row(528, 76, { label: 'Restart', fill: PALETTE.UI_TEXT, fontSize: 26 }, () => {
-      abandon('run', () => startRun(this, services));
+    row(
+      188,
+      104,
+      { label: 'Resume', icon: UI_KEYS.PLAY, iconSize: 44, fontSize: 34, focusFirst: true },
+      () => this.resumeRun(),
+    );
+    row(298, 84, { label: 'Restart', fill: PALETTE.UI_TEXT, fontSize: 26 }, () => {
+      this.abandon(services, 'run', () => startRun(this, services));
     });
     const muted = services.isAudioMuted();
     row(
-      628,
-      76,
+      398,
+      84,
       {
         label: muted ? 'Sound off' : 'Sound on',
         icon: muted ? UI_KEYS.SOUND_OFF : UI_KEYS.SOUND_ON,
+        iconSize: 44,
         fill: PALETTE.UI_TEXT,
         fontSize: 26,
       },
       () => {
         toggleSound(services);
-        this.scene.restart(this.payload);
+        this.redraw();
       },
     );
     row(
-      728,
-      76,
+      498,
+      84,
       { label: 'Quit to menu', fill: PALETTE.CHASER_RED, fontSize: 26, sfx: SFX_KEYS.UI_BACK },
       () => {
-        abandon('results', () => this.scene.start(SCENE_KEYS.MENU, { services }));
+        this.abandon(services, 'results', () => this.scene.start(SCENE_KEYS.MENU, { services }));
       },
     );
+  }
+
+  protected override resumeRun(): void {
+    setScreenName(this, 'Game');
+    this.scene.resume(SCENE_KEYS.GAME);
+    this.scene.stop();
+  }
+
+  protected override goBack(): void {
+    this.resumeRun();
+  }
+
+  /** A run left early still counts, except the tutorial run, which starts over. */
+  private abandon(services: AppServices, then: 'run' | 'results', go: () => void): void {
+    const { simState } = this.payload;
+    this.scene.stop(SCENE_KEYS.GAME);
+    const result =
+      simState && !simState.tutorialActive
+        ? bankRun(services, toRunSummary(simState), { abandoned: true })
+        : null;
+    if (result && result.completedMissionSets > 0) {
+      const celebrate = { kind: 'set', then } as const;
+      this.scene.start(SCENE_KEYS.CELEBRATE, { services, result, celebrate });
+    } else {
+      go();
+    }
   }
 }

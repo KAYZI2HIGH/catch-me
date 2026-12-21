@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { TUNING } from '../../core/tuning';
 import { ASSET_KEYS, DEPTHS, UI_KEYS } from '../keys';
-import { HUD_LAYOUT } from '../ui/hudLayout';
+import type { HudLayout } from '../ui/hudLayout';
 
 /** Pool sizes add up to 27 pieces, inside the 30-particle budget (AGENTS §8). */
 const DUST_POOL = 6;
@@ -33,6 +33,8 @@ export class Effects {
   private readonly starRing: Ring;
   private readonly coinRing: Ring;
   private readonly banner: Phaser.GameObjects.Image;
+  /** Where collected coins fly to: the coin counter, which moves with the window's shape. */
+  private coinHome = { x: 0, y: 0 };
 
   constructor(private readonly scene: Phaser.Scene) {
     const ring = (key: string, count: number, depth: number = DEPTHS.FX): Ring =>
@@ -45,6 +47,10 @@ export class Effects {
     this.starRing = ring(ASSET_KEYS.FX_HIT_STAR, STAR_POOL);
     this.coinRing = ring(UI_KEYS.COIN, COIN_POOL);
     this.banner = this.image(ASSET_KEYS.FX_BUST_BANNER, DEPTHS.HUD + 5);
+  }
+
+  setLayout({ COINS }: HudLayout): void {
+    this.coinHome = { x: COINS.x + 20, y: COINS.y + COINS.h / 2 };
   }
 
   /** Puff that stays with the road: it drifts down at the Runner's speed. */
@@ -90,8 +96,7 @@ export class Effects {
   /** Coins pop out in a circle, hang, then fly to the coin counter. */
   coinBurst(x: number, y: number, amount: number): void {
     const count = Math.min(BURST_COINS, amount);
-    const homeX = HUD_LAYOUT.COINS.x + 20;
-    const homeY = HUD_LAYOUT.COINS.y + HUD_LAYOUT.COINS.h / 2;
+    const { x: homeX, y: homeY } = this.coinHome;
     for (let i = 0; i < count; i++) {
       const coin = this.coinRing.take();
       if (!coin) return;
@@ -131,14 +136,14 @@ export class Effects {
     const { banner, scene } = this;
     scene.tweens.killTweensOf(banner);
     banner
-      .setPosition(scene.scale.width / 2, 330)
+      .setPosition(TUNING.LOGICAL_WIDTH_PX / 2, 330)
       .setScale(0)
       .setAlpha(1)
       .setVisible(true);
     scene.tweens.add({ targets: banner, scale: 1, duration: 300, ease: 'Back.easeOut' });
     scene.tweens.add({
       targets: banner,
-      y: -160,
+      y: -340,
       delay: 1000,
       duration: 200,
       ease: 'Quad.easeIn',

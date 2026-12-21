@@ -2,12 +2,23 @@ import Phaser from 'phaser';
 import type { ObstacleType, SimState } from '../../core/state';
 import { OBSTACLES } from '../../core/tuning';
 import { DEPTHS, PALETTE, trayIconKey, UI_KEYS } from '../keys';
-import { HUD_LAYOUT, TRAY_ORDER } from './hudLayout';
-import { TYPE, textStyle } from './theme';
+import type { Parts } from '../stage';
+import { TRAY, TRAY_ORDER } from './hudLayout';
+import { keyCap, type KeyCap } from './keyCap';
+import { displayStyle } from './theme';
+
+/** Outlines are drawn centred on an edge, so shapes are smaller than their outer size. */
+const EDGE = 6;
+const PILL = { w: 48, h: 30, dy: 27 } as const;
+const COVER_PX = TRAY.size - EDGE * 2;
 
 /** One piece of a slot, placed relative to the slot's centre. */
 interface TrayPart {
-  object: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image | Phaser.GameObjects.Text;
+  object:
+    | Phaser.GameObjects.Rectangle
+    | Phaser.GameObjects.Image
+    | Phaser.GameObjects.Text
+    | Phaser.GameObjects.Container;
   dx: number;
   dy: number;
 }
@@ -21,9 +32,15 @@ interface TraySlot {
   y: number;
   pose: { angle: number };
   tile: Phaser.GameObjects.Rectangle;
+  /** Cream outline around the selected slot. */
+  halo: Phaser.GameObjects.Rectangle;
   icon: Phaser.GameObjects.Image;
   cooldown: Phaser.GameObjects.Rectangle;
+  /** Cream line at the lower edge of the draining cover. */
+  coverEdge: TrayPart;
   lock: Phaser.GameObjects.Image;
+  /** Number key that selects the slot, on computers. */
+  cap: KeyCap | null;
   pill: Phaser.GameObjects.Rectangle;
   cost: Phaser.GameObjects.Text;
   // Last drawn state, so objects are only touched when something changes.
@@ -38,16 +55,20 @@ export class ObstacleTray {
   private readonly scene: Phaser.Scene;
   private readonly slots: TraySlot[] = [];
 
-  constructor(scene: Phaser.Scene) {
+  constructor(
+    scene: Phaser.Scene,
+    private readonly owned: Parts,
+    private readonly showKeys: boolean,
+  ) {
     this.scene = scene;
-    const { x0, step, y, size } = HUD_LAYOUT.TRAY;
+    const { x0, step, y, size } = TRAY;
     TRAY_ORDER.forEach((type, i) => {
-      this.slots.push(this.createSlot(type, x0 + step * i + size / 2, y + size / 2));
+      this.slots.push(this.createSlot(type, i + 1, x0 + step * i + size / 2, y + size / 2));
     });
   }
 
   update(state: SimState, selected: ObstacleType): void {
-    const { selectedRise, size } = HUD_LAYOUT.TRAY;
+    const { selectedRise } = TRAY;
     for (const slot of this.slots) {
       const spec = OBSTACLES[slot.type];
       const locked = !state.unlockedObstacles.includes(slot.type);
@@ -61,27 +82,39 @@ export class ObstacleTray {
       if (isSelected !== slot.shownSelected) {
         slot.shownSelected = isSelected;
         slot.y = isSelected ? slot.baseY - selectedRise : slot.baseY;
+        slot.halo.setVisible(isSelected);
         this.placeParts(slot);
-        slot.tile.setStrokeStyle(6, isSelected ? PALETTE.UI_TEXT : PALETTE.UI_PANEL);
+        this.paintTile(slot, isSelected, locked, affordable);
       }
       if (locked !== slot.shownLocked) {
         slot.shownLocked = locked;
-        slot.tile.setAlpha(locked ? 0.72 : 1);
         slot.icon.setVisible(!locked);
         slot.lock.setVisible(locked);
         slot.pill.setVisible(!locked);
         slot.cost.setVisible(!locked);
+        slot.cap?.setLook(locked ? 'disabled' : 'normal');
+        this.paintTile(slot, isSelected, locked, affordable);
       }
       if (affordable !== slot.shownAffordable) {
         slot.shownAffordable = affordable;
         slot.pill.setFillStyle(affordable ? PALETTE.CHAOS : PALETTE.WARNING);
         slot.icon.setAlpha(affordable ? 1 : 0.45);
+        this.paintTile(slot, isSelected, locked, affordable);
       }
       if (cooldown !== slot.shownCooldown) {
         slot.shownCooldown = cooldown;
-        slot.cooldown.setVisible(cooldown > 0).setSize(size - 12, (size - 12) * cooldown);
+        const h = COVER_PX * cooldown;
+        slot.cooldown.setVisible(cooldown > 0).setSize(COVER_PX, h);
+        slot.coverEdge.dy = -COVER_PX / 2 + h;
+        slot.coverEdge.object.setVisible(cooldown > 0);
+        this.placeParts(slot);
       }
     }
+  }
+
+  /** Before the pieces are destroyed: a shake still running would move them. */
+  stopShaking(): void {
+    for (const slot of this.slots) this.scene.tweens.killTweensOf(slot.pose);
   }
 
   shakeReject(type: ObstacleType): void {
@@ -103,6 +136,13 @@ export class ObstacleTray {
     });
   }
 
+  /** Yellow when selected, cream when ready, road blue when too dear, ink when locked. */
+  private paintTile(slot: TraySlot, selected: boolean, locked: boolean, affordable: boolean): void {
+    const ready = affordable ? PALETTE.UI_TEXT : PALETTE.ROAD;
+    const open = selected && affordable ? PALETTE.VAN_YELLOW : ready;
+    slot.tile.setFillStyle(locked ? PALETTE.UI_PANEL : open);
+  }
+
   /** Positions every piece around the slot's centre, turned by the shake angle. */
   private placeParts(slot: TraySlot): void {
     const { angle } = slot.pose;
@@ -116,38 +156,53 @@ export class ObstacleTray {
     }
   }
 
-  private createSlot(type: ObstacleType, cx: number, cy: number): TraySlot {
-    const { size } = HUD_LAYOUT.TRAY;
-    const { w: pillW, h: pillH } = HUD_LAYOUT.COST_PILL;
-    const tile = this.scene.add
-      .rectangle(0, 0, size, size, PALETTE.ROAD)
-      .setStrokeStyle(6, PALETTE.UI_PANEL);
-    // Batch D icon, 64 px art shown at 56 px so the cost pill stays clear.
-    const icon = this.scene.add.image(0, -8, trayIconKey(type)).setDisplaySize(56, 56);
-    const cooldown = this.scene.add
-      .rectangle(0, -size / 2 + 6, size - 12, 0, PALETTE.UI_PANEL, 0.6)
+  private createSlot(type: ObstacleType, number: number, cx: number, cy: number): TraySlot {
+    const { add } = this.scene;
+    const { size } = TRAY;
+    const halo = add.rectangle(0, 0, size + 4, size + 4).setRounded(22);
+    halo.setStrokeStyle(4, PALETTE.UI_TEXT).setVisible(false);
+    const tile = add
+      .rectangle(0, 0, size - EDGE, size - EDGE, PALETTE.UI_TEXT)
+      .setRounded(17)
+      .setStrokeStyle(EDGE, PALETTE.UI_PANEL);
+    const icon = add.image(0, -7, trayIconKey(type)).setDisplaySize(54, 54);
+    const cooldown = add
+      .rectangle(0, -COVER_PX / 2, COVER_PX, 0, PALETTE.UI_PANEL, 0.72)
       .setOrigin(0.5, 0)
       .setVisible(false);
-    const lock = this.scene.add.image(0, 0, UI_KEYS.LOCK).setDisplaySize(52, 52);
-    const pillY = size / 2 - pillH / 2 + 4;
-    const pill = this.scene.add
-      .rectangle(0, pillY, pillW, pillH, PALETTE.CHAOS)
-      .setStrokeStyle(3, PALETTE.UI_PANEL);
-    const cost = this.scene.add
-      .text(0, pillY, `${OBSTACLES[type].chaosCost}`, textStyle(TYPE.COST))
+    const edge = add.rectangle(0, 0, COVER_PX, 4, PALETTE.UI_TEXT).setVisible(false);
+    const lock = add.image(0, 0, UI_KEYS.LOCK).setDisplaySize(38, 38);
+    const pill = add
+      .rectangle(0, PILL.dy, PILL.w - 4, PILL.h - 4, PALETTE.CHAOS)
+      .setRounded(13)
+      .setStrokeStyle(4, PALETTE.UI_PANEL);
+    const cost = add
+      .text(0, PILL.dy, `${OBSTACLES[type].chaosCost}`, displayStyle(20, PALETTE.UI_PANEL_HEX))
       .setOrigin(0.5);
     // Layered by kind across all slots (shapes, icons, shapes, text) so the GPU batches them.
+    halo.setDepth(DEPTHS.HUD);
     tile.setDepth(DEPTHS.HUD);
     icon.setDepth(DEPTHS.HUD + 1);
     lock.setDepth(DEPTHS.HUD + 1);
     cooldown.setDepth(DEPTHS.HUD + 2);
-    pill.setDepth(DEPTHS.HUD + 2);
-    cost.setDepth(DEPTHS.HUD + 3);
-    const parts: TrayPart[] = [tile, icon, lock, cooldown, pill, cost].map((object) => ({
-      object,
-      dx: object.x,
-      dy: object.y,
-    }));
+    edge.setDepth(DEPTHS.HUD + 2);
+    pill.setDepth(DEPTHS.HUD + 3);
+    cost.setDepth(DEPTHS.HUD + 4);
+    const parts: TrayPart[] = [halo, tile, icon, lock, cooldown, edge, pill, cost].map(
+      (object) => ({
+        object: this.owned.add(object),
+        dx: object.x,
+        dy: object.y,
+      }),
+    );
+    let cap: KeyCap | null = null;
+    if (this.showKeys) {
+      cap = keyCap(this.scene, -39, 26, `${number}`, 'normal', { w: 26, h: 32 });
+      cap.root.setDepth(DEPTHS.HUD + 5);
+      parts.push({ object: this.owned.add(cap.root), dx: cap.root.x, dy: cap.root.y });
+    }
+    const coverEdge = parts[5];
+    if (!coverEdge) throw new Error('Tray slot parts changed order');
     return {
       type,
       baseY: cy,
@@ -155,10 +210,13 @@ export class ObstacleTray {
       y: cy,
       pose: { angle: 0 },
       parts,
+      halo,
       tile,
       icon,
       cooldown,
+      coverEdge,
       lock,
+      cap,
       pill,
       cost,
       shownSelected: null,

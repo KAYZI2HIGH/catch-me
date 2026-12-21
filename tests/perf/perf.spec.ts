@@ -1,23 +1,18 @@
 import { writeFileSync } from 'node:fs';
 import { expect, test, type CDPSession, type Locator, type Page } from '@playwright/test';
+import { tapLogical as tap } from '../e2e/helpers/canvas';
 
 /** Results go to docs/reports/perf-latest.json; the agent summarises them in a perf report. */
 const OUT = 'docs/reports/perf-latest.json';
 const MEMORY_MINUTES = Number(process.env.PERF_MEMORY_MIN ?? '15');
 const results: Record<string, unknown> = { date: new Date().toISOString() };
 
-async function tap(canvas: Locator, x: number, y: number): Promise<void> {
-  const box = await canvas.boundingBox();
-  if (!box) throw new Error('canvas missing');
-  await canvas.page().mouse.click(box.x + (x / 540) * box.width, box.y + (y / 960) * box.height);
-}
-
 async function openGame(page: Page): Promise<Locator> {
   await page.goto('/');
   const canvas = page.locator('#game-container canvas');
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Menu');
   await page.waitForTimeout(300);
-  await tap(canvas, 270, 805); // PLAY
+  await tap(canvas, 270, 726); // PLAY
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game');
   return canvas;
 }
@@ -38,9 +33,9 @@ async function playFor(canvas: Locator, ms: number): Promise<number> {
       lastLabel = label;
     }
     if (label === 'Catch Me: Game Over') {
-      await tap(canvas, 180, 853); // Run again
+      await tap(canvas, 179, 791); // Run again
     } else if (label === 'Catch Me: Set Complete') {
-      await tap(canvas, 270, 850); // Collect
+      await tap(canvas, 270, 777); // Collect
     } else if (label === 'Catch Me: Game') {
       await tap(canvas, 10 + 88 * (i % 6) + 40, 830);
       await tap(canvas, [90, 270, 450][i % 3] ?? 270, 380);

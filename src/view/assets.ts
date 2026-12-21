@@ -33,9 +33,15 @@ interface SvgAsset {
   height: number;
 }
 
+const OWN_SIZE_KEYS: ReadonlySet<string> = new Set([
+  UI_KEYS.CRATE,
+  UI_KEYS.BOLT,
+  UI_KEYS.CHASER_ARROW,
+]);
+
 /** Batch D 64 × 64 icons (board 15). */
 const ICON_KEYS: readonly string[] = [
-  ...Object.values(UI_KEYS).filter((key) => key !== UI_KEYS.CRATE),
+  ...Object.values(UI_KEYS).filter((key) => !OWN_SIZE_KEYS.has(key)),
   ...(['barrier', 'oil', 'van', 'dog', 'scooter', 'barrel'] as const).map(trayIconKey),
   ...(['double_score', 'chaos_surge', 'sprint', 'radar'] as const).map(powerUpIconKey),
 ];
@@ -93,12 +99,13 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: ASSET_KEYS.OBS_SCOOTER_WARN, width: 136, height: 80 },
   { key: ASSET_KEYS.OBS_SCOOTER_HORN, width: 72, height: 56 },
   { key: ASSET_KEYS.OBS_BARREL, width: 84, height: 84 },
-  { key: ASSET_KEYS.BG_DOWNTOWN, width: 540, height: 960 },
-  { key: ASSET_KEYS.BG_HARBOR, width: 540, height: 960 },
-  { key: ASSET_KEYS.BG_HIGHWAY, width: 540, height: 960 },
-  { key: ASSET_KEYS.BG_DOWNTOWN_TO_HARBOR, width: 540, height: 960 },
-  { key: ASSET_KEYS.BG_HARBOR_TO_HIGHWAY, width: 540, height: 960 },
-  { key: ASSET_KEYS.BG_HIGHWAY_TO_DOWNTOWN, width: 540, height: 960 },
+  // 30 px wider than the road on each side: the kerb planting hangs over the pavement.
+  { key: ASSET_KEYS.BG_DOWNTOWN, width: 600, height: 960 },
+  { key: ASSET_KEYS.BG_HARBOR, width: 600, height: 960 },
+  { key: ASSET_KEYS.BG_HIGHWAY, width: 600, height: 960 },
+  { key: ASSET_KEYS.BG_DOWNTOWN_TO_HARBOR, width: 600, height: 960 },
+  { key: ASSET_KEYS.BG_HARBOR_TO_HIGHWAY, width: 600, height: 960 },
+  { key: ASSET_KEYS.BG_HIGHWAY_TO_DOWNTOWN, width: 600, height: 960 },
   { key: ASSET_KEYS.FX_DUST, width: 96, height: 64 },
   { key: ASSET_KEYS.FX_HIT_STAR, width: 128, height: 120 },
   { key: ASSET_KEYS.FX_BUST_BANNER, width: 490, height: 260 },
@@ -108,6 +115,8 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: LARGE_KEYS.CHASER, source: ASSET_KEYS.CHASER_GRAB, width: 174, height: 249 },
   ...ICON_KEYS.map((key) => ({ key, width: 64, height: 64 })),
   { key: UI_KEYS.CRATE, width: 44, height: 44 },
+  { key: UI_KEYS.BOLT, width: 38, height: 38 },
+  { key: UI_KEYS.CHASER_ARROW, width: 44, height: 44 },
 ];
 
 /** Everything except the full-screen road tiles goes on the shared sprite sheet. */

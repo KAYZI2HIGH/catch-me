@@ -86,6 +86,8 @@ export const UI_KEYS = {
   THIEF_HEAD: 'ui_icon_thief_head',
   SETTINGS: 'ui_icon_settings',
   CRATE: 'ui_icon_crate',
+  BOLT: 'ui_icon_bolt',
+  CHASER_ARROW: 'ui_icon_chaser_arrow',
 } as const;
 
 export function trayIconKey(type: ObstacleType): string {
@@ -178,6 +180,7 @@ export const ANIM_KEYS = {
 
 /** Draw order from the design tokens: road, marker, oil, obstacle, thief, chaser, effects, vignette, HUD, overlay. Loot keeps its own layer above the marker. */
 export const DEPTHS = {
+  BACKDROP: -10,
   BACKGROUND: 0,
   ROAD: 10,
   DROP_ZONE: 20,

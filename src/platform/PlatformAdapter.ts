@@ -3,6 +3,8 @@ import type { SaveData } from '../core/meta/save';
 export type AdResult = 'completed' | 'skipped' | 'unavailable';
 export type RewardedReason = 'revive' | 'double_coins' | 'daily_keys';
 
+export type DeviceType = 'desktop' | 'mobile' | 'tablet' | 'tv';
+
 export interface Capabilities {
   rewardedAds: boolean;
   interstitialAds: boolean;
@@ -13,6 +15,8 @@ export interface Capabilities {
 export interface PlatformAdapter {
   readonly id: string;
   readonly capabilities: Capabilities;
+  /** Decides between mouse-and-keyboard hints and touch ones; never guess from window size. */
+  readonly deviceType: DeviceType;
   init(): Promise<void>;
   /** How much of the game has loaded, 0 to 100. */
   setLoadingProgress(percent: number): void;

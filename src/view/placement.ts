@@ -2,11 +2,11 @@ import type { Command, Lane, ObstacleType } from '../core/state';
 import { TUNING } from '../core/tuning';
 import {
   BOTTOM_HUD_TOP_Y,
-  HUD_LAYOUT,
-  isHoldSlotTap,
   TOP_HUD_BOTTOM_Y,
   TRAY_ORDER,
   trayIndexAt,
+  type Box,
+  type HudLayout,
 } from './ui/hudLayout';
 
 /** What a tap on the Game scene means. Only `command` reaches the simulation. */
@@ -15,48 +15,34 @@ export type TapAction =
 
 const NONE: TapAction = { kind: 'none' };
 
-function insideRect(
+function inside(x: number, y: number, box: Box): boolean {
+  return x >= box.x && x <= box.x + box.w && y >= box.y && y <= box.y + box.h;
+}
+
+/** Lane whose drop zone is at this point of the road, or null for the HUD and the pavement. */
+export function dropLaneAt(x: number, y: number, hud: HudLayout): Lane | null {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+  if (x < 0 || x >= TUNING.LOGICAL_WIDTH_PX) return null;
+  if (y <= TOP_HUD_BOTTOM_Y || y >= BOTTOM_HUD_TOP_Y) return null;
+  if (inside(x, y, hud.GAP_METER) || inside(x, y, hud.HOLD_SLOT)) return null;
+  return Math.floor(x / TUNING.LANE_WIDTH_PX) as Lane;
+}
+
+/**
+ * Tray tap selects, hold-slot tap uses the power-up (GDD §7.11), road tap drops the selected
+ * obstacle in that lane at the fixed 13 m point (GDD §7.5). Coordinates are road units.
+ */
+export function resolveTap(
   x: number,
   y: number,
-  rect: { x: number; y: number; w: number; h: number },
-): boolean {
-  return x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h;
-}
-
-/** The chaser arrow sits inside the bottom HUD band, so it needs no zone of its own. */
-function isHudTap(x: number, y: number): boolean {
-  return (
-    y <= TOP_HUD_BOTTOM_Y ||
-    y >= BOTTOM_HUD_TOP_Y ||
-    insideRect(x, y, HUD_LAYOUT.GAP_METER) ||
-    isHoldSlotTap(x, y)
-  );
-}
-
-/** A road tap drops `type` in the tapped lane at the fixed 13 m point (GDD §7.5). */
-export function createPlacementCommand(
-  pointerX: number,
-  pointerY: number,
-  type: ObstacleType = 'barrier',
-): Command | null {
-  if (!Number.isFinite(pointerX) || !Number.isFinite(pointerY) || isHudTap(pointerX, pointerY)) {
-    return null;
-  }
-  const maxX = TUNING.LOGICAL_WIDTH_PX - 1;
-  const x = Math.max(0, Math.min(maxX, pointerX));
-  const lane = Math.floor(x / TUNING.LANE_WIDTH_PX) as Lane;
-  return { kind: 'place', type, lane };
-}
-
-/** Tray tap selects, hold-slot tap uses the power-up (GDD §7.11), road tap places. */
-export function resolveTap(pointerX: number, pointerY: number, selected: ObstacleType): TapAction {
-  if (!Number.isFinite(pointerX) || !Number.isFinite(pointerY)) return NONE;
-  const slot = trayIndexAt(pointerX, pointerY);
-  const type = TRAY_ORDER[slot];
+  selected: ObstacleType,
+  hud: HudLayout,
+): TapAction {
+  const type = TRAY_ORDER[trayIndexAt(x, y)];
   if (type !== undefined) return { kind: 'select', type };
-  if (isHoldSlotTap(pointerX, pointerY)) {
-    return { kind: 'command', command: { kind: 'usePowerUp' } };
-  }
-  const command = createPlacementCommand(pointerX, pointerY, selected);
-  return command ? { kind: 'command', command } : NONE;
+  if (inside(x, y, hud.HOLD_SLOT)) return { kind: 'command', command: { kind: 'usePowerUp' } };
+  const lane = dropLaneAt(x, y, hud);
+  return lane === null
+    ? NONE
+    : { kind: 'command', command: { kind: 'place', type: selected, lane } };
 }

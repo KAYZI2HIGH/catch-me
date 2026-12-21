@@ -11,6 +11,7 @@ const COIN_PX = 28;
 const CRATE_PX = 44;
 /** Board 16: a sparkle grows and shrinks over 500 ms. */
 const SPARKLE_MS = 500;
+const FADE_IN_PX = 40;
 
 const hide = (image: Phaser.GameObjects.Image): void => {
   image.setVisible(false);
@@ -34,12 +35,14 @@ export class LootLayer {
     );
   }
 
-  update(state: SimState, timeMs: number): void {
+  /** `hideAbove`: a tall window shows street above the play area, but nothing on it early. */
+  update(state: SimState, timeMs: number, hideAbove: boolean): void {
     this.loot.releaseAll(hide);
     this.sparkles.releaseAll(hide);
     for (const item of state.loot) {
       const y = worldY(item.distanceM - state.distanceM);
-      if (y < -CRATE_PX || y > TUNING.LOGICAL_HEIGHT_PX + CRATE_PX) continue;
+      if (y < (hideAbove ? 0 : -CRATE_PX) || y > TUNING.LOGICAL_HEIGHT_PX + 2 * CRATE_PX) continue;
+      const alpha = hideAbove ? Math.min(1, y / FADE_IN_PX) : 1;
       const piece = this.loot.acquire();
       if (!piece) break;
       const x = lanePosX(item.lane);
@@ -48,6 +51,7 @@ export class LootLayer {
         .setTexture(item.crate ? UI_KEYS.CRATE : UI_KEYS.COIN)
         .setDisplaySize(size, size)
         .setPosition(x, y)
+        .setAlpha(alpha)
         .setVisible(true);
       // Each piece twinkles at its own moment.
       const beat = (timeMs / SPARKLE_MS + item.id * 0.37) % 1;

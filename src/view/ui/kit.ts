@@ -11,8 +11,11 @@ const CREAM_GLYPHS: ReadonlySet<string> = new Set([
   UI_KEYS.PLAY,
   UI_KEYS.SOUND_ON,
   UI_KEYS.SOUND_OFF,
+  UI_KEYS.SETTINGS,
 ]);
 const LIGHT_FILLS: ReadonlySet<number> = new Set([PALETTE.VAN_YELLOW, PALETTE.UI_TEXT]);
+/** Button outline, drawn inside the button's size. */
+const EDGE = 6;
 const TAPE_STEP = 28;
 const TAPE_H = 12;
 /** Display type without its outline, for text that sits on a panel or button. */
@@ -52,17 +55,6 @@ export function flatText(
     ...FLAT,
     ...(size === undefined ? {} : { fontSize: `${size}px` }),
   });
-}
-
-/** Road-blue backdrop with faint lane dashes. */
-export function roadBackdrop(scene: Phaser.Scene): void {
-  const { width, height } = scene.scale;
-  scene.add.rectangle(width / 2, height / 2, width, height, PALETTE.ROAD);
-  for (const x of [width / 3, (width / 3) * 2]) {
-    for (let y = 24; y < height; y += 96) {
-      scene.add.rectangle(x, y + 24, 8, 48, PALETTE.LANE_MARK, 0.18).setRounded(3);
-    }
-  }
 }
 
 /** Rounded box placed by its top-left corner. */
@@ -140,7 +132,27 @@ export function balanceChip(
 
 export interface UiButton {
   readonly root: Phaser.GameObjects.Container;
+  readonly w: number;
+  readonly h: number;
+  readonly radius: number;
+  /** Where the keyboard starts on this screen. */
+  readonly focusFirst: boolean;
+  isVisible(): boolean;
   setVisible(visible: boolean): void;
+  /** What a tap does, sound included; also used by the keyboard. */
+  press(): void;
+}
+
+/** Buttons of each scene in drawing order, which is also the order `Tab` follows. */
+const sceneButtons = new WeakMap<Phaser.Scene, UiButton[]>();
+
+export function buttonsOf(scene: Phaser.Scene): readonly UiButton[] {
+  return sceneButtons.get(scene) ?? [];
+}
+
+/** Call before a scene draws its screen again. */
+export function forgetButtons(scene: Phaser.Scene): void {
+  sceneButtons.set(scene, []);
 }
 
 export interface ButtonOptions {
@@ -154,9 +166,16 @@ export interface ButtonOptions {
   fontSize?: number;
   radius?: number;
   stroke?: number;
+  /** Icon and text start at the left, leaving room at the right. */
+  alignLeft?: boolean;
+  focusFirst?: boolean;
   /** Plays on tap; back and menu buttons pass `ui_back`. Global mute silences it when needed. */
   sfx?: SfxKey;
 }
+
+/** Yellow buttons carry a lighter line under their top edge. */
+const SHINE_H = 6;
+const LIFT_PX = 4;
 
 /** Frame of each scene's last tap. A scene change waits for the next frame, so one tap per frame. */
 const lastTapFrame = new WeakMap<Phaser.Scene, number>();
@@ -175,26 +194,35 @@ export function button(
   onTap: () => void,
 ): UiButton {
   const color = options.color ?? INK_HEX;
+  const fill = options.fill ?? PALETTE.VAN_YELLOW;
+  const radius = options.radius ?? Math.min(24, h / 2);
+  const stroke = options.stroke ?? INK;
   const box = scene.add
-    .rectangle(0, 0, w, h, options.fill ?? PALETTE.VAN_YELLOW)
-    .setRounded(options.radius ?? Math.min(24, h / 2))
-    .setStrokeStyle(6, options.stroke ?? INK);
-  const parts: Phaser.GameObjects.GameObject[] = [box];
+    .rectangle(0, 0, w - EDGE, h - EDGE, fill)
+    .setRounded(Math.max(0, radius - EDGE / 2))
+    .setStrokeStyle(EDGE, stroke);
+  // Under a mouse the button lifts off this flat ledge.
+  const ledge = scene.add.rectangle(0, LIFT_PX, w, h, INK).setRounded(radius).setVisible(false);
+  const parts: Phaser.GameObjects.GameObject[] = [ledge, box];
+  if (fill === PALETTE.VAN_YELLOW && h >= 80) {
+    const shineY = -h / 2 + 12 + SHINE_H / 2;
+    parts.push(
+      scene.add.rectangle(0, shineY, w - 48, SHINE_H, PALETTE.LANE_MARK).setRounded(SHINE_H / 2),
+    );
+  }
   const iconSize = options.icon ? (options.iconSize ?? 40) : 0;
   const size = options.fontSize ?? TYPE.BUTTON.size;
   const label = options.label
-    ? flatText(scene, 0, options.note ? -10 : 0, options.label, TYPE.BUTTON, color, 0, size)
+    ? flatText(scene, 0, options.note ? -14 : 0, options.label, TYPE.BUTTON, color, 0, size)
     : null;
-  const note = options.note
-    ? flatText(scene, 0, size / 2 + 6, options.note, TYPE.SMALL, color, 0)
-    : null;
+  const note = options.note ? flatText(scene, 0, 17, options.note, TYPE.SMALL, color, 0) : null;
   const textW = Math.max(label?.width ?? 0, note?.width ?? 0);
   const gap = iconSize > 0 && textW > 0 ? 12 : 0;
-  let cursor = -(iconSize + gap + textW) / 2;
+  let cursor = options.alignLeft ? -w / 2 + 24 : -(iconSize + gap + textW) / 2;
   if (options.icon) {
     const glyph = icon(scene, cursor + iconSize / 2, 0, options.icon, iconSize);
     // Board 15: cream glyphs switch to an ink fill on cream and yellow buttons.
-    if (CREAM_GLYPHS.has(options.icon) && LIGHT_FILLS.has(options.fill ?? PALETTE.VAN_YELLOW)) {
+    if (CREAM_GLYPHS.has(options.icon) && LIGHT_FILLS.has(fill)) {
       glyph.setTint(INK).setTintMode(Phaser.TintModes.FILL);
     }
     parts.push(glyph);
@@ -205,46 +233,52 @@ export function button(
   const root = scene.add.container(x, y, parts);
   box.setInteractive({ useHandCursor: true });
   let pressed = false;
-  const setPressed = (down: boolean): void => {
-    pressed = down;
-    root.setScale(down ? 0.97 : 1);
+  let hovered = false;
+  const pose = (): void => {
+    const lifted = hovered && !pressed;
+    root.setScale(pressed ? 0.97 : 1).setY(lifted ? y - LIFT_PX : y);
+    ledge.setVisible(lifted);
   };
-  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => setPressed(true));
-  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => setPressed(false));
-  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+  const press = (): void => {
     const { frame } = scene.game.loop;
-    if (!pressed || lastTapFrame.get(scene) === frame) return;
-    setPressed(false);
+    if (lastTapFrame.get(scene) === frame) return;
     lastTapFrame.set(scene, frame);
     scene.sound.play(options.sfx ?? SFX_KEYS.UI_TAP);
     onTap();
+  };
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OVER, (pointer: Phaser.Input.Pointer) => {
+    hovered = !pointer.wasTouch;
+    pose();
   });
-  return {
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => {
+    pressed = true;
+    pose();
+  });
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => {
+    pressed = false;
+    hovered = false;
+    pose();
+  });
+  box.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+    if (!pressed) return;
+    pressed = false;
+    pose();
+    press();
+  });
+  const self: UiButton = {
     root,
+    w,
+    h,
+    radius,
+    press,
+    focusFirst: options.focusFirst ?? false,
+    isVisible: () => root.visible,
     setVisible(visible: boolean): void {
       root.setVisible(visible);
       if (visible) box.setInteractive({ useHandCursor: true });
       else box.disableInteractive();
     },
   };
-}
-
-/** Back button, title and coin balance (Missions, Shop, Settings). */
-export function screenHeader(
-  scene: Phaser.Scene,
-  title: string,
-  onBack: () => void,
-  coins?: string,
-): void {
-  button(
-    scene,
-    48,
-    57,
-    64,
-    64,
-    { icon: UI_KEYS.BACK, iconSize: 44, fill: INK, sfx: SFX_KEYS.UI_BACK },
-    onBack,
-  );
-  text(scene, 98, 57, title, TYPE.TITLE, CREAM_HEX, 0);
-  if (coins !== undefined) balanceChip(scene, 528, 57, UI_KEYS.COIN, coins, 'right');
+  sceneButtons.set(scene, [...buttonsOf(scene), self]);
+  return self;
 }

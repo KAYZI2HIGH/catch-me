@@ -39,6 +39,7 @@ function installFakeSdk(initialSave: unknown): void {
     setGameLoadingProgress: (percent: number) => {
       if (percent === 100) fake.log.push('loaded');
     },
+    device: { type: 'mobile' },
     platform: {
       isAudioEnabled: true,
       isPaused: false,
@@ -91,7 +92,7 @@ function readFake<T>(page: Page, read: (fake: FakeSdk) => T): Promise<T> {
 const returning: SaveData = { ...createDefaultSave(), tutorialComplete: true, coins: 50 };
 
 async function playUntilEscape(canvas: Locator): Promise<void> {
-  await tapLogical(canvas, 270, 805);
+  await tapLogical(canvas, 270, 726);
   await expectScreen(canvas, 'Game');
   await expectScreen(canvas, 'Game Over', 80_000);
   await canvas.page().waitForTimeout(600);
@@ -122,7 +123,7 @@ test('is playable when the SDK script is blocked', async ({ page }) => {
   const canvas = gameCanvas(page);
   await expectScreen(canvas, 'Menu', 15_000);
   await page.waitForTimeout(300);
-  await tapLogical(canvas, 270, 805);
+  await tapLogical(canvas, 270, 726);
   await expectScreen(canvas, 'Game');
   expect(errors).toEqual([]);
 });
@@ -134,13 +135,13 @@ test('Game Over survives every ad outcome and banks the run once', async ({ page
 
   // Closed early: no revive, the offer stays.
   await page.evaluate("window.fake.rewarded = ['loading', 'opened', 'closed']");
-  await tapLogical(canvas, 270, 552);
+  await tapLogical(canvas, 270, 551);
   await page.waitForTimeout(800);
   await expectScreen(canvas, 'Game Over');
 
   // Watched to the end: the same run goes on.
   await page.evaluate("window.fake.rewarded = ['loading', 'opened', 'rewarded', 'closed']");
-  await tapLogical(canvas, 270, 552);
+  await tapLogical(canvas, 270, 551);
   await expectScreen(canvas, 'Game');
   await expectScreen(canvas, 'Game Over', 80_000);
   await page.waitForTimeout(600);
@@ -148,7 +149,7 @@ test('Game Over survives every ad outcome and banks the run once', async ({ page
   // No ad to show: the game moves on to Results by itself, with the run saved once.
   const before = await readFake(page, (fake) => fake.saves.length);
   await page.evaluate("window.fake.interstitial = ['loading', 'failed']");
-  await tapLogical(canvas, 436, 853);
+  await tapLogical(canvas, 435, 791);
   await expectScreen(canvas, 'Results');
   expect(await readFake(page, (fake) => fake.saves.length)).toBe(before + 1);
   expect(await readFake(page, (fake) => fake.log.slice(5))).toEqual([
@@ -161,7 +162,7 @@ test('Game Over survives every ad outcome and banks the run once', async ({ page
 test('holds still while the portal pauses it, and Quit banks the run once', async ({ page }) => {
   test.setTimeout(120_000);
   const canvas = await open(page, returning);
-  await tapLogical(canvas, 270, 805);
+  await tapLogical(canvas, 270, 726);
   await expectScreen(canvas, 'Game');
   await page.waitForTimeout(1_500);
 
@@ -174,12 +175,12 @@ test('holds still while the portal pauses it, and Quit banks the run once', asyn
   await page.waitForTimeout(300);
   expect((await canvas.screenshot()).equals(held)).toBe(false);
 
-  await tapLogical(canvas, 48, 48);
+  await tapLogical(canvas, 48, -56);
   await expectScreen(canvas, 'Paused');
   await page.waitForTimeout(200);
   const before = await readFake(page, (fake) => fake.saves.length);
-  await tapLogical(canvas, 270, 728);
-  await tapLogical(canvas, 270, 728);
+  await tapLogical(canvas, 270, 636);
+  await tapLogical(canvas, 270, 636);
   await page.waitForTimeout(500);
   await expectScreen(canvas, 'Menu');
   expect(await readFake(page, (fake) => fake.saves.length)).toBe(before + 1);
