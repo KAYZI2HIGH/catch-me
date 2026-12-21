@@ -15,38 +15,16 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile-portrait',
-      testIgnore: /playgama/,
       use: {
         ...devices['Pixel 7'],
         viewport: { width: 390, height: 844 },
       },
     },
-    {
-      // The PLATFORM=playgama build, with a fake SDK served in place of the real script.
-      name: 'playgama',
-      testMatch: /playgama/,
-      use: {
-        ...devices['Pixel 7'],
-        viewport: { width: 390, height: 844 },
-        baseURL: 'http://127.0.0.1:4174',
-      },
-    },
   ],
-  webServer: [
-    {
-      command:
-        'npx vite preview --config vite/config.prod.mjs --port 4173 --host 127.0.0.1 --strictPort',
-      url: 'http://127.0.0.1:4173',
-      reuseExistingServer: !process.env.CI,
-      timeout: 30_000,
-    },
-    {
-      command:
-        'npx vite build --config vite/config.prod.mjs --outDir dist-playgama && npx vite preview --config vite/config.prod.mjs --outDir dist-playgama --port 4174 --host 127.0.0.1 --strictPort',
-      env: { PLATFORM: 'playgama' },
-      url: 'http://127.0.0.1:4174',
-      reuseExistingServer: false,
-      timeout: 120_000,
-    },
-  ],
+  webServer: {
+    command: 'npx vite preview --config vite/config.prod.mjs --port 4173 --host 127.0.0.1 --strictPort',
+    url: 'http://127.0.0.1:4173',
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+  },
 });

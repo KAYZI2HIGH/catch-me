@@ -15,7 +15,7 @@ Endless reverse-runner HTML5 game built with **Phaser 4.3.0**, **TypeScript** (s
 | Command | Description |
 |---|---|
 | `npm run dev` | Vite dev server (`PLATFORM=mock`) |
-| `npm run build` | Production build (`PLATFORM=mock\|playgama`) |
+| `npm run build` | Production build (`PLATFORM=mock`) |
 | `npm run typecheck` | TypeScript check (`tsc --noEmit`) |
 | `npm run lint` | ESLint check across `src/` and `tests/` |
 | `npm test` | Vitest unit tests |

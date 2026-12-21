@@ -1,17 +1,15 @@
 import { defineConfig } from 'vite';
-import { playgamaBuild } from '../src/platform/playgamaBuild.mjs';
 
 function resolvePlatform() {
   const raw = process.env.PLATFORM ?? 'mock';
-  if (raw !== 'mock' && raw !== 'playgama') {
-    throw new Error(`Unsupported PLATFORM="${raw}". Expected "mock" or "playgama".`);
+  if (raw !== 'mock') {
+    throw new Error(`Unsupported PLATFORM="${raw}". Expected "mock".`);
   }
   return raw;
 }
 
 export default defineConfig({
   base: './',
-  plugins: resolvePlatform() === 'playgama' ? [playgamaBuild()] : [],
   logLevel: 'warning',
   define: {
     __PLATFORM__: JSON.stringify(resolvePlatform()),

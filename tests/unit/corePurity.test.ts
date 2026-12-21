@@ -17,7 +17,6 @@ function collectTsFiles(dir: string, out: string[]): void {
 
 const FORBIDDEN_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: 'Phaser import', regex: /from\s+['"]phaser/ },
-  { label: 'Vendor SDK import', regex: /from\s+['"]@playgama\// },
   { label: 'Math.random()', regex: /\bMath\.random\s*\(/ },
   { label: 'Date.now()', regex: /\bDate\.now\s*\(/ },
   { label: 'performance.now()', regex: /\bperformance\.now\s*\(/ },

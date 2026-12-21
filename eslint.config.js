@@ -3,7 +3,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', 'dist-playgama/**', 'src/**/*.mjs', 'node_modules/**', '.agents/**', 'playwright-report/**', 'test-results/**'],
+    ignores: ['dist/**', 'src/**/*.mjs', 'node_modules/**', '.agents/**', 'playwright-report/**', 'test-results/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
@@ -18,17 +18,6 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['@playgama/*'],
-              message: 'Vendor SDKs may only be imported inside src/platform/.',
-            },
-          ],
-        },
-      ],
     },
   },
   {
@@ -39,8 +28,8 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['phaser', 'phaser/*', '@playgama/*'],
-              message: 'src/core/ must not import Phaser or vendor SDKs.',
+              group: ['phaser', 'phaser/*'],
+              message: 'src/core/ must not import Phaser.',
             },
           ],
         },
@@ -65,12 +54,6 @@ export default tseslint.config(
           message: 'src/core/ must use the simulation clock or passed timestamps, not Date.now().',
         },
       ],
-    },
-  },
-  {
-    files: ['src/platform/**/*.ts'],
-    rules: {
-      'no-restricted-imports': 'off',
     },
   },
 );

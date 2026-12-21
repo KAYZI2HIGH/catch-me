@@ -9,8 +9,6 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-playgama
-catch-me-playgama.zip
 dist-ssr
 *.local
 
