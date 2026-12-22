@@ -57,3 +57,7 @@ assets/incoming/G/terms.*
 
 # Full-length source recordings for `npm run sfx`; LICENSES.md says where each one comes from
 assets/incoming/B2/
+
+# Portal-free review build and publisher zips (from main)
+dist-web
+*.zip

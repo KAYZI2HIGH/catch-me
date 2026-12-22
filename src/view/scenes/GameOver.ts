@@ -272,11 +272,10 @@ export class GameOver extends MetaScene {
       });
   }
 
-  /** "Menu" goes through Results (with the paced interstitial); "Run again" goes straight on. */
+  /** Both ways out offer the interstitial; the platform decides whether one actually plays. */
   private leave(services: AppServices, run: RunSummary, then: 'run' | 'results'): void {
     if (this.adShowing || this.leaving) return;
-    // Asked before banking: the first-session rule looks at runs finished so far.
-    const interstitial = then === 'results' && services.canShowInterstitial();
+    const interstitial = services.canShowInterstitial();
     const result = bankRun(services, run, { doubleCoins: this.doubled });
     const go = (): void => {
       this.leaving = true;

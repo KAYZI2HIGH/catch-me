@@ -32,7 +32,7 @@ export interface AppServices {
   setPlatformPaused(paused: boolean): void;
   getSessionRunCount(): number;
   recordRunCompleted(): void;
-  /** GDD §11: not after a new player's first run. How often is the platform's business. */
+  /** GDD §11 (Playgama build): after every run, first run included. How often is the platform's business. */
   canShowInterstitial(): boolean;
 }
 
@@ -154,7 +154,6 @@ export async function createAppServices(adapter: PlatformAdapter): Promise<AppSe
     recordRunCompleted: () => {
       sessionRunCount += 1;
     },
-    canShowInterstitial: () =>
-      adapter.capabilities.interstitialAds && (sessionRunCount > 0 || currentSave.tutorialComplete),
+    canShowInterstitial: () => adapter.capabilities.interstitialAds,
   };
 }

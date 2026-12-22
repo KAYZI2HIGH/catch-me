@@ -159,6 +159,19 @@ test('Game Over survives every ad outcome and banks the run once', async ({ page
   ]);
 });
 
+test("offers the interstitial on Run again after a new player's first run", async ({ page }) => {
+  test.setTimeout(180_000);
+  const canvas = await open(page, null);
+  await tapLogical(canvas, 270, 726);
+  await expectScreen(canvas, 'Game');
+  await expectScreen(canvas, 'Game Over', 120_000);
+  await page.waitForTimeout(600);
+  await tapLogical(canvas, 179, 791); // Run again
+  await expect
+    .poll(() => readFake(page, (fake) => fake.log.includes('interstitial game_over')))
+    .toBe(true);
+});
+
 test('holds still while the portal pauses it, and Quit banks the run once', async ({ page }) => {
   test.setTimeout(120_000);
   const canvas = await open(page, returning);
