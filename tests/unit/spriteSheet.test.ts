@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { SHEET_ASSETS } from '../../src/view/assets';
+import { SPRITE_ASSETS } from '../../src/view/assets';
 import { packSheet, SHEET_PX } from '../../src/view/spriteSheet';
 
 describe('sprite sheet packing', () => {
-  const slots = packSheet(SHEET_ASSETS);
+  const slots = packSheet(SPRITE_ASSETS);
 
   it('fits every sprite and icon on one 2048 px sheet', () => {
-    expect(slots).toHaveLength(SHEET_ASSETS.length);
+    expect(slots).toHaveLength(SPRITE_ASSETS.length);
     for (const s of slots) {
       expect(s.x + s.width).toBeLessThanOrEqual(SHEET_PX);
       expect(s.y + s.height).toBeLessThanOrEqual(SHEET_PX);

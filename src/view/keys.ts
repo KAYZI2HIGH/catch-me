@@ -15,6 +15,7 @@ export const SCENE_KEYS = {
   SETTINGS: 'Settings',
   PRE_RUN: 'PreRun',
   CELEBRATE: 'Celebrate',
+  BACKGROUND_LOADER: 'BackgroundLoader',
 } as const;
 
 /** Manifest keys (docs/ASSETS.md). Design handoff names map onto these in assets/design-handoff-map.json. */

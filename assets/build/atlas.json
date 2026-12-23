@@ -1,0 +1,639 @@
+{
+ "sourceHash": "0cc5a90bbce842ee",
+ "sheet": {
+  "file": "sprite_sheet.png",
+  "size": 2048
+ },
+ "frames": {
+  "fx_bust_banner": [
+   2,
+   2,
+   490,
+   260
+  ],
+  "chaser_grab_lg": [
+   494,
+   2,
+   174,
+   249
+  ],
+  "thief_cone_busted": [
+   670,
+   2,
+   220,
+   236
+  ],
+  "thief_owl_busted": [
+   892,
+   2,
+   220,
+   236
+  ],
+  "thief_crown_busted": [
+   1114,
+   2,
+   220,
+   236
+  ],
+  "obs_van": [
+   1336,
+   2,
+   344,
+   232
+  ],
+  "thief_busted": [
+   1682,
+   2,
+   220,
+   220
+  ],
+  "thief_run_01_lg": [
+   2,
+   264,
+   192,
+   216
+  ],
+  "thief_cone_slip": [
+   196,
+   264,
+   204,
+   204
+  ],
+  "thief_owl_slip": [
+   402,
+   264,
+   204,
+   204
+  ],
+  "thief_crown_slip": [
+   608,
+   264,
+   204,
+   204
+  ],
+  "thief_cone_run_01": [
+   814,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_run_02": [
+   976,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_run_03": [
+   1138,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_run_04": [
+   1300,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_jump": [
+   1462,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_switch": [
+   1624,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_stumble": [
+   1786,
+   264,
+   160,
+   204
+  ],
+  "thief_cone_spooked": [
+   2,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_run_01": [
+   164,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_run_02": [
+   326,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_run_03": [
+   488,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_run_04": [
+   650,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_jump": [
+   812,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_switch": [
+   974,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_stumble": [
+   1136,
+   482,
+   160,
+   204
+  ],
+  "thief_owl_spooked": [
+   1298,
+   482,
+   160,
+   204
+  ],
+  "thief_crown_run_01": [
+   1460,
+   482,
+   160,
+   204
+  ],
+  "thief_crown_run_02": [
+   1622,
+   482,
+   160,
+   204
+  ],
+  "thief_crown_run_03": [
+   1784,
+   482,
+   160,
+   204
+  ],
+  "thief_crown_run_04": [
+   2,
+   688,
+   160,
+   204
+  ],
+  "thief_crown_jump": [
+   164,
+   688,
+   160,
+   204
+  ],
+  "thief_crown_switch": [
+   326,
+   688,
+   160,
+   204
+  ],
+  "thief_crown_stumble": [
+   488,
+   688,
+   160,
+   204
+  ],
+  "thief_crown_spooked": [
+   650,
+   688,
+   160,
+   204
+  ],
+  "chaser_run_01": [
+   812,
+   688,
+   120,
+   172
+  ],
+  "chaser_run_02": [
+   934,
+   688,
+   120,
+   172
+  ],
+  "chaser_run_03": [
+   1056,
+   688,
+   120,
+   172
+  ],
+  "chaser_run_04": [
+   1178,
+   688,
+   120,
+   172
+  ],
+  "chaser_grab": [
+   1300,
+   688,
+   120,
+   172
+  ],
+  "chaser_satisfied": [
+   1422,
+   688,
+   120,
+   172
+  ],
+  "thief_slip": [
+   1544,
+   688,
+   160,
+   160
+  ],
+  "thief_run_01": [
+   1706,
+   688,
+   128,
+   144
+  ],
+  "thief_run_02": [
+   1836,
+   688,
+   128,
+   144
+  ],
+  "thief_run_03": [
+   2,
+   894,
+   128,
+   144
+  ],
+  "thief_run_04": [
+   132,
+   894,
+   128,
+   144
+  ],
+  "thief_jump": [
+   262,
+   894,
+   128,
+   144
+  ],
+  "thief_switch": [
+   392,
+   894,
+   128,
+   144
+  ],
+  "thief_stumble": [
+   522,
+   894,
+   128,
+   144
+  ],
+  "thief_spooked": [
+   652,
+   894,
+   128,
+   144
+  ],
+  "ui_tutorial_hand": [
+   782,
+   894,
+   96,
+   144
+  ],
+  "obs_oil_dry": [
+   880,
+   894,
+   184,
+   140
+  ],
+  "fx_hit_star": [
+   1066,
+   894,
+   128,
+   120
+  ],
+  "obs_oil": [
+   1196,
+   894,
+   156,
+   116
+  ],
+  "dog_bark": [
+   1354,
+   894,
+   96,
+   112
+  ],
+  "dog_run_01": [
+   1452,
+   894,
+   80,
+   112
+  ],
+  "dog_run_02": [
+   1534,
+   894,
+   80,
+   112
+  ],
+  "obs_scooter": [
+   1616,
+   894,
+   144,
+   92
+  ],
+  "obs_barrier_break": [
+   1762,
+   894,
+   196,
+   88
+  ],
+  "obs_barrel": [
+   1960,
+   894,
+   84,
+   84
+  ],
+  "obs_scooter_warn": [
+   2,
+   1040,
+   136,
+   80
+  ],
+  "obs_barrier": [
+   140,
+   1040,
+   168,
+   64
+  ],
+  "fx_drop_shadow": [
+   310,
+   1040,
+   152,
+   64
+  ],
+  "fx_dust_puff": [
+   464,
+   1040,
+   96,
+   64
+  ],
+  "ui_btn_pause": [
+   562,
+   1040,
+   64,
+   64
+  ],
+  "ui_btn_sound_on": [
+   628,
+   1040,
+   64,
+   64
+  ],
+  "ui_btn_sound_off": [
+   694,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_play": [
+   760,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_coin": [
+   826,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_key": [
+   892,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_heat": [
+   958,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_lock": [
+   1024,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_safetynet": [
+   1090,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_booster": [
+   1156,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_multiplier": [
+   1222,
+   1040,
+   64,
+   64
+  ],
+  "ui_mission_icons": [
+   1288,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_back": [
+   1354,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_close": [
+   1420,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_arrow": [
+   1486,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_ad": [
+   1552,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_check": [
+   1618,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_chaos_regen": [
+   1684,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_chaos_cap": [
+   1750,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_chaser_head": [
+   1816,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_thief_head": [
+   1882,
+   1040,
+   64,
+   64
+  ],
+  "ui_icon_settings": [
+   1948,
+   1040,
+   64,
+   64
+  ],
+  "ui_tray_barrier": [
+   2,
+   1122,
+   64,
+   64
+  ],
+  "ui_tray_oil": [
+   68,
+   1122,
+   64,
+   64
+  ],
+  "ui_tray_van": [
+   134,
+   1122,
+   64,
+   64
+  ],
+  "ui_tray_dog": [
+   200,
+   1122,
+   64,
+   64
+  ],
+  "ui_tray_scooter": [
+   266,
+   1122,
+   64,
+   64
+  ],
+  "ui_tray_barrel": [
+   332,
+   1122,
+   64,
+   64
+  ],
+  "ui_pw_double": [
+   398,
+   1122,
+   64,
+   64
+  ],
+  "ui_pw_chaos": [
+   464,
+   1122,
+   64,
+   64
+  ],
+  "ui_pw_sprint": [
+   530,
+   1122,
+   64,
+   64
+  ],
+  "ui_pw_radar": [
+   596,
+   1122,
+   64,
+   64
+  ],
+  "obs_scooter_horn": [
+   662,
+   1122,
+   72,
+   56
+  ],
+  "fx_sparkle": [
+   736,
+   1122,
+   48,
+   48
+  ],
+  "ui_icon_crate": [
+   786,
+   1122,
+   44,
+   44
+  ],
+  "ui_icon_chaser_arrow": [
+   832,
+   1122,
+   44,
+   44
+  ],
+  "ui_icon_bolt": [
+   878,
+   1122,
+   38,
+   38
+  ]
+ },
+ "images": {
+  "bg_downtown_road": "bg_downtown_road.png",
+  "bg_harbor_road": "bg_harbor_road.png",
+  "bg_highway_road": "bg_highway_road.png",
+  "bg_downtown_to_harbor": "bg_downtown_to_harbor.png",
+  "bg_harbor_to_highway": "bg_harbor_to_highway.png",
+  "bg_highway_to_downtown": "bg_highway_to_downtown.png",
+  "side_downtown_left": "side_downtown_left.png",
+  "side_downtown_right": "side_downtown_right.png",
+  "side_harbor_left": "side_harbor_left.png",
+  "side_harbor_right": "side_harbor_right.png",
+  "side_highway_left": "side_highway_left.png",
+  "side_highway_right": "side_highway_right.png",
+  "side_downtown_to_harbor_left": "side_downtown_to_harbor_left.png",
+  "side_downtown_to_harbor_right": "side_downtown_to_harbor_right.png",
+  "side_harbor_to_highway_left": "side_harbor_to_highway_left.png",
+  "side_harbor_to_highway_right": "side_harbor_to_highway_right.png",
+  "side_highway_to_downtown_left": "side_highway_to_downtown_left.png",
+  "side_highway_to_downtown_right": "side_highway_to_downtown_right.png",
+  "side_passage_downtown": "side_passage_downtown.png",
+  "side_passage_harbor_left": "side_passage_harbor_left.png",
+  "side_passage_harbor_right": "side_passage_harbor_right.png",
+  "side_passage_highway": "side_passage_highway.png"
+ }
+}
