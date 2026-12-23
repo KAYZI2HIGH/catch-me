@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import type { PlatformAdapter } from './platform/PlatformAdapter';
 import { LOGICAL_HEIGHT, LOGICAL_WIDTH, PALETTE } from './view/keys';
+import { BackgroundLoader } from './view/scenes/BackgroundLoader';
 import { Boot } from './view/scenes/Boot';
 import { Celebrate } from './view/scenes/Celebrate';
 import { Game } from './view/scenes/Game';
@@ -37,6 +38,7 @@ export function startGame(parent: string, adapter: PlatformAdapter): Phaser.Game
       GameOver,
       Results,
       Pause,
+      BackgroundLoader,
     ],
   };
 

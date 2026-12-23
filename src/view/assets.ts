@@ -13,19 +13,15 @@ import {
   type SfxKey,
   type ThiefPoseSuffix,
 } from './keys';
+import { SIDE_STRIP_KEYS } from './biomes';
 
 /**
- * Batch A art (design handoff, 2026-12-18), loaded as individual SVG textures and rasterised
- * by Phaser at the frame size below. `no-inline` keeps every file a real URL rather than a
- * data URI. Boot then packs them into one shared texture (`spriteSheet.ts`).
+ * Batch A art (design handoff, 2026-12-18), drawn from assets/svg at the sizes below by
+ * `npm run assets` into assets/build: the sprites into one shared sheet, the scenery as single
+ * images. Phones then load ready pixels instead of drawing about 130 SVGs (playtime report
+ * 2026-12-22).
  */
-const SVG_URLS = import.meta.glob<string>('../../assets/svg/*.svg', {
-  query: '?url&no-inline',
-  import: 'default',
-  eager: true,
-});
-
-interface SvgAsset {
+export interface SvgAsset {
   key: string;
   /** File in assets/svg/ when it differs from the key (same art at another size). */
   source?: string;
@@ -78,8 +74,8 @@ function thiefAssets(): SvgAsset[] {
   return out;
 }
 
-/** Frame sizes from the design handoff (board 21); every anchor is (0.5, 0.5) except the road tile. */
-export const SVG_ASSETS: readonly SvgAsset[] = [
+/** Frame sizes from the design handoff (board 21); every anchor is (0.5, 0.5). One shared sheet. */
+export const SPRITE_ASSETS: readonly SvgAsset[] = [
   ...thiefAssets(),
   // Chef Bruno: 120 x 172 instead of the handoff 112 x 160, which clips his outline and hat.
   { key: ASSET_KEYS.CHASER_RUN_01, width: 120, height: 172 },
@@ -100,13 +96,6 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: ASSET_KEYS.OBS_SCOOTER_WARN, width: 136, height: 80 },
   { key: ASSET_KEYS.OBS_SCOOTER_HORN, width: 72, height: 56 },
   { key: ASSET_KEYS.OBS_BARREL, width: 84, height: 84 },
-  // 30 px wider than the road on each side: the kerb planting hangs over the pavement.
-  { key: ASSET_KEYS.BG_DOWNTOWN, width: 600, height: 960 },
-  { key: ASSET_KEYS.BG_HARBOR, width: 600, height: 960 },
-  { key: ASSET_KEYS.BG_HIGHWAY, width: 600, height: 960 },
-  { key: ASSET_KEYS.BG_DOWNTOWN_TO_HARBOR, width: 600, height: 960 },
-  { key: ASSET_KEYS.BG_HARBOR_TO_HIGHWAY, width: 600, height: 960 },
-  { key: ASSET_KEYS.BG_HIGHWAY_TO_DOWNTOWN, width: 600, height: 960 },
   { key: ASSET_KEYS.FX_DUST, width: 96, height: 64 },
   { key: ASSET_KEYS.FX_HIT_STAR, width: 128, height: 120 },
   { key: ASSET_KEYS.FX_BUST_BANNER, width: 490, height: 260 },
@@ -121,16 +110,32 @@ export const SVG_ASSETS: readonly SvgAsset[] = [
   { key: UI_KEYS.TUTORIAL_HAND, width: 96, height: 144 },
 ];
 
-/** Everything except the full-screen road tiles goes on the shared sprite sheet. */
-export const SHEET_ASSETS: readonly SvgAsset[] = SVG_ASSETS.filter((a) => a.height < 960);
+/** Side strips are drawn outward from the kerb (kerb at x 0), so the left side shows them mirrored. */
+export const SIDE_STRIP_W = 868;
+const SIDE_STRIP_H = 960;
+const PASSAGE_H = 132;
+const PASSAGE_W: Readonly<Record<string, number>> = {
+  side_passage_downtown: 272,
+  side_passage_harbor_left: 246,
+  side_passage_harbor_right: 242,
+  side_passage_highway: 542,
+};
 
-export function svgUrl(key: string): string {
-  const url = SVG_URLS[`../../assets/svg/${key}.svg`];
-  if (!url) {
-    throw new Error(`Missing SVG source for ${key} in assets/svg/`);
-  }
-  return url;
-}
+/** The road under every scene. 30 px wider than the road on each side: the kerb planting hangs over. */
+export const ROAD_ASSETS: readonly SvgAsset[] = [
+  ASSET_KEYS.BG_DOWNTOWN,
+  ASSET_KEYS.BG_HARBOR,
+  ASSET_KEYS.BG_HIGHWAY,
+  ASSET_KEYS.BG_DOWNTOWN_TO_HARBOR,
+  ASSET_KEYS.BG_HARBOR_TO_HIGHWAY,
+  ASSET_KEYS.BG_HIGHWAY_TO_DOWNTOWN,
+].map((key) => ({ key, width: 600, height: 960 }));
+
+/** Scenery beside the road, only for windows wider than the road. */
+export const SIDE_ASSETS: readonly SvgAsset[] = [
+  ...SIDE_STRIP_KEYS.map((key) => ({ key, width: SIDE_STRIP_W, height: SIDE_STRIP_H })),
+  ...Object.entries(PASSAGE_W).map(([key, width]) => ({ key, width, height: PASSAGE_H })),
+];
 
 const AUDIO_URLS = import.meta.glob<string>('../../assets/audio/*.mp3', {
   query: '?url&no-inline',

@@ -84,23 +84,32 @@ export class MusicPlayer implements MusicControl {
   /** Audio may only start after the first tap (GDD §14), even where the browser allows more. */
   private tapped = false;
 
+  private readonly game: Phaser.Game;
+
   constructor(game: Phaser.Game) {
-    const { sound } = game;
-    // Without Web Audio there are no gapless loops, so the game plays without music.
-    if (!('context' in sound)) return;
-    for (const track of ['menu', 'run'] as const) {
-      TRACKS[track].forEach((key, index) => {
-        if (!this.prepare(game, sound.context, key)) return;
-        this.parts.push({
-          track,
-          index,
-          sound: sound.add(key, { loop: true, volume: 0 }),
-          gain: 0,
-        });
-      });
-    }
+    this.game = game;
+    for (const key of Object.values(MUSIC_KEYS)) this.adopt(key);
     game.canvas.addEventListener('pointerdown', () => (this.tapped = true), { once: true });
     game.events.on('step', (_time: number, deltaMs: number) => this.tick(deltaMs));
+  }
+
+  /**
+   * Takes a music file into the mix once it is decoded. Music loads after the menu is up, so the
+   * player may already be asking for a track: it then fades in from here.
+   */
+  adopt(key: MusicKey): void {
+    const { sound } = this.game;
+    // Without Web Audio there are no gapless loops, so the game plays without music.
+    if (!('context' in sound)) return;
+    if (this.parts.some((part) => part.sound.key === key)) return;
+    for (const track of ['menu', 'run'] as const) {
+      const index = TRACKS[track].indexOf(key);
+      if (index < 0 || !this.prepare(this.game, sound.context, key)) continue;
+      this.parts.push({ track, index, sound: sound.add(key, { loop: true, volume: 0 }), gain: 0 });
+    }
+    // tick() needs each track's base before its layers.
+    this.parts.sort((a, b) => a.track.localeCompare(b.track) || a.index - b.index);
+    if (this.held) for (const part of this.parts) part.sound.pause();
   }
 
   play(track: MusicTrack | null): void {
