@@ -23,6 +23,8 @@ export interface AppServices {
   setAdShowing(showing: boolean): void;
   /** Audio is silent when the player muted it, the platform paused us, or an ad is up. */
   isAudioSilenced(): boolean;
+  /** An ad or the platform has the screen: everything, menus included, stands still. */
+  isHeld(): boolean;
   getSave(): SaveData;
   /** Takes effect at once and is written in the background; never rejects. */
   updateSave(next: SaveData): Promise<void>;
@@ -131,6 +133,7 @@ export async function createAppServices(adapter: PlatformAdapter): Promise<AppSe
       applyMute();
     },
     isAudioSilenced: () => audioMuted || platformAudioOff || platformPaused || adShowing,
+    isHeld: () => platformPaused || adShowing,
     getSave: () => currentSave,
     updateSave: (next: SaveData) => {
       currentSave = next;
