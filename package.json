@@ -1,7 +1,7 @@
 {
   "name": "catch-me",
   "description": "Catch Me — endless reverse-runner HTML5 game (Phaser 4 + TypeScript + Vite).",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {

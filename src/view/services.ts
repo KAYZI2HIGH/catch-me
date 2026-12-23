@@ -6,6 +6,7 @@ import { PLATFORM_TIMEOUT_MS } from '../platform';
 import type { PlatformAdapter } from '../platform/PlatformAdapter';
 import { withTimeout } from '../platform/timeout';
 import { SILENT_MUSIC, type MusicControl } from './music';
+import { Telemetry } from './telemetry';
 
 /** The part of Phaser's sound manager the services need; kept minimal so tests can fake it. */
 export interface MuteTarget {
@@ -31,6 +32,8 @@ export interface AppServices {
   isPlatformPaused(): boolean;
   setPlatformPaused(paused: boolean): void;
   getSessionRunCount(): number;
+  /** Run events and frame-rate samples for the publisher; silent where the adapter has none. */
+  readonly telemetry: Telemetry;
   recordRunCompleted(): void;
   /** GDD §11 (Playgama build): after every run, first run included. How often is the platform's business. */
   canShowInterstitial(): boolean;
@@ -151,6 +154,7 @@ export async function createAppServices(adapter: PlatformAdapter): Promise<AppSe
       applyMute();
     },
     getSessionRunCount: () => sessionRunCount,
+    telemetry: Telemetry.for(adapter, { now: () => performance.now() }),
     recordRunCompleted: () => {
       sessionRunCount += 1;
     },

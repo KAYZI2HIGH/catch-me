@@ -9,6 +9,9 @@ interface FakeSdk {
   saves: SaveData[];
   rewarded: string[];
   interstitial: string[];
+  /** `bridge.analytics.send` calls, and the version set before `initialize`. */
+  events: Array<{ name: string; data: Record<string, unknown> }>;
+  versionAtInit: unknown;
   emit(event: string, value: unknown): void;
 }
 
@@ -20,6 +23,8 @@ function installFakeSdk(initialSave: unknown): void {
     saves: [],
     rewarded: ['loading', 'opened', 'rewarded', 'closed'],
     interstitial: ['loading', 'opened', 'closed'],
+    events: [],
+    versionAtInit: undefined,
     emit: (event, value) => listeners[event]?.(value),
   };
   const on = (event: string, cb: (value: unknown) => void): void => {
@@ -32,7 +37,9 @@ function installFakeSdk(initialSave: unknown): void {
     );
   };
   const bridge = {
+    gameVersion: undefined as unknown,
     initialize: () => {
+      fake.versionAtInit = bridge.gameVersion;
       fake.log.push('initialize');
       return Promise.resolve();
     },
@@ -56,6 +63,9 @@ function installFakeSdk(initialSave: unknown): void {
       on,
       showInterstitial: (placement: string) => play('interstitial', placement),
       showRewarded: (placement: string) => play('rewarded', placement),
+    },
+    analytics: {
+      send: (name: string, data: Record<string, unknown>) => fake.events.push({ name, data }),
     },
     storage: {
       get: () => {
@@ -157,14 +167,25 @@ test('Game Over survives every ad outcome and banks the run once', async ({ page
     'rewarded revive',
     'interstitial game_over',
   ]);
+  // One run, revived once by the ad, reported through the Bridge (DECISIONS 2026-12-23).
+  const events = await readFake(page, (fake) => fake.events);
+  const runEvents = events.filter((e) => e.name.startsWith('run_'));
+  expect(runEvents.map((e) => e.name)).toEqual(['run_started', 'run_ended']);
+  expect(runEvents[1]?.data).toMatchObject({ outcome: 'escaped', revived: true, run_number: 1 });
+  // Frame-rate samples come every 30 s of play, in the Playgama guide format.
+  const sample = events.find((e) => e.name === 'performance_sample');
+  expect(sample?.data).toMatchObject({ target_fps: 60, game_version: expect.any(String) });
+  expect(sample?.data.active_ms).toBeGreaterThanOrEqual(30_000);
+  expect(await readFake(page, (fake) => fake.versionAtInit)).toMatch(/^\d+\.\d+\.\d+$/);
 });
 
 test("offers the interstitial on Run again after a new player's first run", async ({ page }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(330_000);
   const canvas = await open(page, null);
   await tapLogical(canvas, 270, 726);
   await expectScreen(canvas, 'Game');
-  await expectScreen(canvas, 'Game Over', 120_000);
+  // The first run keeps the thief until a bust or 90 s of game time; headless runs the sim slower.
+  await expectScreen(canvas, 'Game Over', 240_000);
   await page.waitForTimeout(600);
   await tapLogical(canvas, 179, 791); // Run again
   await expect
@@ -197,4 +218,7 @@ test('holds still while the portal pauses it, and Quit banks the run once', asyn
   await page.waitForTimeout(500);
   await expectScreen(canvas, 'Menu');
   expect(await readFake(page, (fake) => fake.saves.length)).toBe(before + 1);
+  const ended = await readFake(page, (fake) => fake.events.filter((e) => e.name === 'run_ended'));
+  expect(ended).toHaveLength(1);
+  expect(ended[0]?.data).toMatchObject({ outcome: 'quit', revived: false });
 });

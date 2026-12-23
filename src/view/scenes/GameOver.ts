@@ -244,6 +244,9 @@ export class GameOver extends MetaScene {
   private leave(services: AppServices, run: RunSummary, then: 'run' | 'results'): void {
     if (this.adShowing || this.leaving) return;
     const interstitial = services.canShowInterstitial();
+    const { simState } = this.payload;
+    const runNumber = services.getSessionRunCount() + 1;
+    if (simState) services.telemetry.runEnded(run, simState, 'escaped', runNumber);
     const result = bankRun(services, run, { doubleCoins: this.doubled });
     const go = (): void => {
       this.leaving = true;

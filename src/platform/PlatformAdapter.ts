@@ -3,6 +3,9 @@ import type { SaveData } from '../core/meta/save';
 export type AdResult = 'completed' | 'skipped' | 'unavailable';
 export type RewardedReason = 'revive' | 'double_coins' | 'daily_keys';
 
+/** Flat event data: the Bridge and most portals accept only these value types. */
+export type EventData = Readonly<Record<string, string | number | boolean>>;
+
 export type DeviceType = 'desktop' | 'mobile' | 'tablet' | 'tv';
 
 export interface Capabilities {
@@ -31,4 +34,6 @@ export interface PlatformAdapter {
   loadSave(): Promise<SaveData | null>;
   save(data: SaveData): Promise<void>;
   submitScore?(score: number): Promise<void>;
+  /** Game events for the publisher's analytics. Adapters without analytics leave it out. */
+  trackEvent?(name: string, data: EventData): void;
 }

@@ -6,6 +6,8 @@ export type InterstitialState = 'loading' | 'opened' | 'closed' | 'failed';
 export type RewardedState = InterstitialState | 'rewarded';
 
 export interface BridgeSdk {
+  /** Read by the SDK for every analytics event and error report; set it before `initialize`. */
+  gameVersion?: string;
   initialize(): Promise<void>;
   setGameLoadingProgress(percent: number): void;
   readonly platform: {
@@ -25,6 +27,10 @@ export interface BridgeSdk {
     showRewarded(placement: string): void;
     on(event: 'interstitial_state_changed', listener: (state: InterstitialState) => void): unknown;
     on(event: 'rewarded_state_changed', listener: (state: RewardedState) => void): unknown;
+  };
+  /** Since SDK 2.3; optional so an older script cannot break the game. */
+  readonly analytics?: {
+    send(name: string, data?: Readonly<Record<string, string | number | boolean>>): void;
   };
   readonly storage: {
     /** JSON values come back parsed; a missing key is null. */

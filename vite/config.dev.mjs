@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { playgamaBuild } from '../src/platform/playgamaBuild.mjs';
+
+/** Sent to the publisher with every event and error report. */
+const GAME_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
 function resolvePlatform() {
   const raw = process.env.PLATFORM ?? 'mock';
@@ -14,6 +18,7 @@ export default defineConfig({
   plugins: resolvePlatform() === 'playgama' ? [playgamaBuild()] : [],
   define: {
     __PLATFORM__: JSON.stringify(resolvePlatform()),
+    __GAME_VERSION__: JSON.stringify(GAME_VERSION),
   },
   build: {
     rollupOptions: {

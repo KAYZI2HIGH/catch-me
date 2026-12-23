@@ -87,6 +87,10 @@ export class Pause extends MetaScene {
   private abandon(services: AppServices, then: 'run' | 'results', go: () => void): void {
     const { simState } = this.payload;
     this.scene.stop(SCENE_KEYS.GAME);
+    if (simState) {
+      const runNumber = services.getSessionRunCount() + 1;
+      services.telemetry.runEnded(toRunSummary(simState), simState, 'quit', runNumber);
+    }
     const result =
       simState && !simState.tutorialActive
         ? bankRun(services, toRunSummary(simState), { abandoned: true })

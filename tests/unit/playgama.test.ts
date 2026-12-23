@@ -4,6 +4,7 @@ import { PLATFORM_TIMEOUT_MS, startPlatform } from '../../src/platform';
 import { AD_OPEN_TIMEOUT_MS, LATE_REWARD_MS } from '../../src/platform/adSlot';
 import { PlaygamaPlatformAdapter } from '../../src/platform/playgama';
 import { createAppServices } from '../../src/view/services';
+import { GAME_VERSION } from '../../src/version';
 import { createFakeBridge } from './helpers/fakeBridge';
 
 beforeEach(() => {
@@ -227,5 +228,47 @@ describe('Saving through Playgama', () => {
     await vi.advanceTimersByTimeAsync(PLATFORM_TIMEOUT_MS);
     await services.updateSave({ ...services.getSave(), coins: 2 });
     expect(sdk.storage.set).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('Playgama analytics', () => {
+  it('sets the game version before initialize', async () => {
+    const { sdk } = createFakeBridge();
+    let versionAtInit: string | undefined;
+    sdk.initialize.mockImplementation(() => {
+      versionAtInit = (sdk as { gameVersion?: string }).gameVersion;
+      return Promise.resolve();
+    });
+    await startPlatform(new PlaygamaPlatformAdapter(sdk));
+    expect(versionAtInit).toBe(GAME_VERSION);
+  });
+
+  it('forwards events to bridge.analytics.send once the SDK is ready', async () => {
+    const { sdk } = createFakeBridge();
+    const adapter = new PlaygamaPlatformAdapter(sdk);
+    adapter.trackEvent('run_started', { run_number: 1, tutorial: true });
+    expect(sdk.analytics.send).not.toHaveBeenCalled();
+    await startPlatform(adapter);
+    adapter.trackEvent('run_started', { run_number: 2, tutorial: false });
+    expect(sdk.analytics.send).toHaveBeenCalledExactlyOnceWith('run_started', {
+      run_number: 2,
+      tutorial: false,
+    });
+  });
+
+  it('plays on when analytics is missing or throws, and without the SDK', async () => {
+    const { sdk, adapter } = await started();
+    sdk.analytics.send.mockImplementation(() => {
+      throw new Error('analytics down');
+    });
+    expect(() => adapter.trackEvent('first_bust', { time_s: 3 })).not.toThrow();
+    const bare = new PlaygamaPlatformAdapter(undefined);
+    await startPlatform(bare);
+    expect(() => bare.trackEvent('first_bust', { time_s: 3 })).not.toThrow();
+    const old = createFakeBridge().sdk as Partial<typeof sdk>;
+    delete old.analytics;
+    const older = new PlaygamaPlatformAdapter(old as typeof sdk);
+    await startPlatform(older);
+    expect(() => older.trackEvent('first_bust', { time_s: 3 })).not.toThrow();
   });
 });

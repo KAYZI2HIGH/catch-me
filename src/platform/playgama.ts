@@ -2,10 +2,12 @@ import type { SaveData } from '../core/meta/save';
 import { AdSlot } from './adSlot';
 import type { BridgeSdk } from './bridgeTypes';
 import { guessDeviceType } from './device';
+import { GAME_VERSION } from '../version';
 import type {
   AdResult,
   Capabilities,
   DeviceType,
+  EventData,
   PlatformAdapter,
   RewardedReason,
 } from './PlatformAdapter';
@@ -54,6 +56,8 @@ export class PlaygamaPlatformAdapter implements PlatformAdapter {
   async init(): Promise<void> {
     const { script } = this;
     if (!script) return;
+    // Before initialize, so even errors reported during startup carry the version.
+    script.gameVersion = GAME_VERSION;
     await script.initialize();
     this.sdk = script;
     script.platform.on('pause_state_changed', (paused) => this.setPaused(paused));
@@ -75,6 +79,15 @@ export class PlaygamaPlatformAdapter implements PlatformAdapter {
     if (!this.sdk || this.readySent) return;
     this.readySent = true;
     this.sdk.platform.sendMessage('game_ready').catch(() => undefined);
+  }
+
+  /** Analytics never get in the way of play: before init, or on an SDK without it, events drop. */
+  trackEvent(name: string, data: EventData): void {
+    try {
+      this.sdk?.analytics?.send(name, data);
+    } catch {
+      // A failed event is not worth a broken frame.
+    }
   }
 
   /** Callbacks added while already paused or muted hear about it at once (a launch ad, say). */

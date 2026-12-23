@@ -68,11 +68,15 @@ export class Game extends Phaser.Scene {
       return;
     }
 
-    this.simState =
-      this.resumeAfterRevive() ??
-      // Each run gets its own seed; the sim stays deterministic for a given seed (AGENTS §6.2).
-      createInitialState(Date.now() >>> 0, this.prepare(services));
+    const revived = this.resumeAfterRevive();
+    // Each run gets its own seed; the sim stays deterministic for a given seed (AGENTS §6.2).
+    this.simState = revived ?? createInitialState(Date.now() >>> 0, this.prepare(services));
     this.resumeSimState = null;
+    const { telemetry } = services;
+    if (!revived)
+      telemetry.runStarted(services.getSessionRunCount() + 1, this.simState.tutorialActive);
+    const lostFocus = (): void => telemetry.interrupt();
+    this.game.events.on(Phaser.Core.Events.HIDDEN, lostFocus);
 
     this.game.canvas.setAttribute('aria-label', 'Catch Me: Game');
     services.getMusic().play('run');
@@ -112,6 +116,8 @@ export class Game extends Phaser.Scene {
     });
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.game.events.off(Phaser.Core.Events.HIDDEN, lostFocus);
+      telemetry.interrupt();
       controls.detach();
       // Animations are shared by the whole game, so they must not stay stopped.
       this.hold(false);
@@ -143,6 +149,7 @@ export class Game extends Phaser.Scene {
   private openPause(): void {
     const { services, simState } = this;
     if (!services) return;
+    services.telemetry.interrupt();
     this.scene.pause();
     this.scene.launch(SCENE_KEYS.PAUSE, { services, simState: simState ?? undefined });
   }
@@ -153,6 +160,7 @@ export class Game extends Phaser.Scene {
 
     this.hold(this.services.isPlatformPaused());
     if (this.held) return;
+    this.services.telemetry.frame(deltaMs);
 
     if (feedback.frozen) {
       feedback.tick(deltaMs);
@@ -195,6 +203,7 @@ export class Game extends Phaser.Scene {
     if (held === this.held) return;
     this.held = held;
     this.time.paused = held;
+    if (held) this.services?.telemetry.interrupt();
     if (held) {
       this.tweens.pauseAll();
       this.anims.pauseAll();
@@ -233,6 +242,8 @@ export class Game extends Phaser.Scene {
       );
     } else if (event.kind === 'stumble') {
       this.obstacleLayer?.noteStumble(event.type);
+    } else if (event.kind === 'busted') {
+      if (this.simState?.busts === 1) this.services?.telemetry.firstBust(this.simState);
     } else if (event.kind === 'safetyNetUsed') {
       gameHud.holdSlot.showToast('Safety Net!');
     } else if (event.kind === 'spooked') {
