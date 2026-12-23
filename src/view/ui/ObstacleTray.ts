@@ -5,6 +5,7 @@ import { DEPTHS, PALETTE, trayIconKey, UI_KEYS } from '../keys';
 import type { Parts } from '../stage';
 import { TRAY, TRAY_ORDER } from './hudLayout';
 import { keyCap, type KeyCap } from './keyCap';
+import { bump } from './motion';
 import { displayStyle } from './theme';
 
 /** Outlines are drawn centred on an edge, so shapes are smaller than their outer size. */
@@ -35,6 +36,8 @@ interface TraySlot {
   /** Cream outline around the selected slot. */
   halo: Phaser.GameObjects.Rectangle;
   icon: Phaser.GameObjects.Image;
+  /** Resting scale of the icon, for the ready hop. */
+  iconScale: number;
   cooldown: Phaser.GameObjects.Rectangle;
   /** Cream line at the lower edge of the draining cover. */
   coverEdge: TrayPart;
@@ -102,6 +105,10 @@ export class ObstacleTray {
         this.paintTile(slot, isSelected, locked, affordable);
       }
       if (cooldown !== slot.shownCooldown) {
+        // Charged again: the icon gives a little hop.
+        if (cooldown === 0 && slot.shownCooldown > 0) {
+          bump(this.scene, slot.icon, 0.25, slot.iconScale);
+        }
         slot.shownCooldown = cooldown;
         const h = COVER_PX * cooldown;
         slot.cooldown.setVisible(cooldown > 0).setSize(COVER_PX, h);
@@ -114,7 +121,7 @@ export class ObstacleTray {
 
   /** Before the pieces are destroyed: a shake still running would move them. */
   stopShaking(): void {
-    for (const slot of this.slots) this.scene.tweens.killTweensOf(slot.pose);
+    for (const slot of this.slots) this.scene.tweens.killTweensOf([slot.pose, slot.icon]);
   }
 
   shakeReject(type: ObstacleType): void {
@@ -223,6 +230,7 @@ export class ObstacleTray {
       shownLocked: null,
       shownAffordable: null,
       shownCooldown: -1,
+      iconScale: icon.scaleX,
     };
   }
 }

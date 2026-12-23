@@ -16,6 +16,8 @@ const BOTH_PANELS_FROM_W = 948;
 /** Design boards "Pause / B, D, E", over the dimmed run. */
 export class Pause extends MetaScene {
   protected override readonly music = undefined;
+  protected override readonly fadesIn = false;
+  protected override readonly entryRise = -28;
 
   constructor() {
     super(SCENE_KEYS.PAUSE);

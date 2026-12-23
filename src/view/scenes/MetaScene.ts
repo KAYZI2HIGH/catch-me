@@ -7,6 +7,7 @@ import { StreetView } from '../objects/StreetView';
 import type { AppServices, ScenePayload } from '../services';
 import { frameScene, onReframe } from '../stage';
 import { forgetButtons } from '../ui/kit';
+import { enterCascade, prefersReducedMotion } from '../ui/motion';
 import type { ViewFrame } from '../viewport';
 
 /** How dark the street is behind list screens, and behind Loading and Ready. */
@@ -21,8 +22,18 @@ export abstract class MetaScene extends Phaser.Scene {
   protected payload: Partial<ScenePayload> = {};
   /** Music for this screen: a track, null for silence, or undefined to leave it as it is. */
   protected readonly music: MusicTrack | null | undefined = 'menu';
+  /** Where the screen rises from as it opens: below by default, above for a dropped-in panel. */
+  protected readonly entryRise: number = 18;
+  /** Fades the camera in from ink on arrival; overlays keep the run visible instead. */
+  protected readonly fadesIn: boolean = true;
+  /** The street drifts behind the screen at this pace (m/s); 0 keeps it still. */
+  protected readonly streetDrift: number = 0;
   private street: StreetView | null = null;
+  private streetM = 0;
   private focus: MenuFocus | null = null;
+  /** First object drawn by the screen itself, after the street and its cover. */
+  private contentFrom = 0;
+  private entered = false;
 
   init(data?: ScenePayload): void {
     this.payload = data ?? {};
@@ -41,6 +52,9 @@ export abstract class MetaScene extends Phaser.Scene {
       this.payload = {};
     });
     if (this.music !== undefined) services.getMusic().play(this.music);
+    this.entered = false;
+    this.streetM = 0;
+    if (this.fadesIn) this.cameras.main.fadeIn(150, 0x1b, 0x1b, 0x2f);
     if (this.enter(services) === false) return;
     if (services.adapter.deviceType === 'desktop') {
       this.focus = new MenuFocus(this, {
@@ -64,6 +78,17 @@ export abstract class MetaScene extends Phaser.Scene {
   /** Draws the whole screen for this window shape. Runs again when the shape or content changes. */
   protected abstract draw(services: AppServices, frame: ViewFrame): void;
 
+  /** True while the screen draws for the first time this visit, so openers run only once. */
+  protected get opening(): boolean {
+    return !this.entered;
+  }
+
+  update(_time: number, delta: number): void {
+    if (this.streetDrift <= 0 || !this.street || prefersReducedMotion()) return;
+    this.streetM += (this.streetDrift * delta) / 1000;
+    this.street.update(this.streetM);
+  }
+
   /** `Backspace` on a computer. Screens without a way back ignore it. */
   protected goBack(_services: AppServices): void {
     // Nothing by default.
@@ -82,14 +107,24 @@ export abstract class MetaScene extends Phaser.Scene {
     this.tweens.killAll();
     this.children.removeAll(true);
     forgetButtons(this);
-    this.draw(services, frameScene(this));
+    this.contentFrom = 0;
+    const frame = frameScene(this);
+    this.draw(services, frame);
+    if (!this.entered) {
+      this.entered = true;
+      const content = this.children.list.slice(this.contentFrom);
+      enterCascade(this, content, frame.top, frame.bottom, this.entryRise);
+    }
     this.focus?.refresh();
   }
 
   /** The street and its neighbourhood behind the screen, dimmed by an ink cover. */
   protected backdrop(frame: ViewFrame, cover: number): void {
     this.street = new StreetView(this, frame, DEPTHS.BACKDROP);
+    // A redraw keeps the drift where it was.
+    if (this.streetM > 0) this.street.update(this.streetM);
     if (cover > 0) this.cover(frame, cover);
+    this.contentFrom = this.children.length;
   }
 
   protected cover(frame: ViewFrame, alpha: number): Phaser.GameObjects.Rectangle {

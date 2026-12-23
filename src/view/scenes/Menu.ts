@@ -18,12 +18,16 @@ import {
   setScreenName,
   text,
 } from '../ui/kit';
+import { bob, popIn } from '../ui/motion';
 import { TYPE } from '../ui/theme';
 import type { ViewFrame } from '../viewport';
 import { MetaScene } from './MetaScene';
 
 /** Design boards "Menu / B, D, E". The logo is live text until the batch H logo. */
 export class Menu extends MetaScene {
+  /** A slow stroll down the street behind the title. */
+  protected override readonly streetDrift = 2.5;
+
   constructor() {
     super(SCENE_KEYS.MENU);
   }
@@ -44,8 +48,18 @@ export class Menu extends MetaScene {
       {
         h: 250,
         draw: (x, y) => {
-          this.add.image(x + 138, y + 125, LARGE_KEYS.CHASER);
-          this.add.image(x + 356, y + 131, LARGE_KEYS.THIEF);
+          // Idle loops out of step, so the two never bob together.
+          bob(this, this.add.image(x + 138, y + 125, LARGE_KEYS.CHASER), 5, 1100);
+          const thief = this.add.image(x + 356, y + 131, LARGE_KEYS.THIEF);
+          bob(this, thief, 8, 700);
+          this.tweens.add({
+            targets: thief,
+            angle: { from: -3, to: 3 },
+            duration: 1400,
+            ease: 'Sine.easeInOut',
+            yoyo: true,
+            repeat: -1,
+          });
         },
       },
     ];
@@ -60,7 +74,14 @@ export class Menu extends MetaScene {
             y + 52,
             500,
             104,
-            { label: 'PLAY', icon: UI_KEYS.PLAY, iconSize: 50, fontSize: 46, focusFirst: true },
+            {
+              label: 'PLAY',
+              icon: UI_KEYS.PLAY,
+              iconSize: 50,
+              fontSize: 46,
+              focusFirst: true,
+              attention: true,
+            },
             () => startRun(this, services),
           ),
       },
@@ -85,7 +106,7 @@ export class Menu extends MetaScene {
       { icon: UI_KEYS.SOUND_ON, iconSize: 44, fill: PALETTE.UI_PANEL },
       () => setIcon(toggleSound(services)),
     );
-    const glyph = sound.root.list[sound.root.list.length - 1] as Phaser.GameObjects.Image;
+    const glyph = sound.face.list[sound.face.list.length - 1] as Phaser.GameObjects.Image;
     const setIcon = (muted: boolean): void => {
       glyph.setTexture(muted ? UI_KEYS.SOUND_OFF : UI_KEYS.SOUND_ON).setDisplaySize(44, 44);
     };
@@ -147,9 +168,13 @@ export class Menu extends MetaScene {
     // Letters overlap by their outlines.
     const total = parts.reduce((sum, part) => sum + part.width - 18, 0);
     let x = cx - total / 2;
-    for (const part of parts) {
+    const first = color === GOLD_HEX ? 0 : 5;
+    parts.forEach((part, i) => {
       part.setX(x + (part.width - 18) / 2);
       x += part.width - 18;
-    }
+      // Letters bounce in one after another, then float in a slow wave.
+      if (this.opening) popIn(this, part, (first + i) * 35, 0.2);
+      bob(this, part, 4, 1000, 400 + (first + i) * 90);
+    });
   }
 }

@@ -5,6 +5,7 @@ import { columns, contentArea, drawStack, type Block } from '../ui/columns';
 import { drawAllControls, SETTINGS_CONTROLS_H } from '../ui/ControlsList';
 import { button, CREAM_HEX, flatText, icon, INK_HEX, panel, setScreenName } from '../ui/kit';
 import { screenHeader } from '../ui/header';
+import { prefersReducedMotion } from '../ui/motion';
 import { TYPE } from '../ui/theme';
 import type { ViewFrame } from '../viewport';
 import { LIST_COVER, MetaScene } from './MetaScene';
@@ -13,6 +14,9 @@ const ONE_COLUMN_X = 20;
 
 /** Design boards "Settings / B, D, E". */
 export class Settings extends MetaScene {
+  /** Set by a tap on the switch, so only that redraw slides the knob. */
+  private switched = false;
+
   constructor() {
     super(SCENE_KEYS.SETTINGS);
   }
@@ -61,14 +65,22 @@ export class Settings extends MetaScene {
       },
       () => {
         toggleSound(services);
+        this.switched = true;
         this.redraw();
       },
     );
     // A switch: the knob sits on the side it was pushed to, the word on the other.
     const side = muted ? -1 : 1;
-    this.add
+    const knob = this.add
       .circle(x + 399 + side * 35, cy, 27, PALETTE.UI_TEXT)
       .setStrokeStyle(6, PALETTE.UI_PANEL);
+    if (this.switched && !prefersReducedMotion()) {
+      // Slides over from where it was.
+      const to = knob.x;
+      knob.setX(x + 399 - side * 35);
+      this.tweens.add({ targets: knob, x: to, duration: 180, ease: 'Back.easeOut' });
+    }
+    this.switched = false;
     const word = muted ? 'Off' : 'On';
     flatText(this, x + 399 - side * 26, cy, word, TYPE.LABEL, muted ? CREAM_HEX : INK_HEX, 0.5, 22);
   }

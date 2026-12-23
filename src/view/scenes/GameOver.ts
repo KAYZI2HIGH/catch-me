@@ -1,27 +1,16 @@
 import { payKeyRevive } from '../../core/meta/economy';
 import { getReviveKeyCost } from '../../core/revive';
 import type { RunSummary, SimState } from '../../core/state';
-import { TUNING } from '../../core/tuning';
 import type { AdResult } from '../../platform/PlatformAdapter';
 import { formatNumber, keyCount } from '../copy';
 import { bankRun, startRun } from '../flow';
-import { ASSET_KEYS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
+import { PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
 import { columns, contentArea, drawStack, type Block } from '../ui/columns';
-import {
-  button,
-  CREAM_HEX,
-  flatText,
-  GOLD_HEX,
-  INK_HEX,
-  panel,
-  setScreenName,
-  text,
-  type ButtonOptions,
-} from '../ui/kit';
+import { button, CREAM_HEX, INK_HEX, setScreenName, type ButtonOptions } from '../ui/kit';
+import { escapeTitle, scoreCard } from '../ui/gameOverCard';
 import { drawKeyPrices } from '../ui/keyPrices';
 import { fits, missionNudge } from '../ui/missionNudge';
-import { TYPE } from '../ui/theme';
 import type { ViewFrame } from '../viewport';
 import { LIST_COVER, MetaScene } from './MetaScene';
 
@@ -67,9 +56,14 @@ export class GameOver extends MetaScene {
     if (!run || !simState) return;
     setScreenName(this, 'Game Over');
     this.backdrop(frame, LIST_COVER);
+    const opening = this.opening;
+    const { bestScore } = services.getSave();
     const summary: Block[] = [
-      { h: 140, draw: (x, y) => this.title(x, y) },
-      { h: 290, draw: (x, y) => this.scoreCard(services, run, x, y) },
+      { h: 140, draw: (x, y) => escapeTitle(this, x, y, opening) },
+      {
+        h: 290,
+        draw: (x, y) => scoreCard(this, run, bestScore, this.doubled, x, y, opening),
+      },
     ];
     const adRevive = this.adReviveOffered(services, simState);
     const offers = [...this.offers(services, run, simState), this.exits(services, run, adRevive)];
@@ -85,44 +79,6 @@ export class GameOver extends MetaScene {
     } else {
       drawStack([...summary, ...offers], leftX, top, bottom, 24);
     }
-  }
-
-  private title(x: number, y: number): void {
-    this.add.image(x + 70, y + 70, ASSET_KEYS.THIEF_JUMP);
-    text(this, x + 152, y + 54, 'He got away!', TYPE.TITLE, CREAM_HEX, 0);
-    const line = `The gap hit ${TUNING.ESCAPE_GAP_M} m.`;
-    flatText(this, x + 152, y + 94, line, TYPE.SMALL, CREAM_HEX, 0);
-  }
-
-  private scoreCard(services: AppServices, run: RunSummary, x: number, y: number): void {
-    const { bestScore } = services.getSave();
-    const newBest = run.score > bestScore;
-    const cx = x + 250;
-    panel(this, x, y, 500, 290, { tape: true });
-    flatText(this, cx, y + 42, 'Score', TYPE.SMALL);
-    const color = newBest ? GOLD_HEX : CREAM_HEX;
-    flatText(this, cx, y + 98, formatNumber(run.score), TYPE.HERO, color);
-    const best = `${newBest ? 'Old best' : 'Best'} ${formatNumber(bestScore)}`;
-    flatText(this, cx, y + 150, best, TYPE.SMALL);
-    if (newBest) {
-      panel(this, x + 342, y + 28, 142, 42, { fill: PALETTE.GO, radius: 10 }).setAngle(6);
-      flatText(this, x + 413, y + 49, 'NEW BEST', TYPE.LABEL, INK_HEX).setAngle(6);
-    }
-    const tile = (
-      i: number,
-      value: string,
-      label: string,
-      valueColor: string = CREAM_HEX,
-    ): void => {
-      const left = x + 16 + i * 159;
-      panel(this, left, y + 178, 151, 96, { fill: PALETTE.ROAD, radius: 20 });
-      flatText(this, left + 75, y + 212, value, TYPE.BUTTON, valueColor);
-      flatText(this, left + 75, y + 246, label, TYPE.SMALL);
-    };
-    tile(0, `${formatNumber(run.distanceM)} m`, 'Distance');
-    tile(1, `${run.busts}`, 'Busts');
-    const coins = run.coins * (this.doubled ? 2 : 1);
-    tile(2, formatNumber(coins), 'Coins', this.doubled ? GOLD_HEX : CREAM_HEX);
   }
 
   /** GDD §10.5 order. Offers that do not apply are left out, so the stack closes up. */
@@ -232,6 +188,8 @@ export class GameOver extends MetaScene {
           fill: adRevive ? PALETTE.UI_TEXT : PALETTE.VAN_YELLOW,
           fontSize: 29,
           focusFirst: true,
+          // Plan approved 2026-12-23: Run again keeps its pull even beside a free revive.
+          attention: adRevive,
         };
         button(this, x + 159, y + 44, 318, 88, again, () => this.leave(services, run, 'run'));
         const menu = {

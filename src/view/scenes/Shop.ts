@@ -14,8 +14,10 @@ import { formatNumber, UPGRADE_ROWS } from '../copy';
 import { ASSET_KEYS, PALETTE, SCENE_KEYS, SFX_KEYS, UI_KEYS } from '../keys';
 import type { AppServices } from '../services';
 import { columns, contentArea, drawStack, type Block } from '../ui/columns';
+import { frameScene } from '../stage';
 import { button, CREAM_HEX, flatText, GOLD_HEX, icon, panel, setScreenName } from '../ui/kit';
 import { screenHeader } from '../ui/header';
+import { flyTo, shake } from '../ui/motion';
 import { TYPE } from '../ui/theme';
 import type { ViewFrame } from '../viewport';
 import { LIST_COVER, MetaScene } from './MetaScene';
@@ -176,7 +178,7 @@ export class Shop extends MetaScene {
     buy: () => BuyResult,
   ): void {
     const affordable = save.coins >= cost;
-    button(
+    const price = button(
       this,
       x,
       y,
@@ -195,9 +197,18 @@ export class Shop extends MetaScene {
       },
       () => {
         const result = buy();
-        if (!result.ok) return;
+        if (!result.ok) {
+          shake(this, price.root);
+          return;
+        }
         void services.updateSave(result.save);
-        this.scene.restart({ services, shopTab: tab });
+        // Drawn again in place, so only the coin moves: a coin leaves the balance for what was bought.
+        this.payload = { ...this.payload, shopTab: tab };
+        this.redraw();
+        const frame = frameScene(this);
+        const balance = { x: columns(frame).endX - 40, y: frame.top + frame.safeTop + 56 };
+        const coin = this.add.image(balance.x, balance.y, UI_KEYS.COIN).setDisplaySize(36, 36);
+        flyTo(this, coin, { x, y });
       },
     );
   }

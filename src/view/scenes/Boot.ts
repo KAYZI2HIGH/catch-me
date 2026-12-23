@@ -10,15 +10,20 @@ import { MusicPlayer } from '../music';
 import type { PlatformAdapter } from '../../platform/PlatformAdapter';
 import { createAppServices, type ScenePayload } from '../services';
 
+/** Tall enough to read on a phone, short enough to stay a bar. */
+const LOADING_BAR_H = 28;
+
 export class Boot extends Phaser.Scene {
   constructor(private readonly adapter: PlatformAdapter) {
     super(SCENE_KEYS.BOOT);
   }
 
   preload(): void {
-    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) =>
-      this.adapter.setLoadingProgress(Math.round(value * 100)),
-    );
+    const show = this.loadingView();
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+      this.adapter.setLoadingProgress(Math.round(value * 100));
+      show(value);
+    });
     // Bundled woff2 subsets (public/fonts); a failed font falls back to the system stack.
     for (const font of FONT_FILES) {
       this.load.font(font.key, font.url, 'woff2', { weight: font.weight });
@@ -34,20 +39,7 @@ export class Boot extends Phaser.Scene {
 
   create(): void {
     exposeSprites(this.textures);
-    const { width, height, left, top } = frameScene(this);
-    const cx = left + width / 2;
-    const cy = top + height / 2;
     let cancelled = false;
-
-    this.add.rectangle(cx, cy, width, height, PALETTE.UI_PANEL);
-    this.add
-      .text(cx, cy, 'CATCH ME\nLoading...', {
-        fontFamily: FONT_STACK.DISPLAY,
-        fontSize: '32px',
-        color: PALETTE.UI_TEXT_HEX,
-        align: 'center',
-      })
-      .setOrigin(0.5);
 
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       cancelled = true;
@@ -69,5 +61,36 @@ export class Boot extends Phaser.Scene {
       const payload: ScenePayload = { services };
       this.scene.start(SCENE_KEYS.MENU, payload);
     });
+  }
+
+  /**
+   * Ink screen with a filling bar while files load. Scene clocks do not run during preload, so the
+   * bar and its dots move with the loader's progress rather than with tweens. Returns the updater.
+   */
+  private loadingView(): (progress: number) => void {
+    const { width, height, left, top } = frameScene(this);
+    const cx = left + width / 2;
+    const cy = top + height / 2;
+    this.add.rectangle(cx, cy, width, height, PALETTE.UI_PANEL);
+    const style = { fontFamily: FONT_STACK.DISPLAY, color: PALETTE.UI_TEXT_HEX };
+    this.add.text(cx, cy - 64, 'CATCH ME', { ...style, fontSize: '44px' }).setOrigin(0.5);
+    const barW = Math.min(320, width - 80);
+    const barLeft = cx - barW / 2;
+    this.add
+      .rectangle(cx, cy + 10, barW, LOADING_BAR_H, PALETTE.ROAD)
+      .setRounded(LOADING_BAR_H / 2)
+      .setStrokeStyle(4, PALETTE.UI_TEXT);
+    const inner = LOADING_BAR_H - 10;
+    const fill = this.add
+      .rectangle(barLeft + 5, cy + 10, inner, inner, PALETTE.VAN_YELLOW)
+      .setOrigin(0, 0.5)
+      .setRounded(inner / 2);
+    const label = this.add
+      .text(barLeft, cy + 52, 'Loading', { ...style, fontSize: '22px' })
+      .setOrigin(0, 0.5);
+    return (progress) => {
+      fill.setSize(Math.max(inner, (barW - 10) * progress), inner);
+      label.setText(`Loading${'.'.repeat(1 + (Math.floor(progress * 24) % 3))}`);
+    };
   }
 }

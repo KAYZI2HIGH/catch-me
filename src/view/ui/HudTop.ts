@@ -4,6 +4,7 @@ import { formatNumber } from '../copy';
 import { DEPTHS, PALETTE, UI_KEYS } from '../keys';
 import type { Parts } from '../stage';
 import { HEAT_PIPS, heatPips, type HeatPip, type HudLayout } from './hudLayout';
+import { bump, prefersReducedMotion } from './motion';
 import { displayStyle, TYPE, textStyle } from './theme';
 
 const INK = PALETTE.UI_PANEL;
@@ -32,9 +33,13 @@ export class HudTop {
   private shownMultiplier = -1;
   private shownCoins = -1;
   private shownHeat = -1;
+  private shownBusts = -1;
+  /** Resting scales of the sized icons, for bumps that return to them. */
+  private readonly coinScale: number;
+  private readonly flameScale: number;
 
   constructor(
-    scene: Phaser.Scene,
+    private readonly scene: Phaser.Scene,
     private readonly layout: HudLayout,
     parts: Parts,
     onPause: () => void,
@@ -101,6 +106,22 @@ export class HudTop {
         .setDepth(DEPTHS.HUD + 2),
     );
 
+    this.flameScale = this.flames[0]?.scaleX ?? 1;
+    if (!prefersReducedMotion()) {
+      // Each flame flickers on its own beat; created once, so nothing is added per frame.
+      this.flames.forEach((flame, i) => {
+        scene.tweens.add({
+          targets: flame,
+          scaleY: this.flameScale * 1.14,
+          duration: 180 + (i % 3) * 60,
+          delay: i * 70,
+          ease: 'Sine.easeInOut',
+          yoyo: true,
+          repeat: -1,
+        });
+      });
+    }
+
     const coinsCy = COINS.y + COINS.h / 2;
     this.coinsChip = parts.add(
       add
@@ -121,6 +142,8 @@ export class HudTop {
         .setDepth(DEPTHS.HUD + 2),
     );
 
+    this.coinScale = this.coinsIcon.scaleX;
+
     this.net = [
       parts.add(
         add.rectangle(NET.cx, NET.cy, NET.size, NET.size, INK).setRounded(16).setDepth(DEPTHS.HUD),
@@ -134,8 +157,23 @@ export class HudTop {
     ];
   }
 
+  /** Before the pieces are destroyed, so no tween outlives them. */
+  stopMotion(): void {
+    const { tweens } = this.scene;
+    for (const flame of this.flames) tweens.killTweensOf(flame);
+    tweens.killTweensOf([this.score, this.multiplier, this.chip, this.coinsIcon, this.heatNumber]);
+  }
+
   update(state: SimState): void {
     if (state.score !== this.shownScore || state.multiplier !== this.shownMultiplier) {
+      // Bumps mark the moments, not the steady climb: a bust, or a new multiplier.
+      const first = this.shownScore < 0;
+      if (!first && state.busts > this.shownBusts) bump(this.scene, this.score, 0.22);
+      if (!first && state.multiplier !== this.shownMultiplier) {
+        bump(this.scene, this.multiplier, 0.3);
+        bump(this.scene, this.chip, 0.2);
+      }
+      this.shownBusts = state.busts;
       this.shownScore = state.score;
       this.shownMultiplier = state.multiplier;
       this.score.setText(formatNumber(state.score));
@@ -149,6 +187,7 @@ export class HudTop {
       this.multiplier.setX(chipX);
     }
     if (state.coins !== this.shownCoins) {
+      if (this.shownCoins >= 0) bump(this.scene, this.coinsIcon, 0.3, this.coinScale);
       this.shownCoins = state.coins;
       this.coins.setText(formatNumber(state.coins));
       const { COINS, frame } = this.layout;
@@ -161,6 +200,8 @@ export class HudTop {
       this.coins.setX(left + pad + 40);
     }
     if (state.heat !== this.shownHeat) {
+      if (this.shownHeat >= 0 && state.heat > this.shownHeat)
+        bump(this.scene, this.heatNumber, 0.35);
       this.shownHeat = state.heat;
       heatPips(state.heat, this.pips);
       this.heatNumber.setText(state.heat.toString());

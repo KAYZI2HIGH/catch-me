@@ -4,7 +4,7 @@ import { gameCanvas, pagePoint, tapLogical } from './helpers/canvas';
 test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> Results -> Menu', async ({
   page,
 }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(540_000);
   const errors: string[] = [];
 
   page.on('pageerror', (err) => {
@@ -53,7 +53,8 @@ test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> 
   // The first run keeps the thief until the first bust or 90 s of game time (tutorial), so his escape comes late.
   await expect(canvas).toHaveAttribute('data-run', 'running', { timeout: 15_000 });
   await tapLogical(canvas, 90, 350); // Place a barrier in lane 0.
-  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 120_000 });
+  // 90 s of game time plus the gap's climb; a headless browser runs the sim slower than real time.
+  await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 240_000 });
   await page.waitForTimeout(600); // Game Over ignores taps for its first moments.
   await open(270, 675, 'Game Over'); // Key revive without keys: nothing happens.
   await open(270, 551, 'Game'); // Ad revive: the mock ad completes, the same run resumes.
