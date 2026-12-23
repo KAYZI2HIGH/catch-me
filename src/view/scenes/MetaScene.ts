@@ -34,6 +34,7 @@ export abstract class MetaScene extends Phaser.Scene {
   /** First object drawn by the screen itself, after the street and its cover. */
   private contentFrom = 0;
   private entered = false;
+  private held = false;
 
   init(data?: ScenePayload): void {
     this.payload = data ?? {};
@@ -53,6 +54,7 @@ export abstract class MetaScene extends Phaser.Scene {
     });
     if (this.music !== undefined) services.getMusic().play(this.music);
     this.entered = false;
+    this.held = false;
     this.streetM = 0;
     if (this.fadesIn) this.cameras.main.fadeIn(150, 0x1b, 0x1b, 0x2f);
     if (this.enter(services) === false) return;
@@ -84,7 +86,14 @@ export abstract class MetaScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    if (this.streetDrift <= 0 || !this.street || prefersReducedMotion()) return;
+    // Menu motion freezes under an ad or a platform pause, as the run does (AGENTS §9.1).
+    const held = this.payload.services?.isHeld() ?? false;
+    if (held !== this.held) {
+      this.held = held;
+      if (held) this.tweens.pauseAll();
+      else this.tweens.resumeAll();
+    }
+    if (held || this.streetDrift <= 0 || !this.street || prefersReducedMotion()) return;
     this.streetM += (this.streetDrift * delta) / 1000;
     this.street.update(this.streetM);
   }
@@ -105,6 +114,8 @@ export abstract class MetaScene extends Phaser.Scene {
     this.street?.destroy();
     this.street = null;
     this.tweens.killAll();
+    // New tweens start running; the next update pauses them again if still held.
+    this.held = false;
     this.children.removeAll(true);
     forgetButtons(this);
     this.contentFrom = 0;

@@ -65,4 +65,18 @@ describe('audio silence rules (AGENTS §9.1)', () => {
     services.setAdShowing(false);
     expect(sound.mute).toBe(false);
   });
+
+  it('holds every screen still during an ad and a platform pause, not for a mute', async () => {
+    const { adapter, services } = await setup();
+    expect(services.isHeld()).toBe(false);
+    services.setAudioMuted(true);
+    expect(services.isHeld()).toBe(false);
+    services.setAdShowing(true);
+    expect(services.isHeld()).toBe(true);
+    services.setAdShowing(false);
+    adapter.emitPause();
+    expect(services.isHeld()).toBe(true);
+    adapter.emitResume();
+    expect(services.isHeld()).toBe(false);
+  });
 });
