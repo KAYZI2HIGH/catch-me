@@ -191,7 +191,8 @@ export function step(
 
   if (status === 'running') {
     gapM += (effectiveSpeed - chaserSpeedMps(power)) * dt;
-    if (state.tutorialActive && clockS < TUNING.TUTORIAL_ESCAPE_UNLOCK_S) {
+    // A new player always gets to see a bust: no escape before the first one (GDD 10.4).
+    if (state.tutorialActive && state.busts === 0 && clockS < TUNING.TUTORIAL_ESCAPE_UNLOCK_S) {
       gapM = Math.min(gapM, TUNING.TUTORIAL_GAP_CLAMP_M);
     }
 

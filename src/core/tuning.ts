@@ -144,7 +144,8 @@ export const TUNING = {
   UPGRADE_COST_BASE: 100,
   UPGRADE_COST_GROWTH: 1.6,
 
-  TUTORIAL_ESCAPE_UNLOCK_S: 45,
+  /** First run: no escape until the first bust or this many seconds (DECISIONS 2026-12-23). */
+  TUTORIAL_ESCAPE_UNLOCK_S: 90,
   TUTORIAL_GAP_CLAMP_M: 29,
 
   BIOME_LENGTH_M: 1000,
