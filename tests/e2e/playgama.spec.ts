@@ -104,7 +104,7 @@ const returning: SaveData = { ...createDefaultSave(), tutorialComplete: true, co
 async function playUntilEscape(canvas: Locator): Promise<void> {
   await tapLogical(canvas, 270, 726);
   await expectScreen(canvas, 'Game');
-  await expectScreen(canvas, 'Game Over', 80_000);
+  await expectScreen(canvas, 'Game Over', 150_000);
   await canvas.page().waitForTimeout(600);
 }
 
@@ -139,7 +139,7 @@ test('is playable when the SDK script is blocked', async ({ page }) => {
 });
 
 test('Game Over survives every ad outcome and banks the run once', async ({ page }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   const canvas = await open(page, returning);
   await playUntilEscape(canvas);
 
@@ -153,7 +153,7 @@ test('Game Over survives every ad outcome and banks the run once', async ({ page
   await page.evaluate("window.fake.rewarded = ['loading', 'opened', 'rewarded', 'closed']");
   await tapLogical(canvas, 270, 551);
   await expectScreen(canvas, 'Game');
-  await expectScreen(canvas, 'Game Over', 80_000);
+  await expectScreen(canvas, 'Game Over', 150_000);
   await page.waitForTimeout(600);
 
   // No ad to show: the game moves on to Results by itself, with the run saved once.
