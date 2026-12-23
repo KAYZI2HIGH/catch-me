@@ -117,3 +117,21 @@ export function progressMissions(
 export function isSetComplete(missions: readonly MissionItemSave[]): boolean {
   return missions.length > 0 && missions.every((m) => m.completed);
 }
+
+/**
+ * The unfinished mission nearest to done, by share of its target; the first on a tie. Game Over
+ * shows it as a reason for one more run (DECISIONS 2026-12-23). Null when all are done.
+ */
+export function closestMission(missions: readonly MissionItemSave[]): MissionItemSave | null {
+  let best: MissionItemSave | null = null;
+  let bestShare = -1;
+  for (const mission of missions) {
+    if (mission.completed || mission.target <= 0) continue;
+    const share = mission.progress / mission.target;
+    if (share > bestShare) {
+      best = mission;
+      bestShare = share;
+    }
+  }
+  return best;
+}

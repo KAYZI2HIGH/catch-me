@@ -50,7 +50,7 @@ test('opens every menu screen, plays, ad-revives once, and reaches Game Over -> 
   await open(270, 726, 'Game'); // PLAY
   await open(48, -56, 'Paused');
   await open(270, 326, 'Game'); // Resume
-  // The first run keeps the thief for 45 s of game time (tutorial), so his escape comes late.
+  // The first run keeps the thief until the first bust or 90 s of game time (tutorial), so his escape comes late.
   await expect(canvas).toHaveAttribute('data-run', 'running', { timeout: 15_000 });
   await tapLogical(canvas, 90, 350); // Place a barrier in lane 0.
   await expect(canvas).toHaveAttribute('aria-label', 'Catch Me: Game Over', { timeout: 120_000 });

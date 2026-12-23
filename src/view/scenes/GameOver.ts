@@ -20,6 +20,7 @@ import {
   type ButtonOptions,
 } from '../ui/kit';
 import { drawKeyPrices } from '../ui/keyPrices';
+import { fits, missionNudge } from '../ui/missionNudge';
 import { TYPE } from '../ui/theme';
 import type { ViewFrame } from '../viewport';
 import { LIST_COVER, MetaScene } from './MetaScene';
@@ -70,9 +71,14 @@ export class GameOver extends MetaScene {
       { h: 140, draw: (x, y) => this.title(x, y) },
       { h: 290, draw: (x, y) => this.scoreCard(services, run, x, y) },
     ];
-    const offers = [...this.offers(services, run, simState), this.exits(services, run)];
+    const adRevive = this.adReviveOffered(services, simState);
+    const offers = [...this.offers(services, run, simState), this.exits(services, run, adRevive)];
     const { two, leftX, rightX } = columns(frame);
     const { top, bottom } = contentArea(frame, 20);
+    // The mission line is a nudge, not an offer: it only goes where it fits without crowding.
+    const nudge = missionNudge(this, services.getSave().missions, run);
+    const column = two ? offers : [...summary, ...offers];
+    if (nudge && fits([...column, nudge], top, bottom)) offers.splice(offers.length - 1, 0, nudge);
     if (two) {
       drawStack(summary, leftX, top, bottom, 24);
       drawStack(offers, rightX, top, bottom, 24);
@@ -125,8 +131,7 @@ export class GameOver extends MetaScene {
     if (this.doubled) return [];
     const ads = services.adapter.capabilities.rewardedAds;
     const out: Block[] = [];
-    const adRevive = ads && !simState.adReviveUsed && !this.noRevive;
-    if (adRevive) {
+    if (this.adReviveOffered(services, simState)) {
       const look = {
         label: 'Revive',
         note: 'Watch an ad, free',
@@ -143,7 +148,7 @@ export class GameOver extends MetaScene {
         }),
       );
     }
-    out.push(this.keyOffer(services, simState, !adRevive));
+    out.push(this.keyOffer(services, simState));
     if (ads && run.coins > 0 && !this.noDouble) {
       const look = {
         label: 'Double coins',
@@ -173,15 +178,19 @@ export class GameOver extends MetaScene {
     return { h, draw: (x, y) => button(this, x + 250, y + h / 2, 500, h, look, onTap) };
   }
 
-  /** Revive with keys; the big yellow button when there is no ad to offer. */
-  private keyOffer(services: AppServices, simState: SimState, primary: boolean): Block {
+  private adReviveOffered(services: AppServices, simState: SimState): boolean {
+    if (this.doubled || this.noRevive || simState.adReviveUsed) return false;
+    return services.adapter.capabilities.rewardedAds;
+  }
+
+  /** Revive with keys. Never the yellow button: Run again is the way on (DECISIONS 2026-12-23). */
+  private keyOffer(services: AppServices, simState: SimState): Block {
     const { keys } = services.getSave();
     const used = simState.keyRevivesUsed;
     const cost = getReviveKeyCost(used);
     const canPay = keys >= cost;
-    const ready = primary ? PALETTE.VAN_YELLOW : PALETTE.RUNNER_TEAL;
     const color = canPay ? INK_HEX : CREAM_HEX;
-    const h = primary ? 104 : 96;
+    const h = 96;
     const offer = this.offer(
       h,
       {
@@ -189,8 +198,8 @@ export class GameOver extends MetaScene {
         note: `You have ${keyCount(keys)}`,
         icon: UI_KEYS.KEY,
         iconSize: 48,
-        fontSize: primary ? 32 : 28,
-        fill: canPay ? ready : PALETTE.ROAD,
+        fontSize: 28,
+        fill: canPay ? PALETTE.RUNNER_TEAL : PALETTE.ROAD,
         alignLeft: true,
         color,
         ...(canPay ? {} : { sfx: SFX_KEYS.UI_BUZZ }),
@@ -212,14 +221,15 @@ export class GameOver extends MetaScene {
     };
   }
 
-  private exits(services: AppServices, run: RunSummary): Block {
+  private exits(services: AppServices, run: RunSummary, adRevive: boolean): Block {
     return {
       h: 88,
       draw: (x, y) => {
         // Never an offer: a stray key must not start an ad or spend keys (GDD §10.6).
+        // With no free revive on offer, one more run is the main way on (DECISIONS 2026-12-23).
         const again = {
           label: 'Run again',
-          fill: PALETTE.UI_TEXT,
+          fill: adRevive ? PALETTE.UI_TEXT : PALETTE.VAN_YELLOW,
           fontSize: 29,
           focusFirst: true,
         };

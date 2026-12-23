@@ -134,13 +134,19 @@ describe('Phase 3 vertical slice core mechanics', () => {
     expect(state.coins).toBeGreaterThanOrEqual(TUNING.LOOT_BUST_BASE);
   });
 
-  it('clamps gap to 29 m during first-run tutorial before 45 s', () => {
+  it('keeps the thief in the first run until the first bust or 90 s', () => {
     const start = createInitialState(99, { tutorialActive: true });
-    const after40s = advanceTicks(start, 60 * 41);
-    expect(after40s.state.status).toBe('running');
-    expect(after40s.state.gapM).toBeLessThanOrEqual(TUNING.TUTORIAL_GAP_CLAMP_M);
+    const after85s = advanceTicks(start, 60 * 85);
+    expect(after85s.state.status).toBe('running');
+    expect(after85s.state.gapM).toBeLessThanOrEqual(TUNING.TUTORIAL_GAP_CLAMP_M);
 
-    const after50s = advanceTicks(after40s.state, 60 * 8);
+    const after95s = advanceTicks(after85s.state, 60 * 10);
+    expect(after95s.state.status).toBe('escaped');
+  });
+
+  it('lets the first-run thief escape once the player has a bust', () => {
+    const start = { ...createInitialState(99, { tutorialActive: true }), busts: 1 };
+    const after50s = advanceTicks(start, 60 * 50);
     expect(after50s.state.status).toBe('escaped');
   });
 
