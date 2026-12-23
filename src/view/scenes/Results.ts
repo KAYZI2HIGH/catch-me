@@ -18,6 +18,7 @@ import {
   setScreenName,
   text,
 } from '../ui/kit';
+import { flipIn, popIn } from '../ui/motion';
 import { TYPE } from '../ui/theme';
 import type { ViewFrame } from '../viewport';
 import { LIST_COVER, MetaScene } from './MetaScene';
@@ -91,7 +92,8 @@ export class Results extends MetaScene {
 
   private coins(earned: number, x: number, y: number): void {
     panel(this, x, y, 500, 160, { tape: true });
-    icon(this, x + 79, y + 85, UI_KEYS.COIN, 100);
+    const coin = icon(this, x + 79, y + 85, UI_KEYS.COIN, 100);
+    if (!this.counted) popIn(this, coin, 60);
     flatText(this, x + 150, y + 48, 'Coins earned', TYPE.SMALL, CREAM_HEX, 0, 22);
     const amount = flatText(this, x + 150, y + 100, '+0', TYPE.HERO, GOLD_HEX, 0, 62);
     const show = (value: number): void => {
@@ -119,8 +121,11 @@ export class Results extends MetaScene {
       const rowY = y + 56 + i * 56;
       const cy = rowY + 25;
       panel(this, x + 16, rowY, 468, 50, { fill: PALETTE.ROAD, radius: 16 });
-      if (mission.completed) icon(this, x + 47, cy, UI_KEYS.CHECK, 34);
-      else this.add.circle(x + 47, cy, 10).setStrokeStyle(3, PALETTE.UI_TEXT);
+      // Rows tick in one by one through the screen's entry; each tick lands after its row.
+      if (mission.completed) {
+        const check = icon(this, x + 47, cy, UI_KEYS.CHECK, 34);
+        if (this.opening) popIn(this, check, 260 + i * 110, 0);
+      } else this.add.circle(x + 47, cy, 10).setStrokeStyle(3, PALETTE.UI_TEXT);
       flatText(this, x + 76, cy, missionText(mission), TYPE.SMALL, CREAM_HEX, 0);
       const progress = `${formatNumber(mission.progress)} / ${formatNumber(mission.target)}`;
       flatText(this, x + 470, cy, progress, TYPE.LABEL, CREAM_HEX, 1);
@@ -136,7 +141,7 @@ export class Results extends MetaScene {
     const color = rankUp ? PALETTE.GO_HEX : CREAM_HEX;
     flatText(this, x + 480, y + 30, status, TYPE.LABEL, color, 1, 22);
     const bar = rankUp ? PALETTE.GO : PALETTE.RUNNER_TEAL;
-    progressBar(this, x + 18, y + 62, 464, 40, ratio, bar);
+    progressBar(this, x + 18, y + 62, 464, 40, ratio, bar, this.opening ? 0 : undefined);
   }
 
   private unlock(save: SaveData, result: RunResult, x: number, y: number): void {
@@ -147,8 +152,11 @@ export class Results extends MetaScene {
       flatText(this, x + 250, y + 62, 'All obstacles unlocked', TYPE.LABEL);
       return;
     }
-    panel(this, x + 16, y + 16, 92, 92, { fill: PALETTE.UI_TEXT, radius: 20 });
-    icon(this, x + 62, y + 62, trayIconKey(shown), 70);
+    const card = this.add.container(x + 62, y + 62, [
+      panel(this, -46, -46, 92, 92, { fill: PALETTE.UI_TEXT, radius: 20 }),
+      icon(this, 0, 0, trayIconKey(shown), 70),
+    ]);
+    if (this.opening) flipIn(this, card, 420);
     const heading =
       fresh.length > 0 ? 'Unlocked now' : `Next unlock at Rank ${result.rankAfter + 1}`;
     flatText(this, x + 126, y + 36, heading, TYPE.SMALL, CREAM_HEX, 0);

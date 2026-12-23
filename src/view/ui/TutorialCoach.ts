@@ -71,7 +71,10 @@ export class TutorialCoach {
         .setStrokeStyle(OUTLINE, PALETTE.LANE_MARK)
         .setDepth(DEPTHS.HUD + 4)
         .setVisible(false);
-      const corners = add.graphics().setDepth(DEPTHS.HUD + 3).setVisible(false);
+      const corners = add
+        .graphics()
+        .setDepth(DEPTHS.HUD + 3)
+        .setVisible(false);
       this.holes.push({
         on: false,
         x: 0,
@@ -109,12 +112,12 @@ export class TutorialCoach {
     );
     // Killed with the hand when the parts go (`Parts.destroy`).
     this.tap = scene.tweens.add({
-        targets: this.hand,
-        scale: 0.88,
-        duration: TAP_MS,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
+      targets: this.hand,
+      scale: 0.88,
+      duration: TAP_MS,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
     });
     this.show(0, '');
   }

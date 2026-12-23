@@ -76,6 +76,7 @@ export class GameHud {
 
   destroy(): void {
     this.tray.stopShaking();
+    this.top.stopMotion();
     this.parts.destroy();
   }
 
